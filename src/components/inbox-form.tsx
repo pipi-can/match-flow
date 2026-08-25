@@ -154,12 +154,17 @@ export function InboxForm({ inbox, saved, started, error }: InboxFormProps) {
                     {site.status === "done" && "已完成"}
                     {site.status === "error" && "出错"}
                   </Badge>
-                  <form action={removeSiteAction} className="inline">
-                    <input type="hidden" name="removeSiteId" value={site.id} />
-                    <Button type="submit" variant="ghost" size="sm" className="text-destructive">
-                      删除
-                    </Button>
-                  </form>
+                  <Button
+                    type="submit"
+                    formAction={removeSiteAction}
+                    name="removeSiteId"
+                    value={site.id}
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive"
+                  >
+                    删除
+                  </Button>
                 </div>
                 <div className="grid gap-3 md:grid-cols-2">
                   <div className="space-y-2">
