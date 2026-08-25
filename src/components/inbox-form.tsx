@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,13 +14,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-  addSiteAction,
-  removeSiteAction,
-  saveInboxAction,
-  startWorkflowAction,
-} from "@/app/actions/inbox";
-import type { InboxData } from "@/lib/types";
+import type { InboxData, JobSite } from "@/lib/types";
 
 const statusLabels: Record<InboxData["workflowStatus"], string> = {
   idle: "待启动",
@@ -26,6 +23,15 @@ const statusLabels: Record<InboxData["workflowStatus"], string> = {
   completed: "本轮扫描已完成",
 };
 
+const errorMessages: Record<string, string> = {
+  earliest: "请先设置最早发布时间",
+  sites: "请至少添加一个求职收集网站",
+};
+
+function newSiteId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
 interface InboxFormProps {
   inbox: InboxData;
   saved?: boolean;
@@ -33,13 +39,127 @@ interface InboxFormProps {
   error?: string;
 }
 
-const errorMessages: Record<string, string> = {
-  earliest: "请先设置最早发布时间",
-  sites: "请至少添加一个求职收集网站",
-};
+export function InboxForm({
+  inbox: initialInbox,
+  saved: initialSaved,
+  started: initialStarted,
+  error: initialError,
+}: InboxFormProps) {
+  const [inbox, setInbox] = useState(initialInbox);
+  const [message, setMessage] = useState<{
+    saved?: boolean;
+    started?: boolean;
+    error?: string;
+  }>({
+    saved: initialSaved,
+    started: initialStarted,
+    error: initialError,
+  });
+  const [pending, startTransition] = useTransition();
 
-export function InboxForm({ inbox, saved, started, error }: InboxFormProps) {
-  const siteIds = inbox.sites.map((s) => s.id).join(",");
+  const [earliestPublishDate, setEarliestPublishDate] = useState(
+    initialInbox.earliestPublishDate,
+  );
+  const [rawText, setRawText] = useState(initialInbox.resume.rawText);
+  const [targetRoles, setTargetRoles] = useState(initialInbox.resume.targetRoles);
+  const [notes, setNotes] = useState(initialInbox.resume.notes);
+
+  function formPayload() {
+    return {
+      earliestPublishDate,
+      resume: { rawText, targetRoles, notes },
+      sites: inbox.sites,
+    };
+  }
+
+  async function postInbox(body: object) {
+    const res = await fetch("/api/inbox", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) {
+      const data = (await res.json()) as { error?: string };
+      throw new Error(data.error ?? "request_failed");
+    }
+    const data = (await res.json()) as { inbox?: InboxData };
+    if (data.inbox) setInbox(data.inbox);
+  }
+
+  function patchSites(sites: JobSite[], persist = true) {
+    setInbox((prev) => ({ ...prev, sites }));
+    if (!persist) return;
+    startTransition(async () => {
+      try {
+        await postInbox({ action: "updateSites", sites });
+      } catch (e) {
+        console.error(e);
+      }
+    });
+  }
+
+  const sitesSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (sitesSaveTimer.current) clearTimeout(sitesSaveTimer.current);
+    };
+  }, []);
+
+  function scheduleSitesSave(sites: JobSite[]) {
+    if (sitesSaveTimer.current) clearTimeout(sitesSaveTimer.current);
+    sitesSaveTimer.current = setTimeout(() => {
+      startTransition(async () => {
+        try {
+          await postInbox({ action: "updateSites", sites });
+        } catch (e) {
+          console.error(e);
+        }
+      });
+    }, 600);
+  }
+
+  function handleAddSite() {
+    patchSites([
+      ...inbox.sites,
+      { id: newSiteId(), name: "", url: "", notes: "", status: "pending" },
+    ]);
+  }
+
+  function handleRemoveSite(siteId: string) {
+    patchSites(inbox.sites.filter((s) => s.id !== siteId));
+  }
+
+  function updateSite(siteId: string, patch: Partial<JobSite>) {
+    const sites = inbox.sites.map((s) => (s.id === siteId ? { ...s, ...patch } : s));
+    setInbox((prev) => ({ ...prev, sites }));
+    scheduleSitesSave(sites);
+  }
+
+  function handleSave() {
+    setMessage({});
+    startTransition(async () => {
+      try {
+        await postInbox({ action: "save", ...formPayload() });
+        setMessage({ saved: true });
+      } catch (e) {
+        setMessage({ error: String(e) });
+      }
+    });
+  }
+
+  function handleStart() {
+    setMessage({});
+    startTransition(async () => {
+      try {
+        await postInbox({ action: "startWorkflow", ...formPayload() });
+        setMessage({ started: true });
+      } catch (e) {
+        const code = e instanceof Error ? e.message : "unknown";
+        setMessage({ error: errorMessages[code] ?? code });
+      }
+    });
+  }
 
   return (
     <div className="space-y-6">
@@ -59,11 +179,12 @@ export function InboxForm({ inbox, saved, started, error }: InboxFormProps) {
             请求时间：{new Date(inbox.requestedAt).toLocaleString("zh-CN")}
           </span>
         )}
+        {pending && (
+          <span className="text-muted-foreground text-xs">保存中…</span>
+        )}
       </div>
 
-      <form action={saveInboxAction} className="space-y-6">
-        <input type="hidden" name="siteIds" value={siteIds} />
-
+      <div className="space-y-6">
         <Card>
           <CardHeader>
             <CardTitle>筛选条件</CardTitle>
@@ -76,9 +197,9 @@ export function InboxForm({ inbox, saved, started, error }: InboxFormProps) {
               <Label htmlFor="earliestDate">最早发布时间</Label>
               <Input
                 id="earliestDate"
-                name="earliestPublishDate"
                 type="date"
-                defaultValue={inbox.earliestPublishDate}
+                value={earliestPublishDate}
+                onChange={(e) => setEarliestPublishDate(e.target.value)}
               />
             </div>
           </CardContent>
@@ -96,32 +217,32 @@ export function InboxForm({ inbox, saved, started, error }: InboxFormProps) {
               <Label htmlFor="rawText">简历原文</Label>
               <Textarea
                 id="rawText"
-                name="rawText"
                 placeholder={
                   "直接粘贴你的完整简历，例如：\n\n张三 | 本科 | 计算机科学与技术\n\n技能：C/C++、Qt、Linux、嵌入式开发、Python"
                 }
                 rows={14}
                 className="font-mono text-sm leading-relaxed"
-                defaultValue={inbox.resume.rawText}
+                value={rawText}
+                onChange={(e) => setRawText(e.target.value)}
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="targetRoles">目标岗位关键词</Label>
               <Input
                 id="targetRoles"
-                name="targetRoles"
                 placeholder="上位机, 软件开发, 嵌入式Linux应用"
-                defaultValue={inbox.resume.targetRoles}
+                value={targetRoles}
+                onChange={(e) => setTargetRoles(e.target.value)}
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="notes">其他说明（可选）</Label>
               <Textarea
                 id="notes"
-                name="notes"
                 rows={2}
                 placeholder="例：排除销售岗；优先江浙沪"
-                defaultValue={inbox.resume.notes}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
               />
             </div>
           </CardContent>
@@ -135,7 +256,13 @@ export function InboxForm({ inbox, saved, started, error }: InboxFormProps) {
                 可添加多个，Agent 会按顺序逐个处理
               </CardDescription>
             </div>
-            <Button type="submit" formAction={addSiteAction} variant="outline" size="sm">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={pending}
+              onClick={handleAddSite}
+            >
               添加网站
             </Button>
           </CardHeader>
@@ -155,11 +282,12 @@ export function InboxForm({ inbox, saved, started, error }: InboxFormProps) {
                     {site.status === "error" && "出错"}
                   </Badge>
                   <Button
-                    type="submit"
-                    formAction={removeSiteAction.bind(null, site.id)}
+                    type="button"
                     variant="ghost"
                     size="sm"
                     className="text-destructive"
+                    disabled={pending}
+                    onClick={() => handleRemoveSite(site.id)}
                   >
                     删除
                   </Button>
@@ -169,18 +297,20 @@ export function InboxForm({ inbox, saved, started, error }: InboxFormProps) {
                     <Label htmlFor={`site-${site.id}-name`}>网站名称</Label>
                     <Input
                       id={`site-${site.id}-name`}
-                      name={`site-${site.id}-name`}
                       placeholder="例：2026秋招汇总表"
-                      defaultValue={site.name}
+                      value={site.name}
+                      onChange={(e) =>
+                        updateSite(site.id, { name: e.target.value })
+                      }
                     />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor={`site-${site.id}-url`}>链接 URL</Label>
                     <Input
                       id={`site-${site.id}-url`}
-                      name={`site-${site.id}-url`}
                       placeholder="https://..."
-                      defaultValue={site.url}
+                      value={site.url}
+                      onChange={(e) => updateSite(site.id, { url: e.target.value })}
                     />
                   </div>
                 </div>
@@ -188,9 +318,11 @@ export function InboxForm({ inbox, saved, started, error }: InboxFormProps) {
                   <Label htmlFor={`site-${site.id}-notes`}>备注（可选）</Label>
                   <Input
                     id={`site-${site.id}-notes`}
-                    name={`site-${site.id}-notes`}
                     placeholder="例：飞书文档 / 公众号文章"
-                    defaultValue={site.notes}
+                    value={site.notes}
+                    onChange={(e) =>
+                      updateSite(site.id, { notes: e.target.value })
+                    }
                   />
                 </div>
               </div>
@@ -198,31 +330,35 @@ export function InboxForm({ inbox, saved, started, error }: InboxFormProps) {
           </CardContent>
         </Card>
 
-        {saved && (
+        {message.saved && (
           <Alert>
             <AlertDescription>已保存</AlertDescription>
           </Alert>
         )}
-        {started && (
+        {message.started && (
           <Alert>
             <AlertDescription>
               已标记为待扫描。请在对话中发送「开始」让 Agent 执行岗位收集。
             </AlertDescription>
           </Alert>
         )}
-        {error && (
+        {message.error && (
           <Alert variant="destructive">
-            <AlertDescription>{errorMessages[error] ?? error}</AlertDescription>
+            <AlertDescription>
+              {errorMessages[message.error] ?? message.error}
+            </AlertDescription>
           </Alert>
         )}
 
         <div className="flex flex-wrap gap-3">
-          <Button type="submit">保存 Inbox</Button>
-          <Button type="submit" formAction={startWorkflowAction}>
+          <Button type="button" disabled={pending} onClick={handleSave}>
+            {pending ? "处理中…" : "保存 Inbox"}
+          </Button>
+          <Button type="button" disabled={pending} onClick={handleStart}>
             标记开始扫描
           </Button>
         </div>
-      </form>
+      </div>
     </div>
   );
 }

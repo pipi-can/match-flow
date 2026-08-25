@@ -1,3 +1,6 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -7,12 +10,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { updateJobStatusAction } from "@/app/actions/outbox";
 import { OutboxExportButton } from "@/components/outbox-export-button";
 import { applyLinkLabel, classifyApplyLink, portalSearchHint } from "@/lib/apply-link";
 import type { MatchedJob, OutboxData } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
 
 function scoreColor(score: number) {
   if (score >= 80) return "default";
@@ -29,28 +30,58 @@ const filters: { value: "all" | MatchedJob["status"]; label: string }[] = [
 
 interface OutboxListProps {
   outbox: OutboxData;
-  filter: "all" | MatchedJob["status"];
+  initialFilter?: "all" | MatchedJob["status"];
 }
 
-export function OutboxList({ outbox, filter }: OutboxListProps) {
-  const jobs =
-    filter === "all" ? outbox.jobs : outbox.jobs.filter((j) => j.status === filter);
+export function OutboxList({ outbox, initialFilter = "all" }: OutboxListProps) {
+  const [jobs, setJobs] = useState(outbox.jobs);
+  const [filter, setFilter] = useState(initialFilter);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+
+  const visibleJobs = useMemo(
+    () => (filter === "all" ? jobs : jobs.filter((j) => j.status === filter)),
+    [jobs, filter],
+  );
+
+  async function updateStatus(jobId: string, status: MatchedJob["status"]) {
+    setUpdatingId(jobId);
+    const prev = jobs;
+    setJobs((list) =>
+      list.map((j) => (j.id === jobId ? { ...j, status } : j)),
+    );
+
+    try {
+      const res = await fetch("/api/outbox", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "updateStatus", id: jobId, status }),
+      });
+      if (!res.ok) throw new Error("update failed");
+    } catch (e) {
+      setJobs(prev);
+      console.error(e);
+    } finally {
+      setUpdatingId(null);
+    }
+  }
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground text-sm">
-          共 {outbox.jobs.length} 条匹配岗位
+          共 {jobs.length} 条匹配岗位
           {outbox.updatedAt && (
             <> · 更新于 {new Date(outbox.updatedAt).toLocaleString("zh-CN")}</>
           )}
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          <OutboxExportButton jobs={outbox.jobs} />
+          <OutboxExportButton jobs={jobs} />
           {filters.map((f) => (
-            <Link
+            <button
               key={f.value}
-              href={f.value === "all" ? "/outbox" : `/outbox?filter=${f.value}`}
+              type="button"
+              onClick={() => setFilter(f.value)}
               className={cn(
                 buttonVariants({
                   variant: filter === f.value ? "default" : "outline",
@@ -59,12 +90,12 @@ export function OutboxList({ outbox, filter }: OutboxListProps) {
               )}
             >
               {f.label}
-            </Link>
+            </button>
           ))}
         </div>
       </div>
 
-      {jobs.length === 0 && (
+      {visibleJobs.length === 0 && (
         <Card>
           <CardContent className="text-muted-foreground py-10 text-center text-sm">
             暂无匹配岗位。填写 Inbox 并发送「开始」后，Agent 会将结果写入此处。
@@ -72,93 +103,97 @@ export function OutboxList({ outbox, filter }: OutboxListProps) {
         </Card>
       )}
 
-      {jobs.map((job) => {
+      {visibleJobs.map((job) => {
         const linkLabel = applyLinkLabel(job.directLink);
         const isPortal = classifyApplyLink(job.directLink) === "portal";
+        const busy = updatingId === job.id;
+
         return (
-        <Card key={job.id}>
-          <CardHeader className="pb-3">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <CardTitle className="text-lg">{job.title}</CardTitle>
-                <CardDescription className="mt-1">
-                  {job.company}
-                  {job.location && ` · ${job.location}`}
-                  {job.publishDate && ` · 发布 ${job.publishDate}`}
-                </CardDescription>
+          <Card key={job.id}>
+            <CardHeader className="pb-3">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <CardTitle className="text-lg">{job.title}</CardTitle>
+                  <CardDescription className="mt-1">
+                    {job.company}
+                    {job.location && ` · ${job.location}`}
+                    {job.publishDate && ` · 发布 ${job.publishDate}`}
+                  </CardDescription>
+                </div>
+                <Badge variant={scoreColor(job.matchScore)}>
+                  匹配度 {job.matchScore}%
+                </Badge>
               </div>
-              <Badge variant={scoreColor(job.matchScore)}>
-                匹配度 {job.matchScore}%
-              </Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <p className="text-sm leading-relaxed">{job.matchAnalysis}</p>
-            <div className="flex flex-wrap gap-2 text-xs">
-              <Badge variant="outline">{job.sourceSiteName}</Badge>
-              <Badge variant="outline">
-                {job.status === "new"
-                  ? "未读"
-                  : job.status === "reviewed"
-                    ? "已阅"
-                    : "跳过"}
-              </Badge>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <a
-                href={job.directLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(buttonVariants({ size: "sm" }))}
-              >
-                {linkLabel}
-              </a>
-              {job.portalLink && !isPortal && (
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <p className="text-sm leading-relaxed">{job.matchAnalysis}</p>
+              <div className="flex flex-wrap gap-2 text-xs">
+                <Badge variant="outline">{job.sourceSiteName}</Badge>
+                <Badge variant="outline">
+                  {job.status === "new"
+                    ? "未读"
+                    : job.status === "reviewed"
+                      ? "已阅"
+                      : "跳过"}
+                </Badge>
+              </div>
+              <div className="flex flex-wrap gap-2">
                 <a
-                  href={job.portalLink}
+                  href={job.directLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(buttonVariants({ size: "sm" }))}
+                >
+                  {linkLabel}
+                </a>
+                {job.portalLink && !isPortal && (
+                  <a
+                    href={job.portalLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                  >
+                    校招入口
+                  </a>
+                )}
+                {isPortal && (
+                  <span className="text-muted-foreground self-center text-xs">
+                    进官网搜：{portalSearchHint(job.title)}
+                  </span>
+                )}
+                <a
+                  href={job.sourceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
                 >
-                  校招入口
+                  来源公告
                 </a>
-              )}
-              {isPortal && (
-                <span className="text-muted-foreground self-center text-xs">
-                  进官网搜：{portalSearchHint(job.title)}
-                </span>
-              )}
-              <a
-                href={job.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
-              >
-                来源公告
-              </a>
-              {job.status !== "reviewed" && (
-                <form action={updateJobStatusAction} className="inline">
-                  <input type="hidden" name="jobId" value={job.id} />
-                  <input type="hidden" name="status" value="reviewed" />
-                  <input type="hidden" name="filter" value={filter} />
-                  <Button type="submit" variant="ghost" size="sm">
-                    标记已阅
+                {job.status !== "reviewed" && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => startTransition(() => updateStatus(job.id, "reviewed"))}
+                  >
+                    {busy ? "…" : "标记已阅"}
                   </Button>
-                </form>
-              )}
-              {job.status !== "skipped" && (
-                <form action={updateJobStatusAction} className="inline">
-                  <input type="hidden" name="jobId" value={job.id} />
-                  <input type="hidden" name="status" value="skipped" />
-                  <input type="hidden" name="filter" value={filter} />
-                  <Button type="submit" variant="ghost" size="sm">
-                    跳过
+                )}
+                {job.status !== "skipped" && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => startTransition(() => updateStatus(job.id, "skipped"))}
+                  >
+                    {busy ? "…" : "跳过"}
                   </Button>
-                </form>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         );
       })}
     </div>

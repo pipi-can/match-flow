@@ -23,7 +23,7 @@ export default async function OutboxPage({
 
   return (
     <AppShell active="outbox">
-      <OutboxList outbox={outbox} filter={filter} />
+      <OutboxList outbox={outbox} initialFilter={filter} />
     </AppShell>
   );
 }
