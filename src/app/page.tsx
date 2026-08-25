@@ -1,5 +1,6 @@
-import { HomeTabs } from "@/components/home-tabs";
-import { readInbox, readOutbox } from "@/lib/storage";
+import { AppShell } from "@/components/app-shell";
+import { InboxForm } from "@/components/inbox-form";
+import { readInbox } from "@/lib/storage";
 
 export const dynamic = "force-dynamic";
 
@@ -9,18 +10,16 @@ export default async function HomePage({
   searchParams: Promise<{ saved?: string; started?: string; error?: string }>;
 }) {
   const params = await searchParams;
-  const [initialInbox, initialOutbox] = await Promise.all([
-    readInbox(),
-    readOutbox(),
-  ]);
+  const inbox = await readInbox();
 
   return (
-    <HomeTabs
-      initialInbox={initialInbox}
-      initialOutbox={initialOutbox}
-      saved={params.saved === "1"}
-      started={params.started === "1"}
-      error={params.error}
-    />
+    <AppShell active="inbox">
+      <InboxForm
+        inbox={inbox}
+        saved={params.saved === "1"}
+        started={params.started === "1"}
+        error={params.error}
+      />
+    </AppShell>
   );
 }

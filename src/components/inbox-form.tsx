@@ -160,9 +160,8 @@ export function InboxForm({ inbox, saved, started, error }: InboxFormProps) {
                     variant="ghost"
                     size="sm"
                     className="text-destructive"
-                    name="removeSiteId"
-                    value={site.id}
                   >
+                    <input type="hidden" name="removeSiteId" value={site.id} />
                     删除
                   </Button>
                 </div>
