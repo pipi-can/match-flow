@@ -60,8 +60,7 @@ export async function addSiteAction(formData: FormData) {
   revalidatePath("/");
 }
 
-export async function removeSiteAction(formData: FormData) {
-  const siteId = String(formData.get("removeSiteId") ?? "");
+export async function removeSiteAction(siteId: string, formData: FormData) {
   const inbox = await applyFormToInbox(formData);
   inbox.sites = inbox.sites.filter((s) => s.id !== siteId);
   await writeInbox(inbox);

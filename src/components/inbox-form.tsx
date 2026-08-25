@@ -156,9 +156,7 @@ export function InboxForm({ inbox, saved, started, error }: InboxFormProps) {
                   </Badge>
                   <Button
                     type="submit"
-                    formAction={removeSiteAction}
-                    name="removeSiteId"
-                    value={site.id}
+                    formAction={removeSiteAction.bind(null, site.id)}
                     variant="ghost"
                     size="sm"
                     className="text-destructive"
