@@ -3,6 +3,7 @@
  * 二次解析：进入网申系统拉取具体岗位 JD，与 inbox 简历比对，更新 outbox 岗位直链。
  */
 import { readFile, writeFile } from "fs/promises";
+import { createDecipheriv } from "crypto";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 
@@ -34,7 +35,7 @@ function buildMatchProfile(inbox) {
 function classifyLink(url) {
   const u = url.toLowerCase();
   if (
-    /niuqizp\.com\/job-|\/job\/[a-z0-9_-]+|\/jobs\/\d|jobid=|positionid=|position\/\d|campus_apply\/[^/]+\/\d+|\/recruit\/position\/|detail\?jobadid=/i.test(
+    /niuqizp\.com\/job-|\/job\/[a-z0-9_-]+|campus-recruitment\/[^/]+\/\d+\/job\/|\/jobs\/\d|jobid=|positionid=|position\/\d|campus_apply\/[^/]+\/\d+|\/recruit\/position\/|detail\?jobadid=/i.test(
       u,
     )
   ) {
@@ -173,45 +174,105 @@ async function resolveZhiye(portalLink, profile) {
   };
 }
 
-/** Moka：从 su 短链解析 org/site，尝试公开 jobs 接口 */
+/** Moka jobs/v2 AES-CBC 解密（IV 固定，key 为 necromancer 字符串） */
+const MOKA_AES_IV = Buffer.from("de7c21ed8d6f50fe", "utf8");
+
+function decryptMokaEnvelope(envelope) {
+  if (!envelope?.necromancer || typeof envelope.data !== "string") return envelope;
+  const key = Buffer.from(envelope.necromancer, "utf8");
+  const ciphertext = Buffer.from(envelope.data, "base64");
+  const dec = createDecipheriv("aes-128-cbc", key, MOKA_AES_IV);
+  const plaintext = Buffer.concat([dec.update(ciphertext), dec.final()]);
+  return JSON.parse(plaintext.toString("utf8"));
+}
+
+function unwrapMoka(envelope) {
+  let current = envelope;
+  for (let i = 0; i < 3; i++) {
+    if (current?.necromancer && typeof current?.data === "string") {
+      current = decryptMokaEnvelope(current);
+      continue;
+    }
+    if (current?.code && current.code !== 0) return null;
+    if (current?.data?.jobs) return current.data;
+    if (current?.jobs) return current;
+    break;
+  }
+  return null;
+}
+
+function stripHtml(html) {
+  if (!html) return "";
+  return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+async function fetchMokaJobs(orgId, siteId) {
+  const jobs = [];
+  let offset = 0;
+  for (let page = 0; page < 20; page++) {
+    const res = await fetch("https://app.mokahr.com/api/outer/ats-apply/website/jobs/v2", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json;charset=UTF-8",
+        Origin: "https://app.mokahr.com",
+        Referer: `https://app.mokahr.com/campus-recruitment/${orgId}/${siteId}`,
+        "User-Agent": "Mozilla/5.0",
+      },
+      body: JSON.stringify({
+        orgId,
+        siteId,
+        limit: 50,
+        offset,
+        needStat: true,
+        site: "campus",
+        locale: "zh-CN",
+      }),
+    });
+    const envelope = await res.json();
+    const payload = unwrapMoka(envelope);
+    if (!payload) break;
+    const batch = payload.jobs ?? [];
+    if (!batch.length) break;
+    for (const j of batch) {
+      jobs.push({
+        id: j.id,
+        title: j.title ?? "",
+        duty: stripHtml(j.jobDescription ?? ""),
+        require: "",
+      });
+    }
+    offset += batch.length;
+    const total = payload.jobStats?.total;
+    if (typeof total === "number" && offset >= total) break;
+    if (batch.length < 50) break;
+  }
+  return jobs;
+}
+
+/** Moka：su 短链 → orgId/siteId，jobs/v2 解密后匹配 */
 async function resolveMokahr(portalLink, profile) {
-  const u = new URL(portalLink);
-  if (!u.host.includes("mokahr.com")) return null;
+  if (!/mokahr\.com/i.test(portalLink)) return null;
 
   const suMatch = portalLink.match(/\/su\/([A-Za-z0-9]+)/);
   if (!suMatch) return null;
 
   const orgMap = {
-    uavwfp: { org: "sunnyoptical", siteId: "45602" },
-    R0nxd: { org: "smartsens", siteId: null },
+    uavwfp: { orgId: "sunnyoptical", siteId: 45602 },
+    R0nxd: { orgId: "smartsenstech", siteId: 56488 },
   };
   const mapped = orgMap[suMatch[1]];
-  if (!mapped?.siteId) return null;
+  if (!mapped) return null;
 
-  const apiUrl = `https://app.mokahr.com/api/outer/ats-apply/website/jobs/${mapped.org}/${mapped.siteId}?limit=200&offset=0&mode=campus`;
-  const res = await fetch(apiUrl, {
-    headers: {
-      Accept: "application/json",
-      "User-Agent": "Mozilla/5.0",
-      Referer: `https://app.mokahr.com/campus-recruitment/${mapped.org}/${mapped.siteId}`,
-    },
-  });
-  const json = await res.json();
-  if (!json.success && !json.data?.jobs) return null;
-
-  const jobs = (json.data?.jobs ?? json.jobs ?? []).map((j) => ({
-    id: j.id ?? j.jobId,
-    title: j.title ?? j.name ?? "",
-    duty: j.description ?? j.duty ?? "",
-    require: j.requirement ?? j.require ?? "",
-  }));
+  const jobs = await fetchMokaJobs(mapped.orgId, mapped.siteId);
+  if (!jobs.length) return null;
 
   const best = pickBest(jobs, profile);
   if (!best) return null;
 
+  const base = `https://app.mokahr.com/campus-recruitment/${mapped.orgId}/${mapped.siteId}`;
   return {
     title: best.title,
-    directLink: `https://app.mokahr.com/campus-recruitment/${mapped.org}/${mapped.siteId}?jobId=${best.id}#job`,
+    directLink: `${base}/job/${best.id}`,
     matchScore: best.score,
     matchAnalysis: buildAnalysis(best, profile, best.score),
   };
