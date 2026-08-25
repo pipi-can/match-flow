@@ -1,6 +1,3 @@
-"use client";
-
-import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,17 +11,13 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import type { InboxData, JobSite } from "@/lib/types";
-
-function newSite(): JobSite {
-  return {
-    id: crypto.randomUUID(),
-    name: "",
-    url: "",
-    notes: "",
-    status: "pending",
-  };
-}
+import {
+  addSiteAction,
+  removeSiteAction,
+  saveInboxAction,
+  startWorkflowAction,
+} from "@/app/actions/inbox";
+import type { InboxData } from "@/lib/types";
 
 const statusLabels: Record<InboxData["workflowStatus"], string> = {
   idle: "待启动",
@@ -33,75 +26,23 @@ const statusLabels: Record<InboxData["workflowStatus"], string> = {
   completed: "本轮扫描已完成",
 };
 
-export function InboxForm({ initialInbox }: { initialInbox: InboxData }) {
-  const [inbox, setInbox] = useState<InboxData>(initialInbox);
-  const [saving, setSaving] = useState(false);
-  const [starting, setStarting] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+interface InboxFormProps {
+  inbox: InboxData;
+  saved?: boolean;
+  started?: boolean;
+  error?: string;
+}
 
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch("/api/inbox");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setInbox(await res.json());
-      setLoadError(null);
-    } catch {
-      setLoadError("刷新失败，显示的可能不是最新数据");
-    }
-  }, []);
+const errorMessages: Record<string, string> = {
+  earliest: "请先设置最早发布时间",
+  sites: "请至少添加一个求职收集网站",
+};
 
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  async function save(data: InboxData) {
-    setSaving(true);
-    setMessage(null);
-    try {
-      await fetch("/api/inbox", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      setInbox(data);
-      setMessage("已保存");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function handleStart() {
-    await save(inbox);
-    setStarting(true);
-    setMessage(null);
-    try {
-      const res = await fetch("/api/workflow/start", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) {
-        setMessage(data.error ?? "启动失败");
-        return;
-      }
-      setInbox(data.inbox);
-      setMessage("已标记为待扫描。请在对话中发送「开始」让 Agent 执行岗位收集。");
-    } finally {
-      setStarting(false);
-    }
-  }
-
-  function updateSite(index: number, patch: Partial<JobSite>) {
-    const sites = [...inbox.sites];
-    sites[index] = { ...sites[index], ...patch };
-    setInbox({ ...inbox, sites });
-  }
+export function InboxForm({ inbox, saved, started, error }: InboxFormProps) {
+  const siteIds = inbox.sites.map((s) => s.id).join(",");
 
   return (
     <div className="space-y-6">
-      {loadError && (
-        <Alert variant="destructive">
-          <AlertDescription>{loadError}</AlertDescription>
-        </Alert>
-      )}
       <Alert>
         <AlertTitle>使用方式</AlertTitle>
         <AlertDescription>
@@ -120,179 +61,170 @@ export function InboxForm({ initialInbox }: { initialInbox: InboxData }) {
         )}
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>筛选条件</CardTitle>
-          <CardDescription>
-            只收集该日期及之后发布的校招岗位（含当天）
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="max-w-xs space-y-2">
-            <Label htmlFor="earliestDate">最早发布时间</Label>
-            <Input
-              id="earliestDate"
-              type="date"
-              value={inbox.earliestPublishDate}
-              onChange={(e) =>
-                setInbox({ ...inbox, earliestPublishDate: e.target.value })
-              }
-            />
-          </div>
-        </CardContent>
-      </Card>
+      <form action={saveInboxAction} className="space-y-6">
+        <input type="hidden" name="siteIds" value={siteIds} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>我的简历</CardTitle>
-          <CardDescription>
-            直接粘贴简历原文即可，Agent 会据此分析岗位匹配度
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="rawText">简历原文</Label>
-            <Textarea
-              id="rawText"
-              placeholder={"直接粘贴你的完整简历，例如：\n\n张三 | 本科 | 计算机科学与技术\n\n技能：C/C++、Qt、Linux、嵌入式开发、Python\n\n项目经历：\n- XX 上位机监控系统（Qt + Modbus）\n- 嵌入式 Linux 网关开发（Yocto + MQTT）\n\n实习经历：\n- XX 公司 嵌入式软件实习生"}
-              rows={14}
-              className="font-mono text-sm leading-relaxed"
-              value={inbox.resume.rawText}
-              onChange={(e) =>
-                setInbox({
-                  ...inbox,
-                  resume: { ...inbox.resume, rawText: e.target.value },
-                })
-              }
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="targetRoles">目标岗位关键词</Label>
-            <Input
-              id="targetRoles"
-              placeholder="上位机, 软件开发, 嵌入式Linux应用"
-              value={inbox.resume.targetRoles}
-              onChange={(e) =>
-                setInbox({
-                  ...inbox,
-                  resume: { ...inbox.resume, targetRoles: e.target.value },
-                })
-              }
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="notes">其他说明（可选）</Label>
-            <Textarea
-              id="notes"
-              rows={2}
-              placeholder="例：排除销售岗；优先江浙沪"
-              value={inbox.resume.notes}
-              onChange={(e) =>
-                setInbox({
-                  ...inbox,
-                  resume: { ...inbox.resume, notes: e.target.value },
-                })
-              }
-            />
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-4">
-          <div>
-            <CardTitle>秋招收集网站</CardTitle>
+        <Card>
+          <CardHeader>
+            <CardTitle>筛选条件</CardTitle>
             <CardDescription>
-              可添加多个，Agent 会按顺序逐个处理
+              只收集该日期及之后发布的校招岗位（含当天）
             </CardDescription>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setInbox({ ...inbox, sites: [...inbox.sites, newSite()] })}
-          >
-            添加网站
-          </Button>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {inbox.sites.length === 0 && (
-            <p className="text-muted-foreground text-sm">
-              还没有网站。点击「添加网站」填入校招汇总表链接。
-            </p>
-          )}
-          {inbox.sites.map((site, i) => (
-            <div
-              key={site.id}
-              className="space-y-3 rounded-lg border p-4"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <Badge variant="secondary">
-                  {site.status === "pending" && "待处理"}
-                  {site.status === "processing" && "处理中"}
-                  {site.status === "done" && "已完成"}
-                  {site.status === "error" && "出错"}
-                </Badge>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="text-destructive"
-                  onClick={() =>
-                    setInbox({
-                      ...inbox,
-                      sites: inbox.sites.filter((_, idx) => idx !== i),
-                    })
-                  }
-                >
-                  删除
-                </Button>
-              </div>
-              <div className="grid gap-3 md:grid-cols-2">
-                <div className="space-y-2">
-                  <Label>网站名称</Label>
-                  <Input
-                    placeholder="例：2026秋招汇总表"
-                    value={site.name}
-                    onChange={(e) => updateSite(i, { name: e.target.value })}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label>链接 URL</Label>
-                  <Input
-                    placeholder="https://..."
-                    value={site.url}
-                    onChange={(e) => updateSite(i, { url: e.target.value })}
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label>备注（可选）</Label>
-                <Input
-                  placeholder="例：飞书文档 / 公众号文章"
-                  value={site.notes}
-                  onChange={(e) => updateSite(i, { notes: e.target.value })}
-                />
-              </div>
+          </CardHeader>
+          <CardContent>
+            <div className="max-w-xs space-y-2">
+              <Label htmlFor="earliestDate">最早发布时间</Label>
+              <Input
+                id="earliestDate"
+                name="earliestPublishDate"
+                type="date"
+                defaultValue={inbox.earliestPublishDate}
+              />
             </div>
-          ))}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
 
-      {message && (
-        <Alert>
-          <AlertDescription>{message}</AlertDescription>
-        </Alert>
-      )}
+        <Card>
+          <CardHeader>
+            <CardTitle>我的简历</CardTitle>
+            <CardDescription>
+              直接粘贴简历原文即可，Agent 会据此分析岗位匹配度
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="rawText">简历原文</Label>
+              <Textarea
+                id="rawText"
+                name="rawText"
+                placeholder={
+                  "直接粘贴你的完整简历，例如：\n\n张三 | 本科 | 计算机科学与技术\n\n技能：C/C++、Qt、Linux、嵌入式开发、Python"
+                }
+                rows={14}
+                className="font-mono text-sm leading-relaxed"
+                defaultValue={inbox.resume.rawText}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="targetRoles">目标岗位关键词</Label>
+              <Input
+                id="targetRoles"
+                name="targetRoles"
+                placeholder="上位机, 软件开发, 嵌入式Linux应用"
+                defaultValue={inbox.resume.targetRoles}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="notes">其他说明（可选）</Label>
+              <Textarea
+                id="notes"
+                name="notes"
+                rows={2}
+                placeholder="例：排除销售岗；优先江浙沪"
+                defaultValue={inbox.resume.notes}
+              />
+            </div>
+          </CardContent>
+        </Card>
 
-      <div className="flex flex-wrap gap-3">
-        <Button onClick={() => save(inbox)} disabled={saving}>
-          {saving ? "保存中…" : "保存 Inbox"}
-        </Button>
-        <Button variant="default" onClick={handleStart} disabled={starting}>
-          {starting ? "提交中…" : "标记开始扫描"}
-        </Button>
-      </div>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-4">
+            <div>
+              <CardTitle>秋招收集网站</CardTitle>
+              <CardDescription>
+                可添加多个，Agent 会按顺序逐个处理
+              </CardDescription>
+            </div>
+            <Button type="submit" formAction={addSiteAction} variant="outline" size="sm">
+              添加网站
+            </Button>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {inbox.sites.length === 0 && (
+              <p className="text-muted-foreground text-sm">
+                还没有网站。点击右上角「添加网站」填入校招汇总表链接。
+              </p>
+            )}
+            {inbox.sites.map((site) => (
+              <div key={site.id} className="space-y-3 rounded-lg border p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Badge variant="secondary">
+                    {site.status === "pending" && "待处理"}
+                    {site.status === "processing" && "处理中"}
+                    {site.status === "done" && "已完成"}
+                    {site.status === "error" && "出错"}
+                  </Badge>
+                  <Button
+                    type="submit"
+                    formAction={removeSiteAction}
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive"
+                    name="removeSiteId"
+                    value={site.id}
+                  >
+                    删除
+                  </Button>
+                </div>
+                <div className="grid gap-3 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor={`site-${site.id}-name`}>网站名称</Label>
+                    <Input
+                      id={`site-${site.id}-name`}
+                      name={`site-${site.id}-name`}
+                      placeholder="例：2026秋招汇总表"
+                      defaultValue={site.name}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor={`site-${site.id}-url`}>链接 URL</Label>
+                    <Input
+                      id={`site-${site.id}-url`}
+                      name={`site-${site.id}-url`}
+                      placeholder="https://..."
+                      defaultValue={site.url}
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor={`site-${site.id}-notes`}>备注（可选）</Label>
+                  <Input
+                    id={`site-${site.id}-notes`}
+                    name={`site-${site.id}-notes`}
+                    placeholder="例：飞书文档 / 公众号文章"
+                    defaultValue={site.notes}
+                  />
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        {saved && (
+          <Alert>
+            <AlertDescription>已保存</AlertDescription>
+          </Alert>
+        )}
+        {started && (
+          <Alert>
+            <AlertDescription>
+              已标记为待扫描。请在对话中发送「开始」让 Agent 执行岗位收集。
+            </AlertDescription>
+          </Alert>
+        )}
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{errorMessages[error] ?? error}</AlertDescription>
+          </Alert>
+        )}
+
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit">保存 Inbox</Button>
+          <Button type="submit" formAction={startWorkflowAction}>
+            标记开始扫描
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }

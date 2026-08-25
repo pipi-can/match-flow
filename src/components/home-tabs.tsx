@@ -9,9 +9,18 @@ import type { InboxData, OutboxData } from "@/lib/types";
 interface HomeTabsProps {
   initialInbox: InboxData;
   initialOutbox: OutboxData;
+  saved?: boolean;
+  started?: boolean;
+  error?: string;
 }
 
-export function HomeTabs({ initialInbox, initialOutbox }: HomeTabsProps) {
+export function HomeTabs({
+  initialInbox,
+  initialOutbox,
+  saved,
+  started,
+  error,
+}: HomeTabsProps) {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8 md:px-6">
       <header className="space-y-1">
@@ -27,7 +36,12 @@ export function HomeTabs({ initialInbox, initialOutbox }: HomeTabsProps) {
           <TabsTrigger value="outbox">Outbox</TabsTrigger>
         </TabsList>
         <TabsContent value="inbox" className="mt-6">
-          <InboxForm initialInbox={initialInbox} />
+          <InboxForm
+            inbox={initialInbox}
+            saved={saved}
+            started={started}
+            error={error}
+          />
         </TabsContent>
         <TabsContent value="outbox" className="mt-6">
           <OutboxList initialOutbox={initialOutbox} />
