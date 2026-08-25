@@ -37,10 +37,7 @@ export function jobsToMarkdown(jobs: MatchedJob[]) {
       `| **网申直链** | \`${job.directLink}\` |`,
       `| **来源公告** | [查看原文](${job.sourceUrl}) |`,
       `| **收集网站** | ${escapeMd(job.sourceSiteName)} |`,
-      "",
-      "**匹配分析**",
-      "",
-      job.matchAnalysis,
+      `| **匹配分析** | ${escapeMd(job.matchAnalysis)} |`,
       "",
     ];
     return lines.filter(Boolean).join("\n");
