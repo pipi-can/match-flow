@@ -26,13 +26,20 @@ function scoreColor(score: number) {
   return "outline";
 }
 
-export function OutboxList() {
-  const [outbox, setOutbox] = useState<OutboxData | null>(null);
+export function OutboxList({ initialOutbox }: { initialOutbox: OutboxData }) {
+  const [outbox, setOutbox] = useState<OutboxData>(initialOutbox);
   const [filter, setFilter] = useState<"all" | MatchedJob["status"]>("all");
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const res = await fetch("/api/outbox");
-    setOutbox(await res.json());
+    try {
+      const res = await fetch("/api/outbox");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setOutbox(await res.json());
+      setLoadError(null);
+    } catch {
+      setLoadError("刷新失败，显示的可能不是最新数据");
+    }
   }, []);
 
   useEffect(() => {
@@ -47,11 +54,7 @@ export function OutboxList() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ action: "updateStatus", id, status }),
     });
-    setOutbox(await res.json());
-  }
-
-  if (!outbox) {
-    return <p className="text-muted-foreground text-sm">加载中…</p>;
+    if (res.ok) setOutbox(await res.json());
   }
 
   const jobs =
@@ -59,6 +62,9 @@ export function OutboxList() {
 
   return (
     <div className="space-y-4">
+      {loadError && (
+        <p className="text-destructive text-sm">{loadError}</p>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground text-sm">
           共 {outbox.jobs.length} 条匹配岗位

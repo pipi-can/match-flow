@@ -33,15 +33,22 @@ const statusLabels: Record<InboxData["workflowStatus"], string> = {
   completed: "本轮扫描已完成",
 };
 
-export function InboxForm() {
-  const [inbox, setInbox] = useState<InboxData | null>(null);
+export function InboxForm({ initialInbox }: { initialInbox: InboxData }) {
+  const [inbox, setInbox] = useState<InboxData>(initialInbox);
   const [saving, setSaving] = useState(false);
   const [starting, setStarting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const res = await fetch("/api/inbox");
-    setInbox(await res.json());
+    try {
+      const res = await fetch("/api/inbox");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setInbox(await res.json());
+      setLoadError(null);
+    } catch {
+      setLoadError("刷新失败，显示的可能不是最新数据");
+    }
   }, []);
 
   useEffect(() => {
@@ -65,7 +72,6 @@ export function InboxForm() {
   }
 
   async function handleStart() {
-    if (!inbox) return;
     await save(inbox);
     setStarting(true);
     setMessage(null);
@@ -83,12 +89,7 @@ export function InboxForm() {
     }
   }
 
-  if (!inbox) {
-    return <p className="text-muted-foreground text-sm">加载中…</p>;
-  }
-
   function updateSite(index: number, patch: Partial<JobSite>) {
-    if (!inbox) return;
     const sites = [...inbox.sites];
     sites[index] = { ...sites[index], ...patch };
     setInbox({ ...inbox, sites });
@@ -96,6 +97,11 @@ export function InboxForm() {
 
   return (
     <div className="space-y-6">
+      {loadError && (
+        <Alert variant="destructive">
+          <AlertDescription>{loadError}</AlertDescription>
+        </Alert>
+      )}
       <Alert>
         <AlertTitle>使用方式</AlertTitle>
         <AlertDescription>
