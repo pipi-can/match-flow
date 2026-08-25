@@ -1,6 +1,102 @@
 {
   "jobs": [
     {
+      "company": "虹科",
+      "title": "软件 / 技术支持 / 研发类（2027 校招）",
+      "directLink": "https://job.hkaco.com/",
+      "publishDate": "2026-08-17",
+      "matchScore": 76,
+      "matchAnalysis": "工业自动化与测试测量方案商，含软件技术支持与研发。Linux/C++ 与工业总线（CAN、EtherCAT）背景适合工业软件/FAE 技术方向。",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://www.hahazhao.com/",
+      "location": "广州、全国",
+      "department": "工业自动化",
+      "id": "02a86b97-664c-47f4-8dcb-c1e552e0bf9e",
+      "createdAt": "2026-08-25T08:34:46.937Z",
+      "status": "new"
+    },
+    {
+      "company": "歌尔股份",
+      "title": "软件 / 嵌入式 / 硬件研发（2027 校招）",
+      "directLink": "https://goertek.zhiye.com/campus",
+      "publishDate": "2026-08-21",
+      "matchScore": 79,
+      "matchAnalysis": "声学/智能硬件 ODM，含嵌入式软件与设备端开发。C/C++、Linux 与音视频（FFmpeg 了解）可投智能硬件固件或工具链方向。",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/qz14L8JSflil2nBjnc2Ivw",
+      "location": "潍坊、深圳",
+      "department": "研发",
+      "id": "664d6212-fd7b-4cd5-b6b4-523b79386662",
+      "createdAt": "2026-08-25T08:34:46.937Z",
+      "status": "new"
+    },
+    {
+      "company": "康冠科技",
+      "title": "软件 / 嵌入式 / 研发类（2027 校招）",
+      "directLink": "https://career.kgtl.com.cn/",
+      "publishDate": "2026-08-21",
+      "matchScore": 82,
+      "matchAnalysis": "商显/显示器制造龙头，深圳龙岗。你的商业显示设备远程管控系统（设备端 Linux + Qt 客户端 + 云端 C++）与商显软件/嵌入式方向高度相关。",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/RP8z3Qmeru3MYk1lt88JPQ",
+      "location": "深圳",
+      "department": "研发/软件",
+      "id": "ead85e49-238d-4a7c-ac84-caa0bb9531c4",
+      "createdAt": "2026-08-25T08:34:46.937Z",
+      "status": "new"
+    },
+    {
+      "company": "雷赛智能",
+      "title": "嵌入式软件 / 运动控制工程师（2027 校招）",
+      "directLink": "https://leadshine.zhiye.com/Campus",
+      "publishDate": "2026-08-14",
+      "matchScore": 89,
+      "matchAnalysis": "深圳运动控制与伺服驱动公司，官方北森校招。SOEM/EtherCAT 主站、PDO 映射与伺服联调经验与运控软件/嵌入式方向直接相关。",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://www.hahazhao.com/",
+      "location": "深圳",
+      "department": "运动控制/嵌入式",
+      "id": "068bb454-8c87-431d-9948-3d9874235530",
+      "createdAt": "2026-08-25T08:34:46.937Z",
+      "status": "new"
+    },
+    {
+      "company": "英威腾",
+      "title": "嵌入式软件 / 变频驱动 / 工业控制（2027 校招）",
+      "directLink": "https://www.invt.com.cn/campus",
+      "publishDate": "2026-08-20",
+      "matchScore": 90,
+      "matchAnalysis": "深圳工业自动化与变频驱动公司，与 EtherCAT、Linux 嵌入式、Qt 工控软件场景高度契合，与信步/埃斯顿同类赛道。",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/YOh08THCFAJC_2E9pNde1g",
+      "location": "深圳",
+      "department": "工控/嵌入式",
+      "id": "bf8c8155-1fac-4db8-935b-b15947a07914",
+      "createdAt": "2026-08-25T08:34:46.937Z",
+      "status": "new"
+    },
+    {
+      "company": "汇川技术",
+      "title": "嵌入式软件 / 运动控制 / 软件开发（2027 校招）",
+      "directLink": "https://inovance.zhiye.com/campus",
+      "publishDate": "2026-08-20",
+      "matchScore": 93,
+      "matchAnalysis": "深圳工控龙头，与 EtherCAT/SOEM 伺服联调、Qt 上位机、Linux 工业应用高度对口。你的实习与项目经历几乎是为汇川这类运控/嵌入式软件岗定制的，深圳总部优先。",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://www.hahazhao.com/",
+      "location": "深圳",
+      "department": "嵌入式/运控/软件",
+      "id": "1ff19f82-2365-478a-9471-bcd3cfc5fe8e",
+      "createdAt": "2026-08-25T08:34:46.936Z",
+      "status": "new"
+    },
+    {
       "company": "三环集团",
       "title": "研发 / 技术类（2027 校招）",
       "directLink": "https://hr.cctc.cc",
@@ -737,5 +833,5 @@
       "status": "new"
     }
   ],
-  "updatedAt": "2026-08-25T08:19:38.422Z"
+  "updatedAt": "2026-08-25T08:34:46.937Z"
 }
