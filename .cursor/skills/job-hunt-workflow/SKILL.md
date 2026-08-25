@@ -111,13 +111,32 @@ node scripts/add-job.mjs '{"company":"...","title":"...", ...}'
 
 **禁止**：点击投递、填写申请表、代用户登录任何招聘系统。
 
-## 第四步：更新状态
+## 第四步：二次解析（岗位直链）
+
+对 Outbox 中 `directLink` 仅为**校招门户**的条目，进入网申系统拉取具体岗位 JD 并比对：
+
+```bash
+node scripts/resolve-position-links.mjs
+```
+
+脚本行为：
+
+1. 读取 `data/inbox.json` 简历画像
+2. 对每条 Outbox 岗位，按 ATS 类型拉取在招 JD 列表
+   - **北森 zhiye**：`POST https://{host}/api/Jobad/GetJobAdPageList`（传音、三星等已验证）
+   - **Moka**：`/api/outer/ats-apply/website/jobs/{org}/{siteId}`（部分站点可用）
+3. 用 JD 标题+职责+要求与简历关键词打分，选最佳岗位
+4. 更新 `title`、`directLink`（岗位页）、`portalLink`（原门户）、`matchScore`、`matchAnalysis`
+
+无法 API 拉取的站点保留门户链接，并在 `matchAnalysis` 注明需站内搜索。
+
+## 第五步：更新状态
 
 - 每个 site 完成后：`node scripts/update-site-status.mjs <siteId> done`
 - 出错：`node scripts/update-site-status.mjs <siteId> error <原因>`
 - 全部完成后：`node scripts/update-inbox-status.mjs completed`
 
-## 第五步：向用户汇报
+## 第六步：向用户汇报
 
 汇总：处理了几个网站、新增多少条匹配岗位、推荐优先查看的高匹配度条目（含直链）。提醒用户到 Outbox 页面查看详情。
 

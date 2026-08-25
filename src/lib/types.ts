@@ -31,7 +31,10 @@ export interface MatchedJob {
   id: string;
   company: string;
   title: string;
+  /** 具体岗位 JD/投递页；二次解析后优先填此项 */
   directLink: string;
+  /** 二次解析前保留的企业校招门户入口 */
+  portalLink?: string;
   publishDate?: string;
   matchScore: number;
   matchAnalysis: string;

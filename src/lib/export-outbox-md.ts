@@ -38,6 +38,12 @@ export function jobsToMarkdown(jobs: MatchedJob[]) {
       `| **匹配度** | ${job.matchScore}% |`,
       `| **${linkLabel}** | [打开链接](${job.directLink}) |`,
       `| **链接地址** | \`${job.directLink}\` |`,
+      ...(job.portalLink
+        ? [
+            `| **校招入口** | [企业网申首页](${job.portalLink}) |`,
+            `| **入口地址** | \`${job.portalLink}\` |`,
+          ]
+        : []),
       ...(linkKind === "portal"
         ? [`| **官网搜岗** | 进入后搜索：${escapeMd(portalSearchHint(job.title))} |`]
         : []),

@@ -113,6 +113,16 @@ export function OutboxList({ outbox, filter }: OutboxListProps) {
               >
                 {linkLabel}
               </a>
+              {job.portalLink && !isPortal && (
+                <a
+                  href={job.portalLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                >
+                  校招入口
+                </a>
+              )}
               {isPortal && (
                 <span className="text-muted-foreground self-center text-xs">
                   进官网搜：{portalSearchHint(job.title)}

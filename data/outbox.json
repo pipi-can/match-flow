@@ -2,11 +2,11 @@
   "jobs": [
     {
       "company": "中国三星",
-      "title": "影像 / 光学 / 研发类（2027 校招）",
-      "directLink": "http://dearsamsung.zhiye.com",
+      "title": "SRCB-相机画质质量增强实习生",
+      "directLink": "http://dearsamsung.zhiye.com/campus/detail?jobAdId=561093646",
       "publishDate": "2026-08-24",
-      "matchScore": 75,
-      "matchAnalysis": "含相机/影像相关研发（手机事业部）。Imatest 与 ISO 标准评测经验可尝试影像 QA 方向，需官网筛选具体岗位。",
+      "matchScore": 74,
+      "matchAnalysis": "二次解析（74%）：SRCB-相机画质质量增强实习生。JD 命中：ISP、画质、Sensor。职责摘要：智能相机画质相关的图像处理相关领域的算法研发，包括：深度估计、Demosaicing、去噪、超分、暗光增强、纹理/人脸重构等：\n1. 图像语义理解\n - 基于深度学习的图像目标检测、语义分割，全景分割、深度估计等方向；\n2. 图像质量增强方…",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://www.hahazhao.com/",
@@ -14,7 +14,8 @@
       "department": "影像/制造",
       "id": "f393f1ee-603f-4c33-af67-c12607730f4b",
       "createdAt": "2026-08-25T08:38:59.447Z",
-      "status": "new"
+      "status": "new",
+      "portalLink": "http://dearsamsung.zhiye.com"
     },
     {
       "company": "睿联技术",
@@ -22,7 +23,7 @@
       "directLink": "https://hr.reolink.com.cn/",
       "publishDate": "2026-08-19",
       "matchScore": 83,
-      "matchAnalysis": "Reolink 网络摄像机品牌，深圳总部。Camera IQ 客观评测、场景矩阵主观测试与固件刷入后功能验证经验，适合 IPC 画质测试工程师。",
+      "matchAnalysis": "Reolink 网络摄像机品牌，深圳总部。Camera IQ 客观评测、场景矩阵主观测试与固件刷入后功能验证经验，适合 IPC 画质测试工程师。 【二次解析】暂未从网申系统匹配到具体岗位，请进校招入口搜索「影像 / 测试 / 嵌入式」。",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://www.hahazhao.com/",
@@ -30,7 +31,8 @@
       "department": "影像/测试",
       "id": "d542982d-e83c-40d6-b0a9-f27717bf33a2",
       "createdAt": "2026-08-25T08:38:59.447Z",
-      "status": "new"
+      "status": "new",
+      "portalLink": "https://hr.reolink.com.cn/"
     },
     {
       "company": "永芯科技",
@@ -38,7 +40,7 @@
       "directLink": "https://yongxinbj.zhiye.com/custom/campus",
       "publishDate": "2026-08-25",
       "matchScore": 78,
-      "matchAnalysis": "招光学/光电/仪器类，与你的光学成像、色彩原理、Imatest 评测背景部分契合，需官网确认是否有影像测试岗。",
+      "matchAnalysis": "招光学/光电/仪器类，与你的光学成像、色彩原理、Imatest 评测背景部分契合，需官网确认是否有影像测试岗。 【二次解析】暂未从网申系统匹配到具体岗位，请进校招入口搜索「光学 / 微电子 / 光电类」。",
       "sourceSiteId": "1787640034486-l4pasyq",
       "sourceSiteName": "offer星球",
       "sourceUrl": "https://yongxinbj.zhiye.com/custom/campus",
@@ -46,15 +48,16 @@
       "department": "光学/光电",
       "id": "5261215f-e70d-41e4-a667-f65dc5db4ac8",
       "createdAt": "2026-08-25T08:38:59.447Z",
-      "status": "new"
+      "status": "new",
+      "portalLink": "https://yongxinbj.zhiye.com/custom/campus"
     },
     {
       "company": "传音控股",
-      "title": "相机 / 影像 / 测试类（雏鹰计划 2027）",
-      "directLink": "https://transsion.zhiye.com/campus",
+      "title": "影像测评工程师（IQE方向）(J20298)",
+      "directLink": "https://transsion.zhiye.com/campus/detail?jobAdId=270968968",
       "publishDate": "2026-08-21",
-      "matchScore": 82,
-      "matchAnalysis": "手机出海品牌，影像算法与相机模组为重要方向。模组 IQ 对比、色彩还原/紫边/眩光等主观评测与量产参照对比经验可迁移。",
+      "matchScore": 98,
+      "matchAnalysis": "二次解析（98%）：影像测评工程师（IQE方向）(J20298)。JD 命中：IQ、画质、评测。职责摘要：1、主导手机拍照&显示画质的主观评测与质量把控，识别并推动影像体验问题的闭环解决 2、构建贴近用户真实使用场景的评测场景体系（夜景、合影、人像等），确保评测结果反映真实体验 3、负责主观效果与客观数据的交叉验证，将体验判断转化为可量化的改进…",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://www.hahazhao.com/",
@@ -62,7 +65,8 @@
       "department": "影像",
       "id": "041562ce-b5e3-47df-8ef7-2d1641f07397",
       "createdAt": "2026-08-25T08:38:59.447Z",
-      "status": "new"
+      "status": "new",
+      "portalLink": "https://transsion.zhiye.com/campus"
     },
     {
       "company": "vivo",
@@ -70,7 +74,7 @@
       "directLink": "https://hr.vivo.com/wt/vivo/web/index/CompvivoPage",
       "publishDate": "2026-08-10",
       "matchScore": 90,
-      "matchAnalysis": "手机影像团队（东莞/深圳）。RK 平台固件 IQ 调试、ADB 拉参、sensor/ISP 增益调优与「客观+主观」评测报告经验，与 vivo 影像效果测试/相机 IQ 岗位高度对口。",
+      "matchAnalysis": "手机影像团队（东莞/深圳）。RK 平台固件 IQ 调试、ADB 拉参、sensor/ISP 增益调优与「客观+主观」评测报告经验，与 vivo 影像效果测试/相机 IQ 岗位高度对口。 【二次解析】暂未从网申系统匹配到具体岗位，请进校招入口搜索「影像 / 相机 / 测试类」。",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://www.hahazhao.com/",
@@ -78,7 +82,8 @@
       "department": "影像/相机",
       "id": "0922969b-e6fd-41bb-a33f-d7d86100e674",
       "createdAt": "2026-08-25T08:38:59.447Z",
-      "status": "new"
+      "status": "new",
+      "portalLink": "https://hr.vivo.com/wt/vivo/web/index/CompvivoPage"
     },
     {
       "company": "大华股份",
@@ -86,7 +91,7 @@
       "directLink": "http://job.dahuatech.com",
       "publishDate": "2026-08-14",
       "matchScore": 84,
-      "matchAnalysis": "与海康同类的 IPC 摄像机厂商。Imatest 量化流程、低照度场景评测、主观四维度打分（曝光/分辨率/颜色/噪点）可直接用于 IPC 画质验证岗。",
+      "matchAnalysis": "与海康同类的 IPC 摄像机厂商。Imatest 量化流程、低照度场景评测、主观四维度打分（曝光/分辨率/颜色/噪点）可直接用于 IPC 画质验证岗。 【二次解析】暂未从网申系统匹配到具体岗位，请进校招入口搜索「图像 / 测试 / 研发类」。",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://www.hahazhao.com/",
@@ -94,7 +99,8 @@
       "department": "图像/测试",
       "id": "611578f5-9bc0-45e9-9066-6db243e47dcd",
       "createdAt": "2026-08-25T08:38:59.447Z",
-      "status": "new"
+      "status": "new",
+      "portalLink": "http://job.dahuatech.com"
     },
     {
       "company": "海康威视",
@@ -102,7 +108,7 @@
       "directLink": "https://campushr.hikvision.com",
       "publishDate": "2026-08-21",
       "matchScore": 85,
-      "matchAnalysis": "安防摄像头龙头，含图像算法与 IQ 验证体系。你的 Camera 客观&主观测试标准、11 项 IQ 指标量化与 bug 复现经验，适合影像测试/图像质量工程师方向。",
+      "matchAnalysis": "安防摄像头龙头，含图像算法与 IQ 验证体系。你的 Camera 客观&主观测试标准、11 项 IQ 指标量化与 bug 复现经验，适合影像测试/图像质量工程师方向。 【二次解析】暂未从网申系统匹配到具体岗位，请进校招入口搜索「图像 / 测试 / 嵌入式类」。",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://www.hahazhao.com/",
@@ -110,7 +116,8 @@
       "department": "图像/测试",
       "id": "f3afcbdb-040b-4218-ada4-f3549c16ee21",
       "createdAt": "2026-08-25T08:38:59.447Z",
-      "status": "new"
+      "status": "new",
+      "portalLink": "https://campushr.hikvision.com"
     },
     {
       "company": "歌尔股份",
@@ -118,7 +125,7 @@
       "directLink": "https://goertek.zhiye.com/campus",
       "publishDate": "2026-08-21",
       "matchScore": 86,
-      "matchAnalysis": "光学模组与智能硬件 ODM。含光学测试与影像相关研发岗，你的 Imatest 客观评测、图卡测试与模组对比画像能力与光学 QA 方向匹配。",
+      "matchAnalysis": "光学模组与智能硬件 ODM。含光学测试与影像相关研发岗，你的 Imatest 客观评测、图卡测试与模组对比画像能力与光学 QA 方向匹配。 【二次解析】暂未从网申系统匹配到具体岗位，请进校招入口搜索「光学 / 声学 / 测试研发」。",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://mp.weixin.qq.com/s/qz14L8JSflil2nBjnc2Ivw",
@@ -126,7 +133,8 @@
       "department": "光学/声学",
       "id": "51639e31-930c-42ef-8aef-6104585b9019",
       "createdAt": "2026-08-25T08:38:59.447Z",
-      "status": "new"
+      "status": "new",
+      "portalLink": "https://goertek.zhiye.com/campus"
     },
     {
       "company": "康冠科技",
@@ -134,7 +142,7 @@
       "directLink": "https://career.kgtl.com.cn/",
       "publishDate": "2026-08-21",
       "matchScore": 88,
-      "matchAnalysis": "商显/显示器制造商。你在运动相机固件 IQ 测试、主观场景矩阵（室内/室外/夜景/运动）与客观 Imatest 流程的经验，可迁移至显示/摄像类产品画质验证。",
+      "matchAnalysis": "商显/显示器制造商。你在运动相机固件 IQ 测试、主观场景矩阵（室内/室外/夜景/运动）与客观 Imatest 流程的经验，可迁移至显示/摄像类产品画质验证。 【二次解析】暂未从网申系统匹配到具体岗位，请进校招入口搜索「影像 / 显示 / 研发类」。",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://mp.weixin.qq.com/s/RP8z3Qmeru3MYk1lt88JPQ",
@@ -142,7 +150,8 @@
       "department": "显示/影像",
       "id": "bf8acff1-561a-4728-a807-af68f242f1f2",
       "createdAt": "2026-08-25T08:38:59.447Z",
-      "status": "new"
+      "status": "new",
+      "portalLink": "https://career.kgtl.com.cn/"
     },
     {
       "company": "思特威",
@@ -150,7 +159,7 @@
       "directLink": "https://app.mokahr.com/su/R0nxd",
       "publishDate": "2026-08-10",
       "matchScore": 92,
-      "matchAnalysis": "安防/车载 CIS 龙头。你的 CMOS 模组评测、低照度 IQ 专项、sensor 增益扫描与量产一致性验证经验，与思特威 sensor 画质验证/测试体系直接相关。",
+      "matchAnalysis": "安防/车载 CIS 龙头。你的 CMOS 模组评测、低照度 IQ 专项、sensor 增益扫描与量产一致性验证经验，与思特威 sensor 画质验证/测试体系直接相关。 【二次解析】暂未从网申系统匹配到具体岗位，请进校招入口搜索「图像传感器 / 测试 / 研发」。",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://www.hahazhao.com/",
@@ -158,7 +167,8 @@
       "department": "CIS/影像",
       "id": "6b89a3c0-24ea-432b-9f56-9b647cee7e15",
       "createdAt": "2026-08-25T08:38:59.447Z",
-      "status": "new"
+      "status": "new",
+      "portalLink": "https://app.mokahr.com/su/R0nxd"
     },
     {
       "company": "格科微",
@@ -166,7 +176,7 @@
       "directLink": "https://gcoreinc.hotjob.cn/",
       "publishDate": "2026-08-05",
       "matchScore": 93,
-      "matchAnalysis": "CIS 芯片公司，业务覆盖 sensor 与 ISP 链路。你熟悉 ISP 全链路、sensor 增益调优、暗场闪烁根因定位，与格科微影像芯片/算法验证方向高度契合。",
+      "matchAnalysis": "CIS 芯片公司，业务覆盖 sensor 与 ISP 链路。你熟悉 ISP 全链路、sensor 增益调优、暗场闪烁根因定位，与格科微影像芯片/算法验证方向高度契合。 【二次解析】暂未从网申系统匹配到具体岗位，请进校招入口搜索「图像传感器 / ISP / 研发类」。",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://www.hahazhao.com/",
@@ -174,7 +184,8 @@
       "department": "图像传感器",
       "id": "2461b542-1765-480c-bbdb-387c0fa51df2",
       "createdAt": "2026-08-25T08:38:59.447Z",
-      "status": "new"
+      "status": "new",
+      "portalLink": "https://gcoreinc.hotjob.cn/"
     },
     {
       "company": "舜宇光学",
@@ -182,7 +193,7 @@
       "directLink": "https://app.mokahr.com/su/uavwfp",
       "publishDate": "2026-08-08",
       "matchScore": 94,
-      "matchAnalysis": "摄像头模组龙头，与你在 xbotgo 多 CMOS 模组 IQ 对比、Imatest 客观评测、Lens Shading/解析力/信噪比等 11 项指标经验高度对口。光学成像与模组选型正是其核心业务。",
+      "matchAnalysis": "摄像头模组龙头，与你在 xbotgo 多 CMOS 模组 IQ 对比、Imatest 客观评测、Lens Shading/解析力/信噪比等 11 项指标经验高度对口。光学成像与模组选型正是其核心业务。 【二次解析】暂未从网申系统匹配到具体岗位，请进校招入口搜索「光学 / 图像 / 研发类」。",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://www.hahazhao.com/",
@@ -190,8 +201,9 @@
       "department": "光学/影像",
       "id": "3577fb4d-4922-4759-8635-c426ead6bd21",
       "createdAt": "2026-08-25T08:38:59.447Z",
-      "status": "new"
+      "status": "new",
+      "portalLink": "https://app.mokahr.com/su/uavwfp"
     }
   ],
-  "updatedAt": "2026-08-25T08:38:59.447Z"
+  "updatedAt": "2026-08-25T09:33:36.952Z"
 }

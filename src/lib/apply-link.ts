@@ -2,7 +2,7 @@
 export function classifyApplyLink(url: string): "position" | "portal" {
   const u = url.toLowerCase();
   if (
-    /niuqizp\.com\/job-|\/job\/[a-z0-9_-]+|\/jobs\/\d|jobid=|positionid=|position\/\d|campus_apply\/[^/]+\/\d+|\/recruit\/position\//i.test(
+    /niuqizp\.com\/job-|\/job\/[a-z0-9_-]+|\/jobs\/\d|jobid=|positionid=|position\/\d|campus_apply\/[^/]+\/\d+|\/recruit\/position\/|detail\?jobadid=|mokahr\.com\/.*jobid=/i.test(
       u,
     )
   ) {

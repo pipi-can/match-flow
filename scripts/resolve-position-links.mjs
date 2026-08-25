@@ -1,0 +1,290 @@
+#!/usr/bin/env node
+/**
+ * 二次解析：进入网申系统拉取具体岗位 JD，与 inbox 简历比对，更新 outbox 岗位直链。
+ */
+import { readFile, writeFile } from "fs/promises";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+const EXCLUDE_TITLE = /纯销售|销售管培|行政|财务|会计|主播|艺人|编导|直播运营|商务拓展/;
+
+/** 从 inbox 提取匹配画像（与 scan-sources 保持一致） */
+function buildMatchProfile(inbox) {
+  const target = inbox.resume?.targetRoles ?? "";
+  const raw = inbox.resume?.rawText ?? "";
+  const notes = inbox.resume?.notes ?? "";
+  const corpus = `${target} ${notes} ${raw}`.toLowerCase();
+
+  const targetTokens = target
+    .split(/[/、,，|；;\n]+/)
+    .map((s) => s.replace(/^意向岗位[：:]\s*/, "").trim())
+    .filter((s) => s.length >= 2);
+
+  const resumeKeywords = [
+    "imatest", "isp", "cmos", "camera", "iq", "画质", "sensor", "模组", "图卡",
+    "色彩", "解析力", "信噪比", "客观", "主观", "评测", "测试", "光学", "成像",
+    "rk3576", "adb", "固件", "低照度", "shading", "白平衡", "ffmpeg",
+  ].filter((k) => corpus.includes(k));
+
+  return { targetTokens, resumeKeywords, corpus };
+}
+
+function classifyLink(url) {
+  const u = url.toLowerCase();
+  if (
+    /niuqizp\.com\/job-|\/job\/[a-z0-9_-]+|\/jobs\/\d|jobid=|positionid=|position\/\d|campus_apply\/[^/]+\/\d+|\/recruit\/position\/|detail\?jobadid=/i.test(
+      u,
+    )
+  ) {
+    return "position";
+  }
+  return "portal";
+}
+
+/** 对单条 JD 打分 */
+function scorePosition(job, profile) {
+  const title = job.title ?? "";
+  const duty = job.duty ?? "";
+  const require = job.require ?? "";
+  const blob = `${title} ${duty} ${require}`;
+
+  if (EXCLUDE_TITLE.test(title)) return -1;
+
+  let score = 45;
+
+  const titleBoost = [
+    [/camera.*测试|测试.*camera|影像.*测试|图像.*测试|iq|画质.*测试|光学.*测试/i, 28],
+    [/camera|影像|图像|画质|光学|isp|sensor|模组/i, 15],
+    [/测试工程师|测试开发|质量工程师|评测/i, 18],
+    [/算法工程师|算法开发/i, -15],
+    [/产品经理|运营/i, -20],
+    [/实习/i, -6],
+  ];
+  for (const [re, delta] of titleBoost) {
+    if (re.test(title)) score += delta;
+  }
+
+  for (const tok of profile.targetTokens) {
+    if (tok.length >= 2 && blob.includes(tok)) score += 10;
+  }
+  for (const kw of profile.resumeKeywords) {
+    if (blob.toLowerCase().includes(kw)) score += 4;
+  }
+
+  if (/imatest|图卡|客观.*主观|主观.*客观|iso 12233/i.test(blob)) score += 12;
+  if (/isp|sensor.*增益|低照度|信噪比|解析力|色彩还原/i.test(blob)) score += 8;
+
+  return Math.min(98, Math.max(0, score));
+}
+
+function buildAnalysis(job, profile, score) {
+  const blob = `${job.title} ${job.duty ?? ""} ${job.require ?? ""}`;
+  const hits = [];
+  for (const kw of ["Imatest", "ISP", "CMOS", "Camera", "IQ", "画质", "测试", "评测", "图卡", "Sensor", "光学"]) {
+    if (blob.toLowerCase().includes(kw.toLowerCase())) hits.push(kw);
+  }
+  for (const tok of profile.targetTokens) {
+    if (blob.includes(tok) && !hits.includes(tok)) hits.push(tok);
+  }
+
+  const dutyBrief = (job.duty ?? "").replace(/\r\n/g, " ").slice(0, 120);
+  const hitText = hits.length ? `JD 命中：${hits.slice(0, 6).join("、")}。` : "";
+  return `二次解析（${score}%）：${job.title}。${hitText}${dutyBrief ? `职责摘要：${dutyBrief}…` : ""}`;
+}
+
+async function fetchZhiyeJobs(host, opts = {}) {
+  const { categoryId = "1", keyword = "", pageSize = 50 } = opts;
+  const all = [];
+  for (let page = 1; page <= 10; page++) {
+    const res = await fetch(`https://${host}/api/Jobad/GetJobAdPageList`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0" },
+      body: JSON.stringify({
+        PageIndex: page,
+        PageSize: pageSize,
+        CategoryId: categoryId,
+        KeyWord: keyword,
+        LocationId: "",
+        JobAdType: 1,
+      }),
+    });
+    const text = await res.text();
+    if (!text.startsWith("{")) break;
+    const json = JSON.parse(text);
+    const batch = json.Data ?? [];
+    if (!batch.length) break;
+    for (const j of batch) {
+      all.push({
+        id: j.JobAdId,
+        title: j.JobAdName ?? "",
+        duty: j.Duty ?? "",
+        require: j.Require ?? "",
+      });
+    }
+    if (all.length >= (json.Count ?? batch.length)) break;
+  }
+  return all;
+}
+
+function zhiyeJobUrl(portalLink, jobAdId) {
+  const u = new URL(portalLink.startsWith("http") ? portalLink : `https://${portalLink}`);
+  const base = `${u.protocol}//${u.host}`;
+  const path = /\/custom\/campus|\/campus/i.test(portalLink) ? "/campus/detail" : "/campus/detail";
+  return `${base}${path}?jobAdId=${jobAdId}`;
+}
+
+function pickBest(positions, profile, minScore = 55) {
+  let best = null;
+  for (const p of positions) {
+    const score = scorePosition(p, profile);
+    if (score < minScore) continue;
+    if (!best || score > best.score) {
+      best = { ...p, score };
+    }
+  }
+  return best;
+}
+
+const ZHIYE_HOSTS = new Set(["transsion.zhiye.com", "dearsamsung.zhiye.com", "yongxinbj.zhiye.com", "goertek.zhiye.com"]);
+
+async function resolveZhiye(portalLink, profile) {
+  let host;
+  try {
+    host = new URL(portalLink.startsWith("http") ? portalLink : `https://${portalLink}`).host;
+  } catch {
+    return null;
+  }
+  if (!ZHIYE_HOSTS.has(host)) return null;
+
+  const categoryId = host === "dearsamsung.zhiye.com" ? "" : "1";
+  const positions = await fetchZhiyeJobs(host, { categoryId });
+  if (!positions.length) return null;
+
+  const best = pickBest(positions, profile);
+  if (!best) return null;
+
+  return {
+    title: best.title,
+    directLink: zhiyeJobUrl(portalLink, best.id),
+    matchScore: best.score,
+    matchAnalysis: buildAnalysis(best, profile, best.score),
+  };
+}
+
+/** Moka：从 su 短链解析 org/site，尝试公开 jobs 接口 */
+async function resolveMokahr(portalLink, profile) {
+  const u = new URL(portalLink);
+  if (!u.host.includes("mokahr.com")) return null;
+
+  const suMatch = portalLink.match(/\/su\/([A-Za-z0-9]+)/);
+  if (!suMatch) return null;
+
+  const orgMap = {
+    uavwfp: { org: "sunnyoptical", siteId: "45602" },
+    R0nxd: { org: "smartsens", siteId: null },
+  };
+  const mapped = orgMap[suMatch[1]];
+  if (!mapped?.siteId) return null;
+
+  const apiUrl = `https://app.mokahr.com/api/outer/ats-apply/website/jobs/${mapped.org}/${mapped.siteId}?limit=200&offset=0&mode=campus`;
+  const res = await fetch(apiUrl, {
+    headers: {
+      Accept: "application/json",
+      "User-Agent": "Mozilla/5.0",
+      Referer: `https://app.mokahr.com/campus-recruitment/${mapped.org}/${mapped.siteId}`,
+    },
+  });
+  const json = await res.json();
+  if (!json.success && !json.data?.jobs) return null;
+
+  const jobs = (json.data?.jobs ?? json.jobs ?? []).map((j) => ({
+    id: j.id ?? j.jobId,
+    title: j.title ?? j.name ?? "",
+    duty: j.description ?? j.duty ?? "",
+    require: j.requirement ?? j.require ?? "",
+  }));
+
+  const best = pickBest(jobs, profile);
+  if (!best) return null;
+
+  return {
+    title: best.title,
+    directLink: `https://app.mokahr.com/campus-recruitment/${mapped.org}/${mapped.siteId}?jobId=${best.id}#job`,
+    matchScore: best.score,
+    matchAnalysis: buildAnalysis(best, profile, best.score),
+  };
+}
+
+async function resolveJob(job, profile) {
+  if (classifyLink(job.directLink) === "position") {
+    return job;
+  }
+
+  const portalLink = job.portalLink ?? job.directLink;
+  let result = null;
+
+  if (/\.zhiye\.com/i.test(portalLink)) {
+    result = await resolveZhiye(portalLink, profile);
+  } else if (/mokahr\.com/i.test(portalLink)) {
+    result = await resolveMokahr(portalLink, profile);
+  }
+
+  if (!result) {
+    const baseAnalysis = job.matchAnalysis.replace(/\s*【二次解析】.*$/, "");
+    return {
+      ...job,
+      portalLink,
+      matchAnalysis: `${baseAnalysis} 【二次解析】暂未从网申系统匹配到具体岗位，请进校招入口搜索「${job.title.replace(/（.*?）|\(.*?\)|2027.*|校招.*/g, "").trim()}」。`,
+    };
+  }
+
+  return {
+    ...job,
+    portalLink,
+    title: result.title,
+    directLink: result.directLink,
+    matchScore: result.matchScore,
+    matchAnalysis: result.matchAnalysis,
+  };
+}
+
+async function main() {
+  const inbox = JSON.parse(await readFile(join(root, "data", "inbox.json"), "utf-8"));
+  const outbox = JSON.parse(await readFile(join(root, "data", "outbox.json"), "utf-8"));
+  const profile = buildMatchProfile(inbox);
+
+  console.log(`二次解析：${outbox.jobs.length} 条，目标：${profile.targetTokens.join(" / ")}`);
+
+  const updated = [];
+  let resolvedCount = 0;
+  for (const job of outbox.jobs) {
+    process.stdout.write(`  ${job.company} … `);
+    const wasPortal = classifyLink(job.directLink) === "portal";
+    try {
+      const next = await resolveJob(job, profile);
+      updated.push(next);
+      const nowPosition = classifyLink(next.directLink) === "position";
+      if (wasPortal && nowPosition) {
+        resolvedCount++;
+        console.log(`→ ${next.title.slice(0, 40)} (${next.matchScore}%)`);
+      } else if (!wasPortal) console.log("已是岗位直链");
+      else console.log("未匹配到具体岗位");
+    } catch (e) {
+      console.log(`错误: ${e.message}`);
+      updated.push(job);
+    }
+  }
+
+  outbox.jobs = updated;
+  outbox.updatedAt = new Date().toISOString();
+  await writeFile(join(root, "data", "outbox.json"), JSON.stringify(outbox, null, 2));
+
+  console.log(`\n完成：${resolvedCount}/${updated.length} 条已更新为具体岗位直链`);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

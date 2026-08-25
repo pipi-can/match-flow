@@ -48,7 +48,8 @@ Agent 会：
 ```bash
 node scripts/update-inbox-status.mjs running
 node scripts/update-site-status.mjs <siteId> processing
-node scripts/add-job.mjs '{"company":"XX","title":"嵌入式软件",...}'
+node scripts/scan-sources.mjs          # 按 inbox 动态匹配汇总表
+node scripts/resolve-position-links.mjs # 二次解析：进网申系统匹配具体岗位 JD
 node scripts/update-site-status.mjs <siteId> done
 node scripts/update-inbox-status.mjs completed
 ```
