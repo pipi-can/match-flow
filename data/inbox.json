@@ -11,8 +11,8 @@
       "name": "offer星球",
       "url": "https://offer.gfjianli.com/",
       "notes": "",
-      "status": "done",
-      "lastProcessedAt": "2026-08-25T06:43:27.603Z"
+      "status": "processing",
+      "lastProcessedAt": "2026-08-25T07:27:55.805Z"
     },
     {
       "id": "1787640066358-2tgsd4i",
@@ -31,9 +31,9 @@
       "lastProcessedAt": "2026-08-25T06:44:30.841Z"
     }
   ],
-  "workflowStatus": "completed",
-  "updatedAt": "2026-08-25T06:44:30.863Z",
+  "workflowStatus": "running",
+  "updatedAt": "2026-08-25T07:27:55.805Z",
   "requestedAt": "2026-08-25T06:42:38.614Z",
-  "startedAt": "2026-08-25T06:43:19.977Z",
+  "startedAt": "2026-08-25T07:27:55.782Z",
   "completedAt": "2026-08-25T06:44:30.864Z"
 }
