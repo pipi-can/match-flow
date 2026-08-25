@@ -9,6 +9,20 @@ interface OutboxExportButtonProps {
   jobs: MatchedJob[];
 }
 
+function downloadBlob(content: string, filename: string) {
+  const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.rel = "noopener";
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}
+
+/** 优先另存为；Preview/嵌入环境 createWritable 受限时自动改浏览器下载 */
 async function saveMarkdown(content: string, suggestedName: string) {
   const picker = (
     window as Window & {
@@ -19,7 +33,12 @@ async function saveMarkdown(content: string, suggestedName: string) {
     }
   ).showSaveFilePicker;
 
-  if (picker) {
+  if (!picker) {
+    downloadBlob(content, suggestedName);
+    return "download" as const;
+  }
+
+  try {
     const handle = await picker({
       suggestedName,
       types: [
@@ -32,16 +51,14 @@ async function saveMarkdown(content: string, suggestedName: string) {
     const writable = await handle.createWritable();
     await writable.write(content);
     await writable.close();
-    return;
+    return "picker" as const;
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw err;
+    }
+    downloadBlob(content, suggestedName);
+    return "fallback" as const;
   }
-
-  const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = suggestedName;
-  anchor.click();
-  URL.revokeObjectURL(url);
 }
 
 export function OutboxExportButton({ jobs }: OutboxExportButtonProps) {
@@ -59,8 +76,14 @@ export function OutboxExportButton({ jobs }: OutboxExportButtonProps) {
 
     try {
       const content = jobsToMarkdown(jobs);
-      await saveMarkdown(content, defaultExportFilename());
-      setMessage("已保存");
+      const mode = await saveMarkdown(content, defaultExportFilename());
+      if (mode === "picker") {
+        setMessage("已保存");
+      } else if (mode === "fallback") {
+        setMessage("已下载（当前环境不支持自选路径，请查下载目录）");
+      } else {
+        setMessage("已下载");
+      }
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
         setMessage(null);
