@@ -31,7 +31,16 @@ node scripts/update-inbox-status.mjs running
 对每个 `status !== 'done'` 的 site：
 
 1. `node scripts/update-site-status.mjs <siteId> processing`
-2. 用浏览器或 `WebFetch` 打开 `site.url`，解析汇总表中的公司条目
+2. 读取汇总数据。**不要**只对首页做 `WebFetch`/curl — 下列站点是 SPA，静态 HTML 里没有表格数据。
+
+   | 网站 | 正确数据源 | 说明 |
+   |------|-----------|------|
+   | **今日校招** `hahazhao.com` | `GET https://hahazhao.com/v1/recruitment/?page=1&page_size=20` | 无需登录，返回 JSON（`count`/`results[]`，含 `company_name`、`apply_link`、`publish_date`、`work_location`） |
+   | **offer星球** `offer.gfjianli.com` | `GET https://api.gfjianli.com/api/c/resume/campusRecruitment?pageNum=1&pageSize=100` | 无需 Token，GET 即可；`referralMethod` 为公告链接，`positions`/`workLocation` 用于初筛 |
+   | **牛企直聘** | 浏览器打开 `site.url` 或页面内嵌数据 | 表格在页面 SSR/内嵌 JSON 中 |
+
+   其他未知站点：优先用浏览器 DevTools 找 XHR/fetch 接口，再调 API；仍不行再用浏览器自动化。
+3. 解析汇总表中的公司条目
 3. **日期过滤**：跳过发布/更新日期早于 `earliestPublishDate` 的条目
 4. **行业过滤**：重点关注计算机、软件、互联网、半导体、硬件研发、嵌入式、自动化等；**跳过**房地产、纯销售、 unrelated 行业
 5. 对每个符合条件的公司，跟进其招聘公告：
