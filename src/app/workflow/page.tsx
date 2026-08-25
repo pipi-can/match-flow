@@ -14,7 +14,7 @@ export default function WorkflowPage() {
           <h2 className="text-lg font-medium">1. 填写 Inbox</h2>
           <ul className="text-muted-foreground list-disc space-y-1 pl-5">
             <li>设置<strong>最早发布时间</strong>：只收集该日期及之后的新开校招</li>
-            <li>填写简历：技能、目标岗位（上位机 / 软件开发 / 嵌入式 Linux 等）、经历</li>
+            <li>粘贴<strong>简历原文</strong>，并填写目标岗位关键词（上位机 / 软件开发 / 嵌入式 Linux 等）</li>
             <li>添加一个或多个秋招汇总网站（公众号文章、飞书、Notion 等链接）</li>
             <li>保存后点击「标记开始扫描」</li>
           </ul>

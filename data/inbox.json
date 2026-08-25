@@ -1,11 +1,8 @@
 {
   "earliestPublishDate": "",
   "resume": {
-    "name": "",
-    "education": "",
-    "skills": "",
+    "rawText": "",
     "targetRoles": "上位机, 软件开发, 嵌入式Linux应用",
-    "experience": "",
     "notes": ""
   },
   "sites": [],

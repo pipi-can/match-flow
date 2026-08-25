@@ -144,55 +144,29 @@ export function InboxForm({ initialInbox }: { initialInbox: InboxData }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>我的简历信息</CardTitle>
+          <CardTitle>我的简历</CardTitle>
           <CardDescription>
-            Agent 将据此分析岗位匹配度（上位机、软件开发、嵌入式 Linux 等）
+            直接粘贴简历原文即可，Agent 会据此分析岗位匹配度
           </CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-2">
+        <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="name">姓名（可选）</Label>
-            <Input
-              id="name"
-              value={inbox.resume.name}
-              onChange={(e) =>
-                setInbox({
-                  ...inbox,
-                  resume: { ...inbox.resume, name: e.target.value },
-                })
-              }
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="education">学历 / 专业</Label>
-            <Input
-              id="education"
-              placeholder="例：本科，计算机科学与技术"
-              value={inbox.resume.education}
-              onChange={(e) =>
-                setInbox({
-                  ...inbox,
-                  resume: { ...inbox.resume, education: e.target.value },
-                })
-              }
-            />
-          </div>
-          <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="skills">技能栈</Label>
+            <Label htmlFor="rawText">简历原文</Label>
             <Textarea
-              id="skills"
-              placeholder="例：C/C++、Qt、Linux、嵌入式、Python、上位机开发…"
-              rows={3}
-              value={inbox.resume.skills}
+              id="rawText"
+              placeholder={"直接粘贴你的完整简历，例如：\n\n张三 | 本科 | 计算机科学与技术\n\n技能：C/C++、Qt、Linux、嵌入式开发、Python\n\n项目经历：\n- XX 上位机监控系统（Qt + Modbus）\n- 嵌入式 Linux 网关开发（Yocto + MQTT）\n\n实习经历：\n- XX 公司 嵌入式软件实习生"}
+              rows={14}
+              className="font-mono text-sm leading-relaxed"
+              value={inbox.resume.rawText}
               onChange={(e) =>
                 setInbox({
                   ...inbox,
-                  resume: { ...inbox.resume, skills: e.target.value },
+                  resume: { ...inbox.resume, rawText: e.target.value },
                 })
               }
             />
           </div>
-          <div className="space-y-2 md:col-span-2">
+          <div className="space-y-2">
             <Label htmlFor="targetRoles">目标岗位关键词</Label>
             <Input
               id="targetRoles"
@@ -206,21 +180,7 @@ export function InboxForm({ initialInbox }: { initialInbox: InboxData }) {
               }
             />
           </div>
-          <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="experience">项目 / 实习经历摘要</Label>
-            <Textarea
-              id="experience"
-              rows={4}
-              value={inbox.resume.experience}
-              onChange={(e) =>
-                setInbox({
-                  ...inbox,
-                  resume: { ...inbox.resume, experience: e.target.value },
-                })
-              }
-            />
-          </div>
-          <div className="space-y-2 md:col-span-2">
+          <div className="space-y-2">
             <Label htmlFor="notes">其他说明（可选）</Label>
             <Textarea
               id="notes"

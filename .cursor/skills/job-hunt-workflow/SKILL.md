@@ -14,7 +14,9 @@ description: 秋招岗位收集工作流。当用户在 Inbox 填写简历与收
 读取 `data/inbox.json`，确认：
 
 - `earliestPublishDate`：只处理 **≥ 该日期** 发布的校招/岗位
-- `resume`：技能、目标岗位、经历 — 用于匹配度分析
+- `resume.rawText`：用户粘贴的完整简历原文 — 用于匹配度分析
+- `resume.targetRoles`：目标岗位关键词
+- `resume.notes`：其他筛选说明（可选）
 - `sites[]`：待处理的收集网站列表（按顺序逐个处理）
 - `workflowStatus` 应为 `requested` 或用户刚说开始
 
@@ -37,7 +39,7 @@ node scripts/update-inbox-status.mjs running
    - 若是 **微信公众号文章**：打开文章，找内嵌链接或二维码指向的官网
    - 若是 **二维码**：解码或从文章正文中找到等价 URL 后进入官网
 6. 在官网查找 **开启/发布日期 ≥ earliestPublishDate** 且在招的校招岗位
-7. 阅读 JD，与 `resume.targetRoles`、`resume.skills` 比对
+7. 阅读 JD，与 `resume.rawText` 及 `resume.targetRoles` 比对
 
 ### 匹配度标准（示例）
 

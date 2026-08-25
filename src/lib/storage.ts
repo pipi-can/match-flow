@@ -1,21 +1,45 @@
 import { promises as fs } from "fs";
 import path from "path";
-import type { InboxData, OutboxData } from "./types";
+import type { InboxData, OutboxData, ResumeProfile } from "./types";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const INBOX_PATH = path.join(DATA_DIR, "inbox.json");
 const OUTBOX_PATH = path.join(DATA_DIR, "outbox.json");
 
+const defaultResume = (): ResumeProfile => ({
+  rawText: "",
+  targetRoles: "上位机, 软件开发, 嵌入式Linux应用",
+  notes: "",
+});
+
+/** 兼容旧版分字段简历格式 */
+function normalizeResume(raw: unknown): ResumeProfile {
+  if (!raw || typeof raw !== "object") return defaultResume();
+  const r = raw as Record<string, string>;
+  if (r.rawText?.trim()) {
+    return {
+      rawText: r.rawText,
+      targetRoles: r.targetRoles || defaultResume().targetRoles,
+      notes: r.notes ?? "",
+    };
+  }
+  const parts = [
+    r.name && `姓名：${r.name}`,
+    r.education && `学历/专业：${r.education}`,
+    r.skills && `技能：${r.skills}`,
+    r.experience && `经历：${r.experience}`,
+    r.notes && `备注：${r.notes}`,
+  ].filter(Boolean);
+  return {
+    rawText: parts.join("\n\n"),
+    targetRoles: r.targetRoles || defaultResume().targetRoles,
+    notes: "",
+  };
+}
+
 const defaultInbox = (): InboxData => ({
   earliestPublishDate: "",
-  resume: {
-    name: "",
-    education: "",
-    skills: "",
-    targetRoles: "上位机, 软件开发, 嵌入式Linux应用",
-    experience: "",
-    notes: "",
-  },
+  resume: defaultResume(),
   sites: [],
   workflowStatus: "idle",
   updatedAt: new Date().toISOString(),
@@ -48,7 +72,9 @@ async function writeJson<T>(filePath: string, data: T): Promise<void> {
 }
 
 export async function readInbox(): Promise<InboxData> {
-  return readJson(INBOX_PATH, defaultInbox);
+  const data = await readJson(INBOX_PATH, defaultInbox);
+  data.resume = normalizeResume(data.resume);
+  return data;
 }
 
 export async function writeInbox(data: InboxData): Promise<void> {

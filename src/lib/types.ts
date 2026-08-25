@@ -1,9 +1,6 @@
 export interface ResumeProfile {
-  name: string;
-  education: string;
-  skills: string;
+  rawText: string;
   targetRoles: string;
-  experience: string;
   notes: string;
 }
 
