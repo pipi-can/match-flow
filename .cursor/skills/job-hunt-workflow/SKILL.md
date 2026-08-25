@@ -35,8 +35,8 @@ node scripts/update-inbox-status.mjs running
 
    | 网站 | 正确数据源 | 说明 |
    |------|-----------|------|
-   | **今日校招** `hahazhao.com` | `GET https://hahazhao.com/v1/recruitment/?page=1&page_size=20` | 无需登录，返回 JSON（`count`/`results[]`，含 `company_name`、`apply_link`、`publish_date`、`work_location`） |
-   | **offer星球** `offer.gfjianli.com` | `GET https://api.gfjianli.com/api/c/resume/campusRecruitment?pageNum=1&pageSize=100` | 无需 Token，GET 即可；`referralMethod` 为公告链接，`positions`/`workLocation` 用于初筛 |
+   | **今日校招** `hahazhao.com` | `GET https://hahazhao.com/v1/recruitment/?page=1&page_size=20` | 无需登录，返回 JSON（`count`/`results[]`）。浏览器 DevTools 可能显示 `/x/1/` 路径，但 curl 实测可用的是 `/v1/` |
+   | **offer星球** `offer.gfjianli.com` | `GET https://api.gfjianli.com/api/c/resume/campusRecruitment?pageNum=1&pageSize=100` | 无需 Token，GET 即可。DevTools 可能显示 `/c1/` 路径（需 Token），匿名抓取用 `/c/` |
    | **牛企直聘** | 浏览器打开 `site.url` 或页面内嵌数据 | 表格在页面 SSR/内嵌 JSON 中 |
 
    其他未知站点：优先用浏览器 DevTools 找 XHR/fetch 接口，再调 API；仍不行再用浏览器自动化。
