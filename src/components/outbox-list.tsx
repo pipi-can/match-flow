@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/card";
 import { updateJobStatusAction } from "@/app/actions/outbox";
 import { OutboxExportButton } from "@/components/outbox-export-button";
+import { applyLinkLabel, classifyApplyLink, portalSearchHint } from "@/lib/apply-link";
 import type { MatchedJob, OutboxData } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -71,7 +72,10 @@ export function OutboxList({ outbox, filter }: OutboxListProps) {
         </Card>
       )}
 
-      {jobs.map((job) => (
+      {jobs.map((job) => {
+        const linkLabel = applyLinkLabel(job.directLink);
+        const isPortal = classifyApplyLink(job.directLink) === "portal";
+        return (
         <Card key={job.id}>
           <CardHeader className="pb-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -107,8 +111,13 @@ export function OutboxList({ outbox, filter }: OutboxListProps) {
                 rel="noopener noreferrer"
                 className={cn(buttonVariants({ size: "sm" }))}
               >
-                官方网申
+                {linkLabel}
               </a>
+              {isPortal && (
+                <span className="text-muted-foreground self-center text-xs">
+                  进官网搜：{portalSearchHint(job.title)}
+                </span>
+              )}
               <a
                 href={job.sourceUrl}
                 target="_blank"
@@ -140,7 +149,8 @@ export function OutboxList({ outbox, filter }: OutboxListProps) {
             </div>
           </CardContent>
         </Card>
-      ))}
+        );
+      })}
     </div>
   );
 }

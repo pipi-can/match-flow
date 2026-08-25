@@ -61,7 +61,11 @@ node scripts/scan-sources.mjs   # 已按 inbox 动态匹配
    - 若是 **二维码**：解码或从文章正文中找到等价 URL 后进入官网
 6. 在官网查找 **开启/发布日期 ≥ earliestPublishDate** 且在招的校招岗位
 7. 阅读 JD，与 `resume.rawText` 及 `resume.targetRoles` 比对
-8. **直链规则**：`directLink` 必须是企业官方网申/投递页（校招官网、Moka、北森、企业 career 站等）；`sourceUrl` 才填牛企直聘等汇总表的公告页。若公告只有二维码，需解析出等价官方 URL 后再写入。
+8. **直链规则**：
+   - `directLink` 优先填**具体岗位**投递页（能一点就开 JD/投递的那条）
+   - 汇总表只有公司校招首页时，填门户链接，并在 `matchAnalysis` 注明「进官网搜索：XXX」
+   - 只有牛企直聘等源带 `job-xxx` 条目页时，才容易拿到岗位级链接；offer星球/今日校招 API 通常只有公司入口
+   - `sourceUrl` 填收集网站公告页，与 `directLink` 分开
 
 ### 匹配度标准（按 Inbox 主方向调整）
 
