@@ -1,18 +1,5 @@
 [
   {
-    "company": "永芯科技",
-    "title": "集成电路类微电子光学物理电子信息材料化学类光电电气自动化机械类仪器类通信工程数学计算机信息技术类环境与安全工程类管理科学与工程类物流管理等相关专业",
-    "directLink": "https://yongxinbj.zhiye.com/custom/campus",
-    "publishDate": "2026-08-25",
-    "sourceSiteId": "1787640034486-l4pasyq",
-    "sourceSiteName": "offer星球",
-    "sourceUrl": "https://yongxinbj.zhiye.com/custom/campus",
-    "location": "北京",
-    "department": "电子/半导体",
-    "positions": "集成电路类微电子光学物理电子信息材料化学类光电电气自动化机械类仪器类通信工程数学计算机信息技术类环境与安全工程类管理科学与工程类物流管理等相关专业",
-    "matchScore": 73
-  },
-  {
     "company": "亦方创新",
     "title": "研发类软件研发类硬件研发类供应链类",
     "directLink": "https://acnri4vb8c0j.jobs.feishu.cn/779347/",
@@ -52,18 +39,6 @@
     "matchScore": 63
   },
   {
-    "company": "中国三星",
-    "title": "共赴「星」纪元 | 中国三星2027届校园招聘正式启动",
-    "directLink": "http://dearsamsung.zhiye.com",
-    "publishDate": "2026-08-24",
-    "sourceSiteId": "1787640066358-2tgsd4i",
-    "sourceSiteName": "今日校招",
-    "sourceUrl": "https://mp.weixin.qq.com/s/siY6wsd281o0KpdyQTbdUQ",
-    "location": "北京、天津、西安、苏州、东莞",
-    "department": "科技/制造",
-    "matchScore": 63
-  },
-  {
     "company": "全志科技",
     "title": "万物AI，芯创未来 | 全志科技2027届校园招聘正式启动！",
     "directLink": "https://campus.allwinnertech.com",
@@ -96,18 +71,6 @@
     "sourceSiteName": "今日校招",
     "sourceUrl": "https://mp.weixin.qq.com/s/wFH5K2T0-a98aVxBw0JX2w",
     "location": "青岛、顺德、江门、武汉、上海、天津、深圳、长沙、厦门、杭州、北京、扬州、香港及海外",
-    "department": "科技/制造",
-    "matchScore": 63
-  },
-  {
-    "company": "传音控股",
-    "title": "传音控股2027届雏鹰计划全球校园招聘正式启动",
-    "directLink": "https://transsion.zhiye.com/campus",
-    "publishDate": "2026-08-21",
-    "sourceSiteId": "1787640066358-2tgsd4i",
-    "sourceSiteName": "今日校招",
-    "sourceUrl": "https://mp.weixin.qq.com/s/dNo9Doxbp22-nhdVtSvDTg",
-    "location": "上海、重庆、深圳、海外",
     "department": "科技/制造",
     "matchScore": 63
   },
@@ -277,18 +240,6 @@
     "sourceUrl": "https://mp.weixin.qq.com/s/SiVTThdNuPY2ELuvPma-WA",
     "location": "深圳、武汉、成都",
     "department": "互联网/IT",
-    "matchScore": 63
-  },
-  {
-    "company": "vivo",
-    "title": "vivo 2027届全球校园招聘",
-    "directLink": "https://hr.vivo.com/wt/vivo/web/index/CompvivoPagerecruit_School",
-    "publishDate": "2026-08-10",
-    "sourceSiteId": "1787640066358-2tgsd4i",
-    "sourceSiteName": "今日校招",
-    "sourceUrl": "https://hr.vivo.com/wt/vivo/web/index/CompvivoPagerecruit_School",
-    "location": "东莞、深圳、南京、上海、杭州、北京、西安、重庆、海外",
-    "department": "科技/制造",
     "matchScore": 63
   }
 ]
