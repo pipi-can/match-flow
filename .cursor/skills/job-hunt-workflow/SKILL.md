@@ -26,6 +26,18 @@ description: 秋招岗位收集工作流。当用户在 Inbox 填写简历与收
 node scripts/update-inbox-status.mjs running
 ```
 
+**换简历 / 换目标岗位时必须先读 Inbox，并清空旧 Outbox**（旧结果是上一份简历的，不能复用）：
+
+```bash
+node scripts/clear-outbox.mjs
+```
+
+扫描前确认 `resume.rawText` 与 `resume.targetRoles` 与当前用户一致；筛选关键词必须从 Inbox 动态提取，**禁止**写死「嵌入式」等固定方向。
+
+```bash
+node scripts/scan-sources.mjs   # 已按 inbox 动态匹配
+```
+
 ## 第二步：逐个处理收集网站
 
 对每个 `status !== 'done'` 的 site：
@@ -42,7 +54,7 @@ node scripts/update-inbox-status.mjs running
    其他未知站点：优先用浏览器 DevTools 找 XHR/fetch 接口，再调 API；仍不行再用浏览器自动化。
 3. 解析汇总表中的公司条目
 3. **日期过滤**：跳过发布/更新日期早于 `earliestPublishDate` 的条目
-4. **行业过滤**：重点关注计算机、软件、互联网、半导体、硬件研发、嵌入式、自动化等；**跳过**房地产、纯销售、 unrelated 行业
+4. **行业过滤**：根据 `resume.targetRoles` 与 `resume.rawText` 判断主方向（如图像/IQ 评测、嵌入式、软件开发），只保留相关岗位；**跳过**房地产、纯销售等无关行业
 5. 对每个符合条件的公司，跟进其招聘公告：
    - 若是 **直链**：进入校招官网/招聘页
    - 若是 **微信公众号文章**：打开文章，找内嵌链接或二维码指向的官网
@@ -51,18 +63,16 @@ node scripts/update-inbox-status.mjs running
 7. 阅读 JD，与 `resume.rawText` 及 `resume.targetRoles` 比对
 8. **直链规则**：`directLink` 必须是企业官方网申/投递页（校招官网、Moka、北森、企业 career 站等）；`sourceUrl` 才填牛企直聘等汇总表的公告页。若公告只有二维码，需解析出等价官方 URL 后再写入。
 
-### 匹配度标准（示例）
+### 匹配度标准（按 Inbox 主方向调整）
 
-| 岗位类型 | 通常匹配 |
-|---------|---------|
-| 上位机开发、Qt、C# WPF | 高 |
-| 软件开发、后端/客户端、Java/C++/Go | 高 |
-| 嵌入式 Linux 应用、BSP、驱动 | 高 |
-| 测试开发、运维开发（有编程要求） | 中 |
-| 纯硬件 EE 无软件 | 低 |
-| 销售、管培、行政 | 排除 |
+| 主方向（来自简历） | 高匹配岗位示例 |
+|-------------------|----------------|
+| 图像 / IQ / 影像评测 | 图像评测、Camera/IQ 测试、ISP 验证、光学测试、画质工程师 |
+| 上位机 / Qt / 工控 | 上位机开发、Qt、C# WPF、工业软件 |
+| 嵌入式 Linux | 嵌入式软件、BSP、驱动、Linux 应用 |
+| 通用软件开发 | 后端/客户端、Java/C++/Go |
 
-匹配度 `matchScore`：0–100，≥60 才写入 Outbox。
+匹配度 `matchScore`：0–100，≥60 才写入 Outbox；`matchAnalysis` 必须引用**当前**简历中的具体经历，不得复制上一份用户的分析。
 
 ## 第三步：写入 Outbox
 

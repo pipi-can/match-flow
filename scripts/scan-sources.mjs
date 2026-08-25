@@ -1,53 +1,116 @@
 #!/usr/bin/env node
 /**
- * 从 offer星球 / 今日校招 API 抓取并初筛计算机相关校招
+ * 从 offer星球 / 今日校招 API 抓取，按 inbox 简历与 targetRoles 动态筛选
  */
 import { readFile, writeFile } from "fs/promises";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const EARLIEST = "2026-08-10";
 
-const INCLUDE = [
-  "软件", "嵌入式", "开发", "计算机", "IT", "互联网", "半导体", "硬件",
-  "自动化", "信息技术", "研发", "Linux", "C++", "Qt", "上位机", "科技",
-  "通信", "电子", "智能", "机器人", "工控", "算法", "后端", "客户端",
-  "驱动", "BSP", "物联网", "AI", "制造", "运控", "视觉",
-];
 const EXCLUDE = [
   "银行", "地产", "房地产", "纯销售", "销售管培", "行政", "财务", "会计",
-  "主播", "艺人", "编导", "摄影", "直播运营", "商务拓展", "管培生",
+  "主播", "艺人", "编导", "直播运营", "商务拓展", "管培生",
 ];
+
+/** 从 inbox 提取筛选关键词与加分规则 */
+function buildMatchProfile(inbox) {
+  const target = inbox.resume?.targetRoles ?? "";
+  const raw = inbox.resume?.rawText ?? "";
+  const notes = inbox.resume?.notes ?? "";
+  const corpus = `${target} ${notes} ${raw}`;
+
+  const targetTokens = target
+    .split(/[/、,，|；;\n]+/)
+    .map((s) => s.replace(/^意向岗位[：:]\s*/, "").trim())
+    .filter((s) => s.length >= 2);
+
+  const domainLexicon = {
+    image: [
+      "图像", "影像", "iq", "相机", "camera", "isp", "画质", "视觉", "光学", "成像",
+      "sensor", "模组", "摄像头", "imatest", "评测", "图卡", "色彩", "镜头", "cmos",
+      "ffmpeg", "视频", "多媒体", "显示", "机器视觉", "图像处理", "计算机视觉",
+    ],
+    embedded: [
+      "嵌入式", "linux", "c++", "qt", "ethercat", "驱动", "上位机", "soem", "工控",
+      "bsp", "固件", "mcu", "rtos",
+    ],
+    software: [
+      "软件开发", "后端", "客户端", "java", "go", "python", "测试开发", "运维开发",
+    ],
+  };
+
+  const domainScores = Object.fromEntries(
+    Object.entries(domainLexicon).map(([k, words]) => [
+      k,
+      words.reduce((n, w) => n + (corpus.toLowerCase().includes(w) ? 1 : 0), 0),
+    ])
+  );
+
+  const primary =
+    Object.entries(domainScores).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "software";
+
+  const include = new Set([
+    ...targetTokens,
+    ...domainLexicon[primary],
+    "研发", "科技", "电子", "半导体", "硬件", "测试", "算法",
+  ]);
+
+  if (primary !== "embedded") {
+    for (const w of domainLexicon.embedded) include.delete(w);
+  }
+  if (primary !== "image") {
+    for (const w of ["嵌入式", "驱动", "bsp"]) include.delete(w);
+  }
+
+  const boostPatterns =
+    primary === "image"
+      ? [/图像|影像|iq|相机|camera|isp|画质|视觉|光学|成像|sensor|模组|摄像头|评测|色彩|镜头|机器视觉|多媒体|显示/i]
+      : primary === "embedded"
+        ? [/嵌入式|linux|c\+\+|qt|上位机|驱动|ethercat|工控|固件|bsp/i]
+        : [/软件开发|后端|客户端|测试开发|算法/i];
+
+  const locationBoost = /深圳|苏州/.test(notes + corpus) ? /深圳|苏州/ : null;
+
+  return {
+    primary,
+    include: [...include],
+    boostPatterns,
+    locationBoost,
+    targetTokens,
+    corpusPreview: corpus.slice(0, 80),
+  };
+}
 
 function normDate(s) {
   if (!s) return "";
   return s.slice(0, 10);
 }
 
-function passesDate(d) {
-  return d && d >= EARLIEST;
-}
-
-function textMatch(text) {
-  const t = (text || "").toLowerCase();
+function textMatch(blob, profile) {
+  const t = blob.toLowerCase();
   if (EXCLUDE.some((k) => t.includes(k.toLowerCase()))) return false;
-  return INCLUDE.some((k) => t.includes(k.toLowerCase()));
+  return profile.include.some((k) => t.includes(k.toLowerCase()));
 }
 
-function scoreEntry(e) {
-  let score = 60;
+function scoreEntry(entry, profile) {
   const blob = [
-    e.company, e.title, e.positions, e.industry, e.workLocation, e.location,
+    entry.company, entry.title, entry.positions, entry.industry,
+    entry.workLocation, entry.location,
   ].join(" ");
-  const b = blob.toLowerCase();
 
-  if (/嵌入式|linux|c\+\+|qt|上位机|驱动|soem|ethercat/i.test(blob)) score += 15;
-  if (/软件.*开发|软件开发|后端|客户端|系统开发/i.test(blob)) score += 10;
-  if (/测试开发|运维开发/i.test(blob)) score += 5;
-  if (/深圳/.test(blob)) score += 8;
-  if (/纯硬件|fpga.*硬件|电路设计/i.test(blob) && !/软件|嵌入式|开发/i.test(blob)) score -= 20;
-  if (/销售|管培|行政/i.test(blob) && !/软件|开发|嵌入式/i.test(blob)) score -= 30;
+  let score = 55;
+  for (const re of profile.boostPatterns) {
+    if (re.test(blob)) score += 18;
+  }
+  for (const tok of profile.targetTokens) {
+    if (tok.length >= 2 && blob.includes(tok)) score += 12;
+  }
+  if (profile.locationBoost && profile.locationBoost.test(blob)) score += 8;
+
+  if (/销售|管培|行政/.test(blob) && !/研发|测试|软件|图像|嵌入式|算法/.test(blob)) {
+    score -= 30;
+  }
 
   return Math.min(95, Math.max(0, score));
 }
@@ -55,10 +118,10 @@ function scoreEntry(e) {
 function isOfficialLink(url) {
   if (!url) return false;
   const u = url.toLowerCase();
-  if (u.includes("mp.weixin.qq.com") && !u.includes("zhiye") && !u.includes("hotjob") && !u.includes("mokahr")) {
+  if (u.includes("mp.weixin.qq.com") && !/zhiye|hotjob|mokahr|career|campus|zhaopin/.test(u)) {
     return false;
   }
-  return /zhiye\.com|hotjob\.cn|mokahr\.com|career\.|zhaopin\.com|51job|campus\.|jobs\.|zhaopin\.|feishu\.cn\/hire|w\.c\.|\.com\/campus/i.test(u);
+  return /zhiye\.com|hotjob\.cn|mokahr\.com|career\.|zhaopin\.com|51job|campus\.|jobs\.|join\.|hr\.|go\.|talent\.|feishu\.cn\/hire|\.com\/campus/i.test(u);
 }
 
 async function fetchOffer(page) {
@@ -75,25 +138,20 @@ async function fetchHaha(page) {
   return json.results || [];
 }
 
-function mapOffer(item, siteId) {
+function mapOffer(item, siteId, earliest, profile) {
   const publishDate = normDate(item.recordTime || item.createTime);
   const positions = item.positions || "";
   const industry = item.industry || "";
-  const blob = `${positions} ${industry} ${item.title || ""}`;
-  if (!passesDate(publishDate) || !textMatch(blob)) return null;
+  const blob = `${positions} ${industry} ${item.title || ""} ${item.workLocation || ""}`;
+  if (publishDate < earliest || !textMatch(blob, profile)) return null;
 
-  let directLink = item.referralMethod || "";
-  if (!isOfficialLink(directLink)) {
-    const m = (item.referralMethod || "").match(/https?:\/\/[^\s"'<>]+/);
-    directLink = m ? m[0] : item.referralMethod;
-  }
+  const directLink = item.referralMethod || "";
+  if (!isOfficialLink(directLink)) return null;
 
   const entry = {
     company: item.company,
-    title: positions.split("、")[0] || item.title || "校招软件/嵌入式类",
-    directLink: directLink.includes("zhiye") || directLink.includes("hotjob") || directLink.includes("mokahr") || directLink.includes("career") || directLink.includes("campus")
-      ? directLink.split("?")[0].replace(/\/$/, "") || directLink
-      : directLink,
+    title: positions.split("、")[0] || item.title || "校招",
+    directLink,
     publishDate,
     sourceSiteId: siteId,
     sourceSiteName: "offer星球",
@@ -101,78 +159,85 @@ function mapOffer(item, siteId) {
     location: item.workLocation || "",
     department: industry,
     positions,
-    fullTitle: item.title,
   };
-  entry.matchScore = scoreEntry(entry);
-  if (entry.matchScore < 60) return null;
-  return entry;
+  entry.matchScore = scoreEntry(entry, profile);
+  return entry.matchScore >= 60 ? entry : null;
 }
 
-function mapHaha(item, siteId) {
+function mapHaha(item, siteId, earliest, profile) {
   const publishDate = normDate(item.publish_date);
-  const blob = `${item.industry || ""} ${item.title || ""} ${item.company_name || ""}`;
-  if (!passesDate(publishDate) || !textMatch(blob)) return null;
+  const blob = `${item.industry || ""} ${item.title || ""} ${item.work_location || ""} ${item.company_name || ""}`;
+  if (publishDate < earliest || !textMatch(blob, profile)) return null;
 
-  let directLink = item.apply_link || "";
-  if (!directLink || directLink.includes("mp.weixin.qq.com")) {
-    directLink = item.apply_link || item.original_link || "";
-  }
+  const directLink = item.apply_link || "";
+  if (!isOfficialLink(directLink)) return null;
 
   const entry = {
-    company: item.company_name,
-    title: item.title?.slice(0, 80) || "校招",
+    company: item.company_name.replace(/\/.*$/, "").trim(),
+    title: (item.title || "校招").slice(0, 80),
     directLink,
     publishDate,
     sourceSiteId: siteId,
     sourceSiteName: "今日校招",
-    sourceUrl: item.original_link || item.apply_link || "https://www.hahazhao.com/",
+    sourceUrl: item.original_link || directLink,
     location: item.work_location || "",
     department: item.industry || "",
-    recruitTarget: item.recruit_target,
   };
-  entry.matchScore = scoreEntry(entry);
-  if (entry.matchScore < 60) return null;
-  return entry;
+  entry.matchScore = scoreEntry(entry, profile);
+  return entry.matchScore >= 60 ? entry : null;
 }
 
 async function main() {
   const inbox = JSON.parse(await readFile(join(root, "data", "inbox.json"), "utf-8"));
   const outbox = JSON.parse(await readFile(join(root, "data", "outbox.json"), "utf-8"));
-  const existing = new Set(outbox.jobs.map((j) => `${j.company}|${j.sourceSiteName}`));
+  const earliest = inbox.earliestPublishDate || "2026-08-01";
+  const profile = buildMatchProfile(inbox);
+  const existing = new Set(outbox.jobs.map((j) => j.company));
 
   const offerSiteId = inbox.sites.find((s) => s.name === "offer星球")?.id;
   const hahaSiteId = inbox.sites.find((s) => s.name === "今日校招")?.id;
 
-  const candidates = [];
+  console.log(`Profile: ${profile.primary} | target: ${profile.targetTokens.join(", ")}`);
+  console.log(`Earliest: ${earliest}`);
 
-  for (let p = 1; p <= 5; p++) {
+  const candidates = [];
+  const seen = new Set();
+
+  for (let p = 1; p <= 20; p++) {
     const list = await fetchOffer(p);
     if (!list.length) break;
+    let stop = false;
     for (const item of list) {
-      const m = mapOffer(item, offerSiteId);
-      if (m && !existing.has(`${m.company}|offer星球`)) candidates.push(m);
+      if (normDate(item.recordTime) < earliest) { stop = true; continue; }
+      const m = mapOffer(item, offerSiteId, earliest, profile);
+      if (m && !seen.has(m.company) && !existing.has(m.company)) {
+        seen.add(m.company);
+        candidates.push(m);
+      }
     }
-    const oldest = list[list.length - 1];
-    if (normDate(oldest?.recordTime) < EARLIEST) break;
+    if (stop) break;
   }
 
-  for (let p = 1; p <= 3; p++) {
+  for (let p = 1; p <= 20; p++) {
     const list = await fetchHaha(p);
     if (!list.length) break;
+    let stop = false;
     for (const item of list) {
-      const m = mapHaha(item, hahaSiteId);
-      if (m && !existing.has(`${m.company}|今日校招`)) candidates.push(m);
+      if (normDate(item.publish_date) < earliest) { stop = true; continue; }
+      const m = mapHaha(item, hahaSiteId, earliest, profile);
+      if (m && !seen.has(m.company) && !existing.has(m.company)) {
+        seen.add(m.company);
+        candidates.push(m);
+      }
     }
-    const oldest = list[list.length - 1];
-    if (normDate(oldest?.publish_date) < EARLIEST) break;
+    if (stop) break;
   }
 
   candidates.sort((a, b) => b.matchScore - a.matchScore);
-  const outPath = join(root, "data", "scan-candidates.json");
-  await writeFile(outPath, JSON.stringify(candidates, null, 2));
-  console.log(`Candidates: ${candidates.length}, top 15:`);
-  for (const c of candidates.slice(0, 15)) {
-    console.log(`${c.matchScore}\t${c.company}\t${c.location}\t${c.sourceSiteName}`);
+  await writeFile(join(root, "data", "scan-candidates.json"), JSON.stringify(candidates, null, 2));
+  console.log(`Candidates: ${candidates.length}`);
+  for (const c of candidates.slice(0, 20)) {
+    console.log(`${c.matchScore}\t${c.company}\t${c.title.slice(0, 40)}`);
   }
 }
 
