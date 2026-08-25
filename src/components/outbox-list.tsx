@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { updateJobStatusAction } from "@/app/actions/outbox";
+import { OutboxExportButton } from "@/components/outbox-export-button";
 import type { MatchedJob, OutboxData } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -44,6 +45,7 @@ export function OutboxList({ outbox, filter }: OutboxListProps) {
           )}
         </p>
         <div className="flex flex-wrap items-center gap-2">
+          <OutboxExportButton jobs={outbox.jobs} />
           {filters.map((f) => (
             <Link
               key={f.value}
