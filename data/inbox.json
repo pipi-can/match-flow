@@ -11,29 +11,29 @@
       "name": "offer星球",
       "url": "https://offer.gfjianli.com/",
       "notes": "",
-      "status": "processing",
-      "lastProcessedAt": "2026-08-25T07:47:38.684Z"
+      "status": "done",
+      "lastProcessedAt": "2026-08-25T07:47:44.311Z"
     },
     {
       "id": "1787640066358-2tgsd4i",
       "name": "今日校招",
       "url": "https://www.hahazhao.com/",
       "notes": "",
-      "status": "processing",
-      "lastProcessedAt": "2026-08-25T07:47:38.706Z"
+      "status": "done",
+      "lastProcessedAt": "2026-08-25T07:47:44.332Z"
     },
     {
       "id": "1787640103409-mbpmtx1",
       "name": "牛企直聘",
       "url": "https://campus.niuqizp.com/schedulenew-1/",
       "notes": "",
-      "status": "processing",
-      "lastProcessedAt": "2026-08-25T07:47:38.728Z"
+      "status": "done",
+      "lastProcessedAt": "2026-08-25T07:47:44.353Z"
     }
   ],
-  "workflowStatus": "running",
-  "updatedAt": "2026-08-25T07:47:38.728Z",
+  "workflowStatus": "completed",
+  "updatedAt": "2026-08-25T07:47:44.375Z",
   "requestedAt": "2026-08-25T06:42:38.614Z",
   "startedAt": "2026-08-25T07:45:42.362Z",
-  "completedAt": "2026-08-25T07:29:31.350Z"
+  "completedAt": "2026-08-25T07:47:44.375Z"
 }
