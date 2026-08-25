@@ -1,11 +1,39 @@
 {
-  "earliestPublishDate": "",
+  "earliestPublishDate": "2026-08-10",
   "resume": {
-    "rawText": "",
+    "rawText": "宋灿\r\n身份：27届应届生 | 英语：CET-6 | 求职意向：嵌入式Linux应用、C/C++开发\r\n：(+86) 18620267408\t：18620267408@163.com\r\n教育背景\r\n-\t桂林电子科技大学\t\t   物联网工程   \t\t  本科  \t\t 专业前10%            2023.9-2027.6\r\n专业技能\r\n-\t工程能力：熟练掌握C/C++11(智能指针、STL)，了解Python/shell、Makefile/CMake、GDB、valgrind、Git\r\n-\tLinux系统编程：熟练掌握进程/线程管理、socket网络编程、多路复用机制、IPC机制\r\n-\t工业通信协议栈：熟悉EtherCAT(SOEM、CiA 402)，了解CAN总线、UART、I2C、SPI\r\n-\tGUI开发：掌握QtC++/QtQuick、QML与C++交互、自定义控件、Model/View架构、跨平台\r\n-\t其他技能：掌握SQLite数据库使用、了解FFmpeg以及音视频开发基本流程\r\n实习经历\r\n广州四合创新科技有限公司\t\t\t            软件开发实习生\t\t\t\t\t       2026.1 – 至今\r\nLinux环境下基于SOEM的EtherCAT主站PDO映射配置的优化\r\n-\t针对原系统配置PDO映射灵活性差、修改需重编内核的问题；修改主站内核代码(公司将SOEM移植到内核)；支持从配置文件解析并加载PDO映射；引入扩展共享内存机制保障与旧应用层代码兼容。\r\n-\t开发Qt用户态辅助配置工具，实现PDO映射可视化编辑、从站在线检测和对象字典读取。\r\n-\t成果：配置流程从内核重编联调(2h+)调整为配置文件+重载内核模块(10m)；完成汇川、繁易、CNEXT等多厂商伺服/IO模块真机联调，从站OP状态下数据稳定交换。\r\nLinux环境下基于Qt/C++的CAM(计算机辅助制造)数据库设计与优化 \r\n-\t为解决刀路参数可复用的问题；搭建SQLite数据库，设计钻/铣两类刀具数据表结构。设计JSON字段扩展方案，适配面查询场景，将表结构从60+列收敛至7列，支持参数动态扩展。实现新旧数据库平滑迁移。\r\n-\t设计工艺参数配置交互层；使用SQLite事务实现了数据表的取消/失败回滚、确认提交。完成数据库分档压测(1万~50万行/表，均匀分布/热点集中)，测得10万行均匀分布查参~100ms。\r\n项目经历\r\n商业显示设备远程管控系统\t\t\t 独立开发\t\t GitHub: https://github.com/pipi-can/screen-fleet-pilot\r\n项目简介：针对商业显示设备分散部署、人工维护成本高的问题，设计了三端远程管控系统 \r\n-\t服务端(阿里云/C++自研)：epoll(ET)管理多设备TCP连接，自定义JSON协议实现跨端通信；使用SQLite数据库实现设备注册登记；基于心跳时间戳评估设备时间可信度，使用优先队列实现设备端自治/服务端兜底的双模式定时推送机制；配合客户端实现OTA升级。经测试稳定承载500长连接，CPU占用3%，内存占用1%。\r\n-\t设备端(i.MX6ULL开发板)：C++后台进程和显示进程双进程架构，后台进程负责epoll(LT)连接服务器、心跳保活、资源拉取、进程看门狗(异常重启)，通过Unix Socket与显示进程通信；显示进程获取展示内容并展示。\r\n-\t客户端(Windows/Qt)：基于TCP实现客户端与服务端长连接通信，支持设备指令下发、本地资源上传、所有设备浏览和管理、指定设备/定时内容推送。\r\nEtherCAT设备协议分析与调试助手     独立开发\t       \tGitHub: https://github.com/pipi-can/Ethercat-Lab\r\n项目简介：针对EtherCAT协议分析和过程数据观测困难等问题，基于实习期间设备联调经验开发的Qt调试工具\r\n-\tIOMap监视器：面向SOEM主站过程数据区(IOMap)的非侵入式远程观测方案；基于双缓冲机制实现过程数据区只读暴露；基于C语言开发的桥接模块通过TCP将捕捉的数据传输远程；Qt客户端实现IOMap布局配置和解析；支持非侵入式获取PDO过程数据。支持运行时监视数据，无需重新编译。\r\n-\tESI浏览器：流式解析多厂商(CNEXT、倍福、汇川等)ESI文件，支持对从站对象字典、同步管理器、PDO映射条目等完整能力的浏览，联调前快速核对从站能力描述。\r\n校园经历\r\nGXCPC(广西ACM)银牌(队长)   \t     蓝桥杯C/C++B组国赛三等奖     \t     连续两年国家励志奖学金\r\n",
     "targetRoles": "上位机, 软件开发, 嵌入式Linux应用",
-    "notes": ""
+    "notes": "深圳优先"
   },
-  "sites": [],
-  "workflowStatus": "idle",
-  "updatedAt": "2026-08-25T00:00:00.000Z"
+  "sites": [
+    {
+      "id": "1787640034486-l4pasyq",
+      "name": "offer星球",
+      "url": "https://offer.gfjianli.com/",
+      "notes": "",
+      "status": "done",
+      "lastProcessedAt": "2026-08-25T06:43:27.603Z"
+    },
+    {
+      "id": "1787640066358-2tgsd4i",
+      "name": "今日校招",
+      "url": "https://www.hahazhao.com/",
+      "notes": "",
+      "status": "done",
+      "lastProcessedAt": "2026-08-25T06:43:27.633Z"
+    },
+    {
+      "id": "1787640103409-mbpmtx1",
+      "name": "牛企直聘",
+      "url": "https://campus.niuqizp.com/schedulenew-1/",
+      "notes": "",
+      "status": "done",
+      "lastProcessedAt": "2026-08-25T06:44:30.841Z"
+    }
+  ],
+  "workflowStatus": "completed",
+  "updatedAt": "2026-08-25T06:44:30.863Z",
+  "requestedAt": "2026-08-25T06:42:38.614Z",
+  "startedAt": "2026-08-25T06:43:19.977Z",
+  "completedAt": "2026-08-25T06:44:30.864Z"
 }
