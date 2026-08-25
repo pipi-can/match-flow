@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { defaultExportFilename, jobsToMarkdown } from "@/lib/export-outbox-md";
 import type { MatchedJob } from "@/lib/types";
@@ -22,7 +22,6 @@ function downloadBlob(content: string, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-/** 优先另存为；Preview/嵌入环境 createWritable 受限时自动改浏览器下载 */
 async function saveMarkdown(content: string, suggestedName: string) {
   const picker = (
     window as Window & {
@@ -64,35 +63,48 @@ async function saveMarkdown(content: string, suggestedName: string) {
 export function OutboxExportButton({ jobs }: OutboxExportButtonProps) {
   const [exporting, setExporting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const mountedRef = useRef(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  function patch(state: { exporting?: boolean; message?: string | null }) {
+    if (!mountedRef.current) return;
+    if (state.exporting !== undefined) setExporting(state.exporting);
+    if (state.message !== undefined) setMessage(state.message);
+  }
 
   async function handleExport() {
     if (jobs.length === 0) {
-      setMessage("暂无岗位可导出");
+      patch({ message: "暂无岗位可导出" });
       return;
     }
 
-    setExporting(true);
-    setMessage(null);
+    patch({ exporting: true, message: null });
 
     try {
       const content = jobsToMarkdown(jobs);
       const mode = await saveMarkdown(content, defaultExportFilename());
       if (mode === "picker") {
-        setMessage("已保存");
+        patch({ message: "已保存" });
       } else if (mode === "fallback") {
-        setMessage("已下载（当前环境不支持自选路径，请查下载目录）");
+        patch({ message: "已下载（当前环境不支持自选路径，请查下载目录）" });
       } else {
-        setMessage("已下载");
+        patch({ message: "已下载" });
       }
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") {
-        setMessage(null);
+        patch({ message: null });
       } else {
-        setMessage("导出失败，请重试");
+        patch({ message: "导出失败，请重试" });
         console.error(err);
       }
     } finally {
-      setExporting(false);
+      patch({ exporting: false });
     }
   }
 
