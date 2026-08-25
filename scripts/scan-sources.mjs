@@ -5,6 +5,11 @@
 import { readFile, writeFile } from "fs/promises";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
+import {
+  parseResumeEducation,
+  parseJobRequiredEducation,
+  isEducationEligible,
+} from "./lib/education.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -79,7 +84,13 @@ function buildMatchProfile(inbox) {
     locationBoost,
     targetTokens,
     corpusPreview: corpus.slice(0, 80),
+    resumeEducation: parseResumeEducation(raw, notes),
   };
+}
+
+function passesEducation(blob, profile) {
+  const required = parseJobRequiredEducation(blob);
+  return isEducationEligible(profile.resumeEducation, required);
 }
 
 function normDate(s) {
@@ -143,7 +154,7 @@ function mapOffer(item, siteId, earliest, profile) {
   const positions = item.positions || "";
   const industry = item.industry || "";
   const blob = `${positions} ${industry} ${item.title || ""} ${item.workLocation || ""}`;
-  if (publishDate < earliest || !textMatch(blob, profile)) return null;
+  if (publishDate < earliest || !textMatch(blob, profile) || !passesEducation(blob, profile)) return null;
 
   const directLink = item.referralMethod || "";
   if (!isOfficialLink(directLink)) return null;
@@ -167,7 +178,7 @@ function mapOffer(item, siteId, earliest, profile) {
 function mapHaha(item, siteId, earliest, profile) {
   const publishDate = normDate(item.publish_date);
   const blob = `${item.industry || ""} ${item.title || ""} ${item.work_location || ""} ${item.company_name || ""}`;
-  if (publishDate < earliest || !textMatch(blob, profile)) return null;
+  if (publishDate < earliest || !textMatch(blob, profile) || !passesEducation(blob, profile)) return null;
 
   const directLink = item.apply_link || "";
   if (!isOfficialLink(directLink)) return null;
@@ -198,6 +209,7 @@ async function main() {
   const hahaSiteId = inbox.sites.find((s) => s.name === "今日校招")?.id;
 
   console.log(`Profile: ${profile.primary} | target: ${profile.targetTokens.join(", ")}`);
+  console.log(`Resume education level: ${profile.resumeEducation || "unknown"}`);
   console.log(`Earliest: ${earliest}`);
 
   const candidates = [];

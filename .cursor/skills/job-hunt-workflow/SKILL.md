@@ -78,6 +78,8 @@ node scripts/scan-sources.mjs   # 已按 inbox 动态匹配
 
 匹配度 `matchScore`：0–100，≥60 才写入 Outbox；`matchAnalysis` 必须引用**当前**简历中的具体经历，不得复制上一份用户的分析。
 
+**学历过滤**：从 `resume.rawText` 推断最高学历（本科/硕士等）。岗位 JD 或标题明确要求更高学历（如「光学评测-硕士」「硕士及以上学历」）时，**不写入 Outbox**。
+
 ## 第三步：写入 Outbox
 
 每条匹配岗位字段（`MatchedJob`）：

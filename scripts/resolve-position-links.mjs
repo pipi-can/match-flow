@@ -6,6 +6,12 @@ import { readFile, writeFile } from "fs/promises";
 import { createDecipheriv } from "crypto";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
+import {
+  parseResumeEducation,
+  parseJobRequiredEducation,
+  isEducationEligible,
+  jobEducationReason,
+} from "./lib/education.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -29,7 +35,15 @@ function buildMatchProfile(inbox) {
     "rk3576", "adb", "固件", "低照度", "shading", "白平衡", "ffmpeg",
   ].filter((k) => corpus.includes(k));
 
-  return { targetTokens, resumeKeywords, corpus };
+  return { targetTokens, resumeKeywords, corpus, resumeEducation: parseResumeEducation(raw, notes) };
+}
+
+function jobRequiredLevel(job) {
+  return parseJobRequiredEducation(job.title, job.duty, job.require, job.education);
+}
+
+function passesEducation(job, profile) {
+  return isEducationEligible(profile.resumeEducation, jobRequiredLevel(job));
 }
 
 function classifyLink(url) {
@@ -52,6 +66,7 @@ function scorePosition(job, profile) {
   const blob = `${title} ${duty} ${require}`;
 
   if (EXCLUDE_TITLE.test(title)) return -1;
+  if (!passesEducation({ title, duty, require }, profile)) return -1;
 
   let score = 45;
 
@@ -122,6 +137,7 @@ async function fetchZhiyeJobs(host, opts = {}) {
         title: j.JobAdName ?? "",
         duty: j.Duty ?? "",
         require: j.Require ?? "",
+        education: j.Degree ?? "",
       });
     }
     if (all.length >= (json.Count ?? batch.length)) break;
@@ -139,6 +155,7 @@ function zhiyeJobUrl(portalLink, jobAdId) {
 function pickBest(positions, profile, minScore = 55) {
   let best = null;
   for (const p of positions) {
+    if (!passesEducation(p, profile)) continue;
     const score = scorePosition(p, profile);
     if (score < minScore) continue;
     if (!best || score > best.score) {
@@ -239,6 +256,7 @@ async function fetchMokaJobs(orgId, siteId) {
         title: j.title ?? "",
         duty: stripHtml(j.jobDescription ?? ""),
         require: "",
+        education: j.education ?? "",
       });
     }
     offset += batch.length;
@@ -279,11 +297,15 @@ async function resolveMokahr(portalLink, profile) {
 }
 
 async function resolveJob(job, profile) {
+  const portalLink = job.portalLink ?? job.directLink;
+
   if (classifyLink(job.directLink) === "position") {
-    return job;
+    const pos = { title: job.title, duty: job.matchAnalysis, require: "" };
+    if (passesEducation(pos, profile)) return job;
+    if (!job.portalLink) return null;
+    job = { ...job, directLink: job.portalLink };
   }
 
-  const portalLink = job.portalLink ?? job.directLink;
   let result = null;
 
   if (/\.zhiye\.com/i.test(portalLink)) {
@@ -317,14 +339,21 @@ async function main() {
   const profile = buildMatchProfile(inbox);
 
   console.log(`二次解析：${outbox.jobs.length} 条，目标：${profile.targetTokens.join(" / ")}`);
+  console.log(`简历最高学历：${profile.resumeEducation || "未识别（按本科以下岗位过滤硕士+）"}`);
 
   const updated = [];
   let resolvedCount = 0;
+  let droppedEducation = 0;
   for (const job of outbox.jobs) {
     process.stdout.write(`  ${job.company} … `);
     const wasPortal = classifyLink(job.directLink) === "portal";
     try {
       const next = await resolveJob(job, profile);
+      if (!next) {
+        droppedEducation++;
+        console.log("学历不符，已移除");
+        continue;
+      }
       updated.push(next);
       const nowPosition = classifyLink(next.directLink) === "position";
       if (wasPortal && nowPosition) {
@@ -342,7 +371,7 @@ async function main() {
   outbox.updatedAt = new Date().toISOString();
   await writeFile(join(root, "data", "outbox.json"), JSON.stringify(outbox, null, 2));
 
-  console.log(`\n完成：${resolvedCount}/${updated.length} 条已更新为具体岗位直链`);
+  console.log(`\n完成：${resolvedCount}/${updated.length} 条岗位直链；学历过滤移除 ${droppedEducation} 条`);
 }
 
 main().catch((e) => {
