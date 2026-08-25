@@ -40,6 +40,7 @@ node scripts/update-inbox-status.mjs running
    - 若是 **二维码**：解码或从文章正文中找到等价 URL 后进入官网
 6. 在官网查找 **开启/发布日期 ≥ earliestPublishDate** 且在招的校招岗位
 7. 阅读 JD，与 `resume.rawText` 及 `resume.targetRoles` 比对
+8. **直链规则**：`directLink` 必须是企业官方网申/投递页（校招官网、Moka、北森、企业 career 站等）；`sourceUrl` 才填牛企直聘等汇总表的公告页。若公告只有二维码，需解析出等价官方 URL 后再写入。
 
 ### 匹配度标准（示例）
 
@@ -63,13 +64,13 @@ node scripts/update-inbox-status.mjs running
   "id": "<uuid>",
   "company": "公司名",
   "title": "岗位名称",
-  "directLink": "岗位或投递页直链",
+  "directLink": "岗位或投递页直链（必须为企业官方校招/网申系统，如 zhiye.com、hotjob.cn、career.xx.com；禁止填牛企直聘链接）",
   "publishDate": "YYYY-MM-DD",
   "matchScore": 85,
   "matchAnalysis": "2-4 句：为何匹配/不匹配要点",
   "sourceSiteId": "<inbox site id>",
   "sourceSiteName": "收集网站名称",
-  "sourceUrl": "来源公告 URL",
+  "sourceUrl": "来源公告 URL（牛企直聘等收集网站的条目页，与 directLink 分开）",
   "location": "城市（可选）",
   "department": "部门（可选）",
   "createdAt": "<ISO>",

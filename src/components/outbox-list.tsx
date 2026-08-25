@@ -105,7 +105,7 @@ export function OutboxList({ outbox, filter }: OutboxListProps) {
                 rel="noopener noreferrer"
                 className={cn(buttonVariants({ size: "sm" }))}
               >
-                打开岗位直链
+                官方网申
               </a>
               <a
                 href={job.sourceUrl}
