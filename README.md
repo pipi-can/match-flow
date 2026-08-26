@@ -48,9 +48,9 @@ Agent 会：
 ```bash
 node scripts/update-inbox-status.mjs running
 node scripts/update-site-status.mjs <siteId> processing
-node scripts/scan-sources.mjs          # Round 1：仅日期过滤，拉取全部公告 URL
-node scripts/import-candidates.mjs     # 全部新公司入库（不做关键词筛选）
-node scripts/resolve-position-links.mjs # Round 2：读完全部 JD 后匹配，≥60 分保留
+node scripts/scan-sources.mjs          # Round 1：仅日期过滤 → scan-candidates.json
+node scripts/import-candidates.mjs     # 查看队列（不写 Outbox）
+node scripts/resolve-position-links.mjs # Round 2：缓存 + 读 JD，≥60 分 → Outbox
 node scripts/update-site-status.mjs <siteId> done
 node scripts/update-inbox-status.mjs completed
 ```
@@ -66,6 +66,7 @@ node scripts/update-inbox-status.mjs completed
 | 1 API | `portal-crawl.mjs` | 北森 JobAd/Position、Moka 详情 API |
 | 2 浏览器 | `portal-browser-crawl.mjs` | Playwright 拦截 XHR + DOM 提取（SPA） |
 | 3 HTML | `portal-html-crawl.mjs` | 源码 BFS 跟链兜底 |
+| 缓存 | `portal-cache.mjs` | 7 天内复用全量 JD，过期删除 |
 
 ## 技术栈
 

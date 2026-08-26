@@ -42,3 +42,4 @@ next-env.d.ts
 
 # outbox markdown exports (generated locally)
 /data/exports/
+/data/portal-cache/*.json
