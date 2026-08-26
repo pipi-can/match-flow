@@ -1,6 +1,91 @@
 {
   "jobs": [
     {
+      "company": "唯捷创芯",
+      "title": "助理研发测试工程师",
+      "directLink": "https://app.mokahr.com/campus-recruitment/vanchip/47239?jobId=b137f5bd-0d28-4692-ba47-98e56943de25#/job/b137f5bd-0d28-4692-ba47-98e56943de25",
+      "portalLink": "https://app.mokahr.com/campus-recruitment/vanchip/47239",
+      "publishDate": "2026-08-14",
+      "matchScore": 67,
+      "matchAnalysis": "二次解析（67%）：助理研发测试工程师。已读完整 JD。JD 命中：测试。职责摘要：岗位职责： 1.协助芯片测试工程师硬件环境搭建以及部分软件部分的编写以及文档编写 2.协助实验室日常运转过程中测试技术支持 3.负责测试系统基础数据收集整理与统计分析 4.协助跟进收集研发部门测试需求和测试问题 5.协助管理实验室仪器和附件…",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/zBcjwsYvVE13W9iiTvL9Iw",
+      "location": "上海、成都、深圳、天津、苏州、北京",
+      "department": "芯片",
+      "id": "92699c50-00bf-4d4c-bcac-e9435a0c1a96",
+      "createdAt": "2026-08-26T01:57:42.581Z",
+      "status": "new"
+    },
+    {
+      "company": "安克创新",
+      "title": "安克创新2027届全球校园招聘正式启动！",
+      "directLink": "https://career.anker.com.cn/universities/recruitment/new/?channel=campus",
+      "portalLink": "https://career.anker.com.cn/universities/recruitment/new/?channel=campus",
+      "publishDate": "2026-08-18",
+      "matchScore": 77,
+      "matchAnalysis": "安克创新消费影像与智能影像硬件。你的运动相机 Falcon 固件 IQ 测试、多场景主观矩阵与 Imatest 客观流程，与安克影像类产品画质验证方向匹配。 【二次解析】已进入官网检索，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「安克创新」。",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/cMFy5N9VhC1ASIPbnPdl8w",
+      "location": "深圳、长沙、北京、苏州、上海、杭州、西安、美国、加拿大、澳大利亚、迪拜、德国、土耳其、瑞典、法国、巴西、荷兰",
+      "department": "消费影像",
+      "id": "ca61dfde-1245-4eb9-909f-547a58437e37",
+      "createdAt": "2026-08-26T01:57:42.558Z",
+      "status": "new"
+    },
+    {
+      "company": "海信集团",
+      "title": "海信集团2027届全球校园招聘正式启动！",
+      "directLink": "https://jobs.hisense.com",
+      "portalLink": "https://jobs.hisense.com",
+      "publishDate": "2026-08-21",
+      "matchScore": 76,
+      "matchAnalysis": "海信商显与电视画质体系。你的色彩还原、动态范围、低照度场景评测与主观四维度打分经验，可迁移至显示/电视类 IQ 验证岗。 【二次解析】已进入官网检索，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「海信集团」。",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/wFH5K2T0-a98aVxBw0JX2w",
+      "location": "青岛、顺德、江门、武汉、上海、天津、深圳、长沙、厦门、杭州、北京、扬州、香港及海外",
+      "department": "显示/画质",
+      "id": "f9081952-f9b8-4468-bd6f-dad4854b4c3b",
+      "createdAt": "2026-08-26T01:57:42.535Z",
+      "status": "new"
+    },
+    {
+      "company": "TP-Link联洲",
+      "title": "TP-Link联洲2027届秋季校园招聘启动！",
+      "directLink": "https://join.tplinkglobal.com/campus",
+      "portalLink": "https://join.tplinkglobal.com/campus",
+      "publishDate": "2026-08-14",
+      "matchScore": 84,
+      "matchAnalysis": "TP-Link 网络摄像机与 IPC 产品线。你的 Camera 客观&主观测试标准、Imatest 11 项 IQ 量化及固件刷入后功能验证经验，适合 IPC 画质测试工程师。 【二次解析】已进入官网检索，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「TP-Link联洲」。",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/Lb7nCTXvabenKKjK0E6SRA",
+      "location": "深圳、成都、上海、东莞、海外",
+      "department": "网络摄像/IPC",
+      "id": "5407b893-13f6-47f1-b2be-8cf6cc65836e",
+      "createdAt": "2026-08-26T01:57:42.511Z",
+      "status": "new"
+    },
+    {
+      "company": "全志科技",
+      "title": "万物AI，芯创未来 | 全志科技2027届校园招聘正式启动！",
+      "directLink": "https://campus.allwinnertech.com",
+      "portalLink": "https://campus.allwinnertech.com",
+      "publishDate": "2026-08-01",
+      "matchScore": 79,
+      "matchAnalysis": "全志科技主控芯片覆盖多媒体与影像 ISP 链路。你在 RK3576 平台固件 IQ 调试、ISP 全链路与 sensor 增益调优经验，与全志影像/多媒体验证方向部分对口。 【二次解析】已进入官网检索，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「万物AI，芯创未来 | 全志科技」。",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/iCHJd4mkpaJCZz-noyeH9A",
+      "location": "珠海、深圳、西安、上海、成都、横琴、广州、香港",
+      "department": "芯片/多媒体",
+      "id": "aa9de18c-3e38-4bb8-82e5-093f501a2781",
+      "createdAt": "2026-08-26T01:57:42.486Z",
+      "status": "new"
+    },
+    {
       "company": "中国三星",
       "title": "SRCB-相机画质质量增强实习生",
       "directLink": "http://dearsamsung.zhiye.com",
@@ -205,5 +290,5 @@
       "portalLink": "https://app.mokahr.com/su/uavwfp"
     }
   ],
-  "updatedAt": "2026-08-26T01:55:46.190Z"
+  "updatedAt": "2026-08-26T01:58:08.831Z"
 }
