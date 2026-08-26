@@ -59,9 +59,10 @@ node scripts/scan-sources.mjs   # 已按 inbox 动态匹配
    - 若是 **直链**：进入校招官网/招聘页
    - 若是 **微信公众号文章**：打开文章，找内嵌链接或二维码指向的官网
    - 若是 **二维码**：解码或从文章正文中找到等价 URL 后进入官网
-6. 在官网查找 **开启/发布日期 ≥ earliestPublishDate** 且在招的校招岗位
-7. 阅读 JD，与 `resume.rawText` 及 `resume.targetRoles` 比对
-8. **直链规则**：
+6. **进入官网后不要停在首页**：点进校招/社招/实习生等卡片或列表入口，逐条打开岗位详情页
+7. **阅读完整 JD**（职责 + 任职要求），与 `resume.rawText` 及 `resume.targetRoles` 比对
+8. 在官网查找 **开启/发布日期 ≥ earliestPublishDate** 且在招的校招岗位
+9. **直链规则**：
    - `directLink` 优先填**具体岗位**投递页（能一点就开 JD/投递的那条）
    - 汇总表只有公司校招首页时，填门户链接，并在 `matchAnalysis` 注明「进官网搜索：XXX」
    - 只有牛企直聘等源带 `job-xxx` 条目页时，才容易拿到岗位级链接；offer星球/今日校招 API 通常只有公司入口
@@ -115,20 +116,23 @@ node scripts/add-job.mjs '{"company":"...","title":"...", ...}'
 
 ## 第四步：二次解析（岗位直链）
 
-对 Outbox 中 `directLink` 仅为**校招门户**的条目，进入网申系统拉取具体岗位 JD 并比对：
+对 Outbox 中 `directLink` 仅为**校招门户**的条目，**进入官网各招聘入口卡片/频道**，拉取**完整 JD** 后比对：
 
 ```bash
 node scripts/resolve-position-links.mjs
 ```
 
-脚本行为：
+脚本行为（`scripts/lib/portal-crawl.mjs` + `resolve-position-links.mjs`）：
 
 1. 读取 `data/inbox.json` 简历画像
-2. 对每条 Outbox 岗位，按 ATS 类型拉取在招 JD 列表
-   - **北森 zhiye**：`POST https://{host}/api/Jobad/GetJobAdPageList`（传音、三星等已验证）
-   - **Moka**：`/api/outer/ats-apply/website/jobs/{org}/{siteId}`（部分站点可用）
-3. 用 JD 标题+职责+要求与简历关键词打分，选最佳岗位
-4. 更新 `title`、`directLink`（岗位页）、`portalLink`（原门户）、`matchScore`、`matchAnalysis`
+2. **进入官网**，不要停在首页：
+   - 解析北森 `BSGlobal`，识别 `/campus/jobs`、`/social/jobs`、`/intern/jobs` 等可进入入口
+   - Moka `su` 短链跟随跳转，解析 `orgId/siteId`
+3. **拉取在招岗位列表**，对每条候选：
+   - **北森 zhiye**：列表含 Duty/Require；不完整则 `GetJobAdInfo` 补全
+   - **Moka**：列表无完整描述，**必须**调 `/api/outer/ats-apply/website/job` 读完整 JD（含任职要求）
+4. 用**完整**标题+职责+要求与简历关键词打分，选最佳岗位
+5. 更新 `title`、`directLink`（岗位页 UUID / Moka `?jobId=#/job/`）、`portalLink`、`matchScore`、`matchAnalysis`
 
 无法 API 拉取的站点保留门户链接，并在 `matchAnalysis` 注明需站内搜索。
 
