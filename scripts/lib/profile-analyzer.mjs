@@ -13,10 +13,16 @@ export const DIRECTIONS = {
     primaryTitles: ["算法工程师", "机器学习工程师", "深度学习工程师", "AI工程师", "计算机视觉工程师"],
   },
   后端开发: {
-    resumeSignals: /微服务|高并发|api接口|服务端|spring|django|flask|mysql|redis|kafka|分布式系统|后台开发|go语言|java开发/gi,
+    resumeSignals: /微服务|高并发|api接口|服务端|spring|django|flask|mysql|redis|kafka|分布式系统|后台开发|go语言|java开发|c\+\+|socket|epoll|多路复用/gi,
     titlePatterns: /后端|服务端|后台|server|中间件|微服务|java开发|go开发|c\+\+开发|rust开发|业务开发/i,
     blobPatterns: /后端开发|服务端开发|spring|微服务架构/i,
     primaryTitles: ["后端开发工程师", "服务端开发工程师", "Java开发工程师", "Go开发工程师"],
+  },
+  嵌入式开发: {
+    resumeSignals: /嵌入式|linux系统编程|linux环境|socket网络|epoll|ethercat|soem|qt|qml|mcu|arm|fpga|驱动|固件|bsp|rtos|上位机|c\+\+11|cmake|gdb|valgrind|i\.mx|imx|工业通信|can总线|uart|spi|i2c/gi,
+    titlePatterns: /嵌入式|c\+\+工程师|c\/c\+\+|c、|c\+\+|c开发|linux|固件|驱动|bsp|fpga|mcu|arm|上位机|qt|软件工程师.*嵌入式/i,
+    blobPatterns: /嵌入式软件|嵌入式开发|linux开发|固件工程师|驱动开发/i,
+    primaryTitles: ["嵌入式软件工程师", "嵌入式开发工程师", "Linux开发工程师", "固件工程师", "C++开发工程师"],
   },
   前端开发: {
     resumeSignals: /vue|react|angular|webpack|vite|typescript|javascript|小程序|h5|electron|界面交互|前端工程/gi,
@@ -37,7 +43,7 @@ export const DIRECTIONS = {
     primaryTitles: ["测试开发工程师", "软件测试工程师", "QA工程师", "图像测试工程师", "算法测试工程师"],
   },
   "数据工程师/分析师": {
-    resumeSignals: /数据分析|数据挖掘|bi报表|数仓|etl|sql|hadoop|spark|flink|hive|数据平台|tableau|powerbi/gi,
+    resumeSignals: /数据分析|数据挖掘|bi报表|数仓|etl|hadoop|spark|flink|hive|数据平台|tableau|powerbi/gi,
     titlePatterns: /数据分析|数据挖掘|数仓|bi|etl|大数据|数据开发|数据分析师/i,
     blobPatterns: /数据分析|数据挖掘|数仓|etl/i,
     primaryTitles: ["数据分析师", "数据开发工程师", "数据工程师"],
@@ -76,7 +82,7 @@ const DOMAIN_TAGS = {
     // 仅当主方向为嵌入式/后端时才用于岗位推荐；测试画像里 RK/adb 只是调参工具
     titlePatterns: /嵌入式软件|嵌入式开发|固件工程师|驱动工程师|bsp|rtos|fpga工程师|mcu开发/i,
     secondaryTitles: ["嵌入式软件工程师", "固件工程师", "驱动工程师"],
-    matchWhenMain: ["后端开发", "客户端开发", "基础架构/运维/SRE"],
+    matchWhenMain: ["后端开发", "嵌入式开发", "客户端开发", "基础架构/运维/SRE"],
   },
   自动化测试: {
     resumeSignals: /自动化测试|测试脚本|selenium|playwright|pytest|测试框架|测试平台/gi,
@@ -88,6 +94,7 @@ const DOMAIN_TAGS = {
 /** 各主方向应回避的标题特征（仅看 title，避免 JD 正文误伤） */
 const AVOID_BY_MAIN = {
   测试工程师: /java开发|go开发|后端|前端|工艺|机加工|销售|顾问|审计|咨询|策划|管培|经纪人|人力资源|(?<![a-z])hr(?![a-z])|财务|会计|营销|贸易|结构研发|硬件工程师(?!.*测试)|ic设计|版图|协议栈|agent开发|游戏数值|产品经理|项目经理(?!.*测试)|制造管理|供应链|海外工程|工艺工程师|机加工|财富顾问|交易并购|远程交付|ad-campus|campus方案|嵌入式(?!.*测试)|嵌入式硬件|嵌入式软件(?!.*测试)|固件工程师|驱动工程师|bsp工程师|fpga(?!.*测试)|上位机(?!.*测试)|电路|伺服|机电(?!.*测试)|矢量化|位移传感器/i,
+  嵌入式开发: /测试工程师(?!.*嵌入式)|软件测试|qa工程师|数据分析|数据分析师|顾问|咨询|游戏测试|品质技术|可靠性测试|中试测试/i,
   后端开发: /测试工程师(?!.*开发)|qa工程师|前端工程师|产品经理|销售/i,
   算法工程师: /测试工程师|运维工程师|前端工程师|销售顾问/i,
 };
@@ -124,6 +131,12 @@ export function analyzeProfile(inbox) {
     for (const t of cfg.primaryTitles) {
       if (target.includes(t.replace(/工程师$/, "")) || target.includes(name.slice(0, 2))) {
         scores[name] += 5;
+      }
+    }
+    // 意向岗位关键词加权（如 嵌入式软件、Linux应用）
+    for (const tok of target.split(/[/、,，|；;\s]+/).filter((s) => s.length >= 2)) {
+      if (cfg.titlePatterns?.test(tok) || cfg.resumeSignals?.test(tok)) {
+        scores[name] += 3;
       }
     }
   }
