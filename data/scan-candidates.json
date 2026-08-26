@@ -265,5 +265,29 @@
     "location": "北京/天津/深圳/上海/武汉/成都/合肥苏州/重庆/杭州/济南/哈尔滨等",
     "department": "科技/制造",
     "matchScore": 63
+  },
+  {
+    "company": "Shopee研发中心",
+    "title": "Shopee研发中心2027届校园招聘，全球招募！",
+    "directLink": "https://app.mokahr.com/campus-recruitment/shopee/2962?sourceToken=4144ac8d55ba6da0b7802b5137ec701e#/",
+    "publishDate": "2026-07-28",
+    "sourceSiteId": "1787640066358-2tgsd4i",
+    "sourceSiteName": "今日校招",
+    "sourceUrl": "https://mp.weixin.qq.com/s/e1hhJ1JThc2Rx3Q5-lwg_Q",
+    "location": "深圳、北京、上海",
+    "department": "互联网/IT",
+    "matchScore": 63
+  },
+  {
+    "company": "CVTE",
+    "title": "CVTE2027届海外留学生招聘专项启动！",
+    "directLink": "campus.cvte.com",
+    "publishDate": "2026-07-30",
+    "sourceSiteId": "1787640066358-2tgsd4i",
+    "sourceSiteName": "今日校招",
+    "sourceUrl": "https://mp.weixin.qq.com/s/2GesAHpy7Nnr5RinZTGsxw",
+    "location": "广州,合肥,苏州等",
+    "department": "科技/制造",
+    "matchScore": 63
   }
 ]
