@@ -49,7 +49,7 @@ function passesEducation(job, profile) {
 function classifyLink(url) {
   const u = url.toLowerCase();
   if (
-    /niuqizp\.com\/job-|\/job\/[a-z0-9_-]+|campus-recruitment\/[^/]+\/\d+\/job\/|\/jobs\/\d|jobid=|positionid=|position\/\d|campus_apply\/[^/]+\/\d+|\/recruit\/position\/|detail\?jobadid=/i.test(
+    /niuqizp\.com\/job-|campus-recruitment\/[^/]+\/\d+\?jobid=|\/job\/[a-z0-9_-]+|campus-recruitment\/[^/]+\/\d+\/job\/|\/jobs\/\d|jobid=|positionid=|position\/\d|campus_apply\/[^/]+\/\d+|\/recruit\/position\/|detail\?jobadid=/i.test(
       u,
     )
   ) {
@@ -111,9 +111,10 @@ function buildAnalysis(job, profile, score) {
 }
 
 async function fetchZhiyeJobs(host, opts = {}) {
-  const { categoryId = "1", keyword = "", pageSize = 50 } = opts;
+  const { categoryId = "", keyword = "", pageSize = 50 } = opts;
   const all = [];
-  for (let page = 1; page <= 10; page++) {
+  let total = null;
+  for (let page = 1; page <= 30; page++) {
     const res = await fetch(`https://${host}/api/Jobad/GetJobAdPageList`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "User-Agent": "Mozilla/5.0" },
@@ -131,25 +132,61 @@ async function fetchZhiyeJobs(host, opts = {}) {
     const json = JSON.parse(text);
     const batch = json.Data ?? [];
     if (!batch.length) break;
+    if (typeof json.Count === "number") total = json.Count;
     for (const j of batch) {
+      if (j.Status != null && j.Status !== 1) continue;
       all.push({
-        id: j.JobAdId,
+        id: j.Id,
+        jobAdId: j.JobAdId,
+        categoryId: j.CategoryId ?? "1",
         title: j.JobAdName ?? "",
         duty: j.Duty ?? "",
         require: j.Require ?? "",
         education: j.Degree ?? "",
       });
     }
-    if (all.length >= (json.Count ?? batch.length)) break;
+    if (total != null && all.length >= total) break;
+    if (batch.length < pageSize) break;
   }
   return all;
 }
 
-function zhiyeJobUrl(portalLink, jobAdId) {
+function zhiyeJobUrl(portalLink, job) {
   const u = new URL(portalLink.startsWith("http") ? portalLink : `https://${portalLink}`);
   const base = `${u.protocol}//${u.host}`;
-  const path = /\/custom\/campus|\/campus/i.test(portalLink) ? "/campus/detail" : "/campus/detail";
-  return `${base}${path}?jobAdId=${jobAdId}`;
+  const jobKey = typeof job === "string" ? job : job.id;
+  if (/\/custom\/campus/i.test(u.pathname)) {
+    return `${base}/custom/campus/detail?jobAdId=${encodeURIComponent(jobKey)}`;
+  }
+  const categoryId = typeof job === "string" ? "1" : job.categoryId;
+  const segment = categoryId === "3" ? "intern" : "campus";
+  return `${base}/${segment}/detail?jobAdId=${encodeURIComponent(jobKey)}`;
+}
+
+function mokaJobUrl(orgId, siteId, jobId) {
+  return `https://app.mokahr.com/campus-recruitment/${orgId}/${siteId}?jobId=${jobId}`;
+}
+
+function normalizeMokaDirectLink(link) {
+  const legacy = link.match(
+    /^(https:\/\/app\.mokahr\.com\/campus-recruitment\/[^/]+\/\d+)\/job\/([0-9a-f-]+)/i,
+  );
+  if (legacy) return `${legacy[1]}?jobId=${legacy[2]}`;
+  return link;
+}
+
+function parseZhiyeJobRef(url) {
+  const m = url.match(/jobAdId=([^&]+)/i);
+  if (!m) return null;
+  const raw = decodeURIComponent(m[1]);
+  if (/^[0-9a-f-]{36}$/i.test(raw)) return { kind: "uuid", id: raw };
+  if (/^\d+$/.test(raw)) return { kind: "numeric", id: Number(raw) };
+  return null;
+}
+
+function parseMokaJobId(url) {
+  const m = url.match(/[?&]jobId=([0-9a-f-]+)/i) || url.match(/\/job\/([0-9a-f-]+)/i);
+  return m?.[1] ?? null;
 }
 
 function pickBest(positions, profile, minScore = 55) {
@@ -176,8 +213,7 @@ async function resolveZhiye(portalLink, profile) {
   }
   if (!ZHIYE_HOSTS.has(host)) return null;
 
-  const categoryId = host === "dearsamsung.zhiye.com" ? "" : "1";
-  const positions = await fetchZhiyeJobs(host, { categoryId });
+  const positions = await fetchZhiyeJobs(host);
   if (!positions.length) return null;
 
   const best = pickBest(positions, profile);
@@ -185,7 +221,7 @@ async function resolveZhiye(portalLink, profile) {
 
   return {
     title: best.title,
-    directLink: zhiyeJobUrl(portalLink, best.id),
+    directLink: zhiyeJobUrl(portalLink, best),
     matchScore: best.score,
     matchAnalysis: buildAnalysis(best, profile, best.score),
   };
@@ -251,6 +287,7 @@ async function fetchMokaJobs(orgId, siteId) {
     const batch = payload.jobs ?? [];
     if (!batch.length) break;
     for (const j of batch) {
+      if (j.status && j.status !== "open") continue;
       jobs.push({
         id: j.id,
         title: j.title ?? "",
@@ -290,18 +327,83 @@ async function resolveMokahr(portalLink, profile) {
   const base = `https://app.mokahr.com/campus-recruitment/${mapped.orgId}/${mapped.siteId}`;
   return {
     title: best.title,
-    directLink: `${base}/job/${best.id}`,
+    directLink: mokaJobUrl(mapped.orgId, mapped.siteId, best.id),
     matchScore: best.score,
     matchAnalysis: buildAnalysis(best, profile, best.score),
   };
 }
 
+const ZHIYE_DETAIL_FIELDS = encodeURIComponent('["jobAdName"]');
+
+async function isZhiyeDetailAvailable(host, uuid, categoryId) {
+  const url =
+    `https://${host}/api/JobAd/GetJobAdInfo?jobAdId=${encodeURIComponent(uuid)}` +
+    `&category=${categoryId}&displayFields=${ZHIYE_DETAIL_FIELDS}`;
+  const res = await fetch(url, {
+    headers: {
+      Referer: `https://${host}/campus/detail`,
+      "User-Agent": "Mozilla/5.0",
+    },
+  });
+  const text = await res.text();
+  if (!text.startsWith("{")) return false;
+  const json = JSON.parse(text);
+  return json.Code === 200 && Boolean(json.Data?.JobAdName);
+}
+
+async function isZhiyeJobStillOpen(portalLink, directLink) {
+  const ref = parseZhiyeJobRef(directLink);
+  if (!ref) return false;
+  if (ref.kind === "numeric") return false;
+
+  let host;
+  try {
+    host = new URL(portalLink.startsWith("http") ? portalLink : `https://${portalLink}`).host;
+  } catch {
+    return false;
+  }
+  if (!ZHIYE_HOSTS.has(host)) return false;
+
+  for (const categoryId of ["1", "2", "3"]) {
+    if (await isZhiyeDetailAvailable(host, ref.id, categoryId)) return true;
+  }
+  return false;
+}
+
+async function isMokaJobStillOpen(portalLink, directLink) {
+  if (/\/campus-recruitment\/[^/]+\/\d+\/job\//i.test(directLink)) return false;
+  const jobId = parseMokaJobId(directLink);
+  if (!jobId) return false;
+  const suMatch = portalLink.match(/\/su\/([A-Za-z0-9]+)/);
+  if (!suMatch) return false;
+  const orgMap = {
+    uavwfp: { orgId: "sunnyoptical", siteId: 45602 },
+    R0nxd: { orgId: "smartsenstech", siteId: 56488 },
+  };
+  const mapped = orgMap[suMatch[1]];
+  if (!mapped) return false;
+  const jobs = await fetchMokaJobs(mapped.orgId, mapped.siteId);
+  return jobs.some((j) => j.id === jobId);
+}
+
+async function isPositionLinkValid(job) {
+  const link = job.directLink;
+  const portal = job.portalLink ?? job.directLink;
+  if (/\.zhiye\.com/i.test(link)) return isZhiyeJobStillOpen(portal, link);
+  if (/mokahr\.com/i.test(link)) return isMokaJobStillOpen(portal, link);
+  return true;
+}
+
 async function resolveJob(job, profile) {
   const portalLink = job.portalLink ?? job.directLink;
+  if (/mokahr\.com/i.test(job.directLink)) {
+    job = { ...job, directLink: normalizeMokaDirectLink(job.directLink) };
+  }
 
   if (classifyLink(job.directLink) === "position") {
     const pos = { title: job.title, duty: job.matchAnalysis, require: "" };
-    if (passesEducation(pos, profile)) return job;
+    const valid = await isPositionLinkValid(job);
+    if (valid && passesEducation(pos, profile)) return job;
     if (!job.portalLink) return null;
     job = { ...job, directLink: job.portalLink };
   }
