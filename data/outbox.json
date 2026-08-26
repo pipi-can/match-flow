@@ -13,8 +13,8 @@
       "sourceUrl": "https://hr.vivo.com/wt/vivo/web/index/CompvivoPagerecruit_School",
       "location": "东莞、深圳、南京、上海、杭州、北京、西安、重庆、海外",
       "department": "科技/制造",
-      "id": "2d5fcde0-7eed-4334-beb5-d3cb6ccfce8b",
-      "createdAt": "2026-08-26T09:14:12.068Z",
+      "id": "67f4043d-21e4-4ed8-9198-9de803d6231e",
+      "createdAt": "2026-08-26T09:20:32.107Z",
       "status": "new"
     },
     {
@@ -30,25 +30,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/x2JazaC4G5dDPDt2uKI1WA?scene=1&click_id=315980635",
       "location": "全国省会级城市、上海、武汉",
       "department": "科技/制造",
-      "id": "3060082a-499a-4e2e-9a54-b997b5034d70",
-      "createdAt": "2026-08-26T09:13:56.883Z",
-      "status": "new"
-    },
-    {
-      "company": "科华集团",
-      "title": "自动化测试工程师",
-      "directLink": "https://app.mokahr.com/campus-recruitment/kehua/92510?jobId=f258a4d5-2cd0-44ea-84f8-e9f4307924a7#/job/f258a4d5-2cd0-44ea-84f8-e9f4307924a7",
-      "portalLink": "https://app.mokahr.com/m/campus-recruitment/kehua/92510",
-      "publishDate": "2026-08-25",
-      "matchScore": 78,
-      "matchAnalysis": "二次解析（78%·高匹配）：自动化测试工程师。已读完整 JD。主方向一致：标题命中主方向。职责摘要：1、负责新产品测试工装、辅助工装的设计开发和制作； 2、负责电源/新能源产品相关测试工装、检验工装、测试岗位的设计开发； 3、负责相应工装治具的台账管理和维护指导，拟制相关管理规范，作业指导书等； 4…（缓存 65 条，候选 64 条）",
-      "sourceSiteId": "1787640066358-2tgsd4i",
-      "sourceSiteName": "今日校招",
-      "sourceUrl": "https://mp.weixin.qq.com/s/yFHIkPSnW_6bzM-V3iZ0gw?scene=1&click_id=863532912",
-      "location": "厦门、漳州、深圳、全国各省会城市、海外各区域",
-      "department": "能源/电力",
-      "id": "025d9c13-c622-48ac-bbc5-0fb119f5797e",
-      "createdAt": "2026-08-26T09:13:56.884Z",
+      "id": "097eb7b7-a6e1-4a76-b8e9-f1b21b35cd20",
+      "createdAt": "2026-08-26T09:20:16.328Z",
       "status": "new"
     },
     {
@@ -64,8 +47,25 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/JUEeoTmTRBpNF_qxkJjv9w?scene=1&click_id=1184747150",
       "location": "温州、无锡、上海、深圳、杭州、东莞、武汉",
       "department": "能源/电力",
-      "id": "8a774de2-1d31-473c-9550-ccf2eab4cc04",
-      "createdAt": "2026-08-26T09:13:56.886Z",
+      "id": "f7ec9af3-815f-4382-8186-edee5a6d4efc",
+      "createdAt": "2026-08-26T09:20:16.330Z",
+      "status": "new"
+    },
+    {
+      "company": "科华集团",
+      "title": "自动化测试工程师",
+      "directLink": "https://app.mokahr.com/campus-recruitment/kehua/92510?jobId=f258a4d5-2cd0-44ea-84f8-e9f4307924a7#/job/f258a4d5-2cd0-44ea-84f8-e9f4307924a7",
+      "portalLink": "https://app.mokahr.com/m/campus-recruitment/kehua/92510",
+      "publishDate": "2026-08-25",
+      "matchScore": 78,
+      "matchAnalysis": "二次解析（78%·高匹配）：自动化测试工程师。已读完整 JD。主方向一致：标题命中主方向。职责摘要：1、负责新产品测试工装、辅助工装的设计开发和制作； 2、负责电源/新能源产品相关测试工装、检验工装、测试岗位的设计开发； 3、负责相应工装治具的台账管理和维护指导，拟制相关管理规范，作业指导书等； 4…（缓存 65 条，候选 64 条）",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/yFHIkPSnW_6bzM-V3iZ0gw?scene=1&click_id=863532912",
+      "location": "厦门、漳州、深圳、全国各省会城市、海外各区域",
+      "department": "能源/电力",
+      "id": "655de645-07c4-403c-b900-f5dbb7f9175f",
+      "createdAt": "2026-08-26T09:20:16.332Z",
       "status": "new"
     },
     {
@@ -81,8 +81,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/dNo9Doxbp22-nhdVtSvDTg",
       "location": "上海、重庆、深圳、海外",
       "department": "科技/制造",
-      "id": "aa2b83ed-84b0-4a26-aa9c-6a5891c45001",
-      "createdAt": "2026-08-26T09:13:56.911Z",
+      "id": "c103c427-2e8a-442f-9899-44d6b4eda880",
+      "createdAt": "2026-08-26T09:20:16.357Z",
       "status": "new"
     },
     {
@@ -98,8 +98,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/zf_IvDtU96nuU2odetseig",
       "location": "宁波、佛山、广州、深圳、无锡、大连、合肥、东亚区、南亚区、东南亚区、美洲区、欧洲区、中东非区",
       "department": "科技/制造",
-      "id": "52fab7bf-dcf1-4b43-8de7-0cc8f2f263d6",
-      "createdAt": "2026-08-26T09:13:56.914Z",
+      "id": "8f20d9b1-8ff0-42d8-ab6a-aed7e9088366",
+      "createdAt": "2026-08-26T09:20:16.360Z",
       "status": "new"
     },
     {
@@ -115,8 +115,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/ldobKcbGq5M3sKGWcLTpUQ",
       "location": "深圳、成都、全国（仅限营销类岗位）",
       "department": "科技/制造",
-      "id": "099af800-5642-4108-871a-9d7ef0ff6a4a",
-      "createdAt": "2026-08-26T09:13:56.951Z",
+      "id": "050344c4-80b2-4559-a366-81d200776e62",
+      "createdAt": "2026-08-26T09:20:16.398Z",
       "status": "new"
     },
     {
@@ -132,8 +132,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/CRxy0i6jkq7iFZk0FHLXLA",
       "location": "未明确",
       "department": "科技/制造",
-      "id": "018ab121-bc99-44a0-926d-e15dced4ad51",
-      "createdAt": "2026-08-26T09:13:58.385Z",
+      "id": "70d926f5-2ed2-43b8-9b18-20dd6d1d03ff",
+      "createdAt": "2026-08-26T09:20:17.859Z",
       "status": "new"
     },
     {
@@ -149,8 +149,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/8wev5ufny8IbIFLMhUvHgQ",
       "location": "未明确",
       "department": "科技/制造",
-      "id": "59477ea5-b582-46c3-83dd-de91b249ed1e",
-      "createdAt": "2026-08-26T09:14:10.538Z",
+      "id": "fe9ce784-18d2-49b3-8d45-b2709983b9bb",
+      "createdAt": "2026-08-26T09:20:30.823Z",
       "status": "new"
     },
     {
@@ -166,8 +166,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/_8ZC97srqpn20kQpibou_w",
       "location": "东莞、台湾、印度、印尼、巴西等",
       "department": "科技/制造",
-      "id": "8ec9298f-5b7f-424a-bb4d-a18757caf36b",
-      "createdAt": "2026-08-26T09:14:11.342Z",
+      "id": "8f627099-2a45-41ad-aa07-57b431ad7f70",
+      "createdAt": "2026-08-26T09:20:30.984Z",
       "status": "new"
     },
     {
@@ -183,8 +183,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/KmGe3-ApUafta6p6-b0yJg",
       "location": "未明确",
       "department": "能源/电力",
-      "id": "ffcce2f8-a6fb-46c5-b938-1d03d99de17d",
-      "createdAt": "2026-08-26T09:14:12.941Z",
+      "id": "e61d1f77-e5ca-43de-85d8-1e3d9e3dc369",
+      "createdAt": "2026-08-26T09:20:33.049Z",
       "status": "new"
     },
     {
@@ -200,8 +200,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/qEvGJo3D3MHzjDhuryGWEA",
       "location": "未明确",
       "department": "互联网/IT",
-      "id": "c0b63ca0-7b9c-4f68-826f-5b5b1bcaf077",
-      "createdAt": "2026-08-26T09:14:13.200Z",
+      "id": "679653ba-a7d9-476e-b94a-47e9c832d57c",
+      "createdAt": "2026-08-26T09:20:33.492Z",
       "status": "new"
     },
     {
@@ -217,8 +217,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/E7CauToXzoge-ZTssUQP_w",
       "location": "未明确",
       "department": "科技/制造",
-      "id": "b6a29497-37e6-4da3-9b1e-0c13cf368c81",
-      "createdAt": "2026-08-26T09:14:17.171Z",
+      "id": "2713b12e-28f1-4909-8d91-f84a99375569",
+      "createdAt": "2026-08-26T09:20:33.736Z",
       "status": "new"
     },
     {
@@ -234,8 +234,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/mbcnfnXfcq69G9304_yu0w",
       "location": "未明确",
       "department": "游戏",
-      "id": "ddbe6b39-807e-4a71-b256-191dc3d075c4",
-      "createdAt": "2026-08-26T09:14:17.174Z",
+      "id": "a0f28bbd-aa20-419b-b11f-9f6a46d134bd",
+      "createdAt": "2026-08-26T09:20:33.959Z",
       "status": "new"
     },
     {
@@ -251,8 +251,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/axU4LwDJahKYzgkwiLBQEg",
       "location": "未明确",
       "department": "科技/制造",
-      "id": "ca56d4aa-3177-4800-a68e-0a621eeeef97",
-      "createdAt": "2026-08-26T09:14:18.711Z",
+      "id": "e7230a84-aa26-47e4-9153-60013dd0be60",
+      "createdAt": "2026-08-26T09:20:35.812Z",
       "status": "new"
     },
     {
@@ -268,8 +268,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/1VMPWwgL44pdBcYUPQJMvw",
       "location": "未明确",
       "department": "游戏",
-      "id": "341e3119-7106-4b41-9538-6107772b28b2",
-      "createdAt": "2026-08-26T09:14:18.973Z",
+      "id": "95100cd4-d6f7-4e7f-adcb-c3dab3202b34",
+      "createdAt": "2026-08-26T09:20:37.328Z",
       "status": "new"
     },
     {
@@ -285,8 +285,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/ACbQb70nfxsiXdxYMmLb9Q",
       "location": "南通、武汉、上海、苏州、深圳、杭州",
       "department": "科技/制造",
-      "id": "22d426f9-a8d4-438f-805d-f662151f7397",
-      "createdAt": "2026-08-26T09:14:19.609Z",
+      "id": "f41e5f0f-da84-4659-a983-0a180b58a902",
+      "createdAt": "2026-08-26T09:20:37.390Z",
       "status": "new"
     },
     {
@@ -302,8 +302,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/rzDD_1biYq8hZNDm8rWklg",
       "location": "北京、上海、深圳、合肥、西安、南京",
       "department": "游戏",
-      "id": "a537b8eb-cbfd-48f4-b237-3deb05337c1d",
-      "createdAt": "2026-08-26T09:14:20.246Z",
+      "id": "318db15c-f35c-4ec3-9f04-0b1a43a938e3",
+      "createdAt": "2026-08-26T09:20:38.563Z",
       "status": "new"
     },
     {
@@ -319,8 +319,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/Ku2F3j9dDIN442SvduQyPQ",
       "location": "上海市、成都市、深圳市、苏州市、北京市、广州市、杭州市",
       "department": "科技/制造",
-      "id": "15319e79-0230-4d66-b6fc-38e25006688d",
-      "createdAt": "2026-08-26T09:14:20.800Z",
+      "id": "40c58f96-1fc2-490a-aed3-bb07c8af3eab",
+      "createdAt": "2026-08-26T09:20:39.234Z",
       "status": "new"
     },
     {
@@ -336,8 +336,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/gn8YT2cGNY0qrbQukAiY5w",
       "location": "福建",
       "department": "互联网/IT",
-      "id": "65431ebc-a793-4d9d-98a5-a4f2d2df838b",
-      "createdAt": "2026-08-26T09:14:21.285Z",
+      "id": "0fc9dcd9-b505-4e52-b813-87bb739526ad",
+      "createdAt": "2026-08-26T09:20:39.855Z",
       "status": "new"
     },
     {
@@ -353,8 +353,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/9dmj5iTYW-FNj-DQhGE3IA",
       "location": "全国",
       "department": "科技/制造",
-      "id": "24696d4e-7841-43e1-bda7-a7da69ce37c8",
-      "createdAt": "2026-08-26T09:14:23.189Z",
+      "id": "18a17bb9-670a-4c96-aafc-a62e9351c59b",
+      "createdAt": "2026-08-26T09:20:41.795Z",
       "status": "new"
     },
     {
@@ -370,8 +370,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/A8SsSL2N-jODfts_JedyCw",
       "location": "上海|南京|北京|成都|深圳|杭州|长沙",
       "department": "科技/制造",
-      "id": "e2fbed0f-0617-42ee-8000-a727416fbbb7",
-      "createdAt": "2026-08-26T09:14:25.936Z",
+      "id": "433312bc-2ef7-4af0-8870-817b0408670b",
+      "createdAt": "2026-08-26T09:20:43.979Z",
       "status": "new"
     },
     {
@@ -387,8 +387,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/zBcjwsYvVE13W9iiTvL9Iw",
       "location": "上海、成都、深圳、天津、苏州、北京",
       "department": "科技/制造",
-      "id": "eb9cd41a-429e-4593-8920-74949e483902",
-      "createdAt": "2026-08-26T09:14:29.789Z",
+      "id": "7846346a-a772-4d3d-8725-2d7db3060286",
+      "createdAt": "2026-08-26T09:20:48.594Z",
       "status": "new"
     },
     {
@@ -404,8 +404,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/Qy0IaqyEBlyri8f_YS8bjw",
       "location": "北京",
       "department": "互联网/IT",
-      "id": "e5ddacb2-d72f-47b6-bf4b-71ae10c9a6e2",
-      "createdAt": "2026-08-26T09:14:34.492Z",
+      "id": "4c408e0a-50a7-4c00-87e9-dbafbc711a8f",
+      "createdAt": "2026-08-26T09:20:52.585Z",
       "status": "new"
     },
     {
@@ -421,8 +421,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/CJD4SD0lXXgX0sN1x2QoQg",
       "location": "上海、无锡、北京、大连、成都、西安、合肥、深圳、苏州、哈尔滨。",
       "department": "科技/制造",
-      "id": "7160ea4b-3b99-44b3-8d31-8a87298e6c78",
-      "createdAt": "2026-08-26T09:14:34.495Z",
+      "id": "64586875-524b-48fb-81d5-66062c86c641",
+      "createdAt": "2026-08-26T09:20:53.193Z",
       "status": "new"
     },
     {
@@ -438,8 +438,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/-FB2sbdEuxzpHLL-DNdQSQ",
       "location": "上海市、北京市、成都市、深圳市、杭州市、武汉市等",
       "department": "科技/制造",
-      "id": "1cb927bd-1428-48b5-8c4e-9913967ad795",
-      "createdAt": "2026-08-26T09:14:36.014Z",
+      "id": "eaba6faf-ee32-4b28-b00a-d4c76756169e",
+      "createdAt": "2026-08-26T09:20:53.950Z",
       "status": "new"
     },
     {
@@ -455,8 +455,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/kSDs6logU_WM_bh3d1XveQ",
       "location": "南京",
       "department": "互联网/IT",
-      "id": "1f57fd5d-f647-4291-babd-7165eec35a68",
-      "createdAt": "2026-08-26T09:14:38.344Z",
+      "id": "5500e9a3-ce55-44cc-bb12-885e736ffadb",
+      "createdAt": "2026-08-26T09:20:56.268Z",
       "status": "new"
     },
     {
@@ -472,8 +472,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/YuEhQAMXIodLyuav0MiwVg",
       "location": "上海|成都|深圳|北京|西安|南京|珠海|杭州|苏州",
       "department": "科技/制造",
-      "id": "d37f4525-b69f-4bf0-bf61-5dc54fb16ed4",
-      "createdAt": "2026-08-26T09:14:39.155Z",
+      "id": "d75a831e-8f76-44da-9a36-022f31af33c1",
+      "createdAt": "2026-08-26T09:20:56.850Z",
       "status": "new"
     },
     {
@@ -489,8 +489,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/S2rB6GhNhuJpWAeikFU2HA",
       "location": "上海市、福建省、江苏省、广东省、浙江省、四川省、陕西省",
       "department": "科技/制造",
-      "id": "094ee770-a1fc-48fb-b195-a9c53be01d65",
-      "createdAt": "2026-08-26T09:14:40.646Z",
+      "id": "6d3969cd-c132-4f32-9fda-de2f8d5abf96",
+      "createdAt": "2026-08-26T09:20:59.691Z",
       "status": "new"
     },
     {
@@ -506,59 +506,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/zbZa2Od7WY3L0NWCHsqySg",
       "location": "深圳、北京、上海",
       "department": "互联网/IT",
-      "id": "ac2485b8-24b3-42ec-a25e-c950ae3291e1",
-      "createdAt": "2026-08-26T09:14:41.817Z",
-      "status": "new"
-    },
-    {
-      "company": "先导智能",
-      "title": "嵌入式硬件（珠海）（2027届校招）(J17859)",
-      "directLink": "https://leadchina.zhiye.com/campus/detail?jobAdId=3d0fc474-466e-4a72-a39d-a67f07d14200",
-      "portalLink": "https://leadchina.zhiye.com",
-      "publishDate": "2026-08-17",
-      "matchScore": 68,
-      "matchAnalysis": "二次解析（68%·中等匹配）：嵌入式硬件（珠海）（2027届校招）(J17859)。已读完整 JD。辅助方向：标题命中辅助领域「嵌入式基础」。职责摘要：1、负责电源产品电子电路的硬件设计及实验，确认设计能够符合产品规格要求，并输出相关电路图、PCB、BOM等文件；\n2、负责电源产品的后续使用提供技术支持及产品迭代升级；\n3、负责客户现场电源产品问题处…（缓存 182 条，候选 79 条）",
-      "sourceSiteId": "1787640066358-2tgsd4i",
-      "sourceSiteName": "今日校招",
-      "sourceUrl": "https://mp.weixin.qq.com/s/EbMW5kMSDOIOFgXdKzjx0A",
-      "location": "无锡、上海、珠海、海外",
-      "department": "科技/制造",
-      "id": "793168a9-fa17-42f1-bd65-d21eddf06edb",
-      "createdAt": "2026-08-26T09:13:59.981Z",
-      "status": "new"
-    },
-    {
-      "company": "中望软件",
-      "title": "光栅图像矢量化",
-      "directLink": "https://zdn.zwsoft.cn/home/product/detail/id/231.html",
-      "portalLink": "https://www.zwsoft.cn/job/campus",
-      "publishDate": "2026-07-23",
-      "matchScore": 68,
-      "matchAnalysis": "二次解析（68%·中等匹配）：光栅图像矢量化。已读完整 JD。辅助方向：标题命中辅助领域「图像算法基础」。职责摘要：光栅图像矢量化-勘察测绘-中望开发者生态应用官网\n\n    \n\n    \n\n    \n\n    \n\n    \n\n    \n\n    \n\n     \n    \n\n    \n\n     \n\n    \n\n …（缓存 27 条，候选 27 条）",
-      "sourceSiteId": "1787640066358-2tgsd4i",
-      "sourceSiteName": "今日校招",
-      "sourceUrl": "https://mp.weixin.qq.com/s/nDfvVD6X4Xxger8_8pVIJw",
-      "location": "广州、武汉、西安、上海",
-      "department": "互联网/IT",
-      "id": "c9a6c4fb-e4da-41cd-8665-fc72515ebb65",
-      "createdAt": "2026-08-26T09:14:31.541Z",
-      "status": "new"
-    },
-    {
-      "company": "中国航天科技集团",
-      "title": "机电伺服驱动电路及算法工程师",
-      "directLink": "https://app.mokahr.com/campus-recruitment/bice/144168?jobId=d661d281-c3ec-4b45-9cf8-25d67830d1d5#/job/d661d281-c3ec-4b45-9cf8-25d67830d1d5",
-      "portalLink": "https://app.mokahr.com/campus-recruitment/bice/144168?locale=zh-CN#/",
-      "publishDate": "2026-07-20",
-      "matchScore": 68,
-      "matchAnalysis": "二次解析（68%·中等匹配）：机电伺服驱动电路及算法工程师。已读完整 JD。辅助方向：标题命中辅助领域「嵌入式基础」。职责摘要：面向精稳控制、激光通信、指向跟瞄等空间飞行器任务，开展机电产品伺服控制线路设计以及智能控制、自主诊断算法开发等工作。 任职资格： 熟练掌握机电伺服系统设计、仿真技术以及高精度、高稳定度机电控制算法，具…（缓存 47 条，候选 46 条）",
-      "sourceSiteId": "1787640066358-2tgsd4i",
-      "sourceSiteName": "今日校招",
-      "sourceUrl": "https://mp.weixin.qq.com/s/fgsXd6d76Xq0Cz8DsBIa_Q",
-      "location": "北京",
-      "department": "航空航天",
-      "id": "f1479db1-3088-4704-8b2f-62be8ab41f07",
-      "createdAt": "2026-08-26T09:14:36.002Z",
+      "id": "a5f1b86e-953a-4d08-b74d-2536d7afca25",
+      "createdAt": "2026-08-26T09:20:59.729Z",
       "status": "new"
     },
     {
@@ -568,31 +517,14 @@
       "portalLink": "https://app.mokahr.com/campus-recruitment/nvidia/47111?locale=zh-CN#/",
       "publishDate": "2026-07-20",
       "matchScore": 68,
-      "matchAnalysis": "二次解析（68%·中等匹配）：【2027校园招聘】芯片架构工程师 （GPU/视频编解码/安全计算/图像处理/深度学习等多方向）。已读完整 JD。辅助方向：标题命中辅助领域「图像算法基础」。职责摘要：招聘方向： 方向一： 视频编解码 / AI 视频处理架构师（Video codec/ AI Video processing Architect） 方向二： 加解密 / CPU 安全架构师（Encry…（缓存 31 条，候选 31 条）",
+      "matchAnalysis": "二次解析（68%·中等匹配）：【2027校园招聘】芯片架构工程师 （GPU/视频编解码/安全计算/图像处理/深度学习等多方向）。已读完整 JD。辅助方向：标题命中影像相关辅助方向。职责摘要：招聘方向： 方向一： 视频编解码 / AI 视频处理架构师（Video codec/ AI Video processing Architect） 方向二： 加解密 / CPU 安全架构师（Encry…（缓存 31 条，候选 31 条）",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://mp.weixin.qq.com/s/OJ5caR40_WDWbyDHPuQtPg",
       "location": "北京/上海/深圳",
       "department": "科技/制造",
-      "id": "dd0f0106-cb83-472d-8602-eb03463ec030",
-      "createdAt": "2026-08-26T09:14:36.004Z",
-      "status": "new"
-    },
-    {
-      "company": "虹软科技",
-      "title": "计算机视觉技术",
-      "directLink": "https://www.arcsoft.com.cn/technology/index.html",
-      "portalLink": "https://www.arcsoft.com.cn/job/JobList.html",
-      "publishDate": "2026-07-10",
-      "matchScore": 68,
-      "matchAnalysis": "二次解析（68%·中等匹配）：计算机视觉技术。已读完整 JD。辅助方向：标题命中辅助领域「图像算法基础」。职责摘要：计算机视觉技术-虹软技术—虹软（ArcSoft）\n\n    \n\n \n \n \n \n\n    \n\n    \n\n        \n\n            \n\n                \n\n     …（缓存 40 条，候选 39 条）",
-      "sourceSiteId": "1787640066358-2tgsd4i",
-      "sourceSiteName": "今日校招",
-      "sourceUrl": "https://mp.weixin.qq.com/s/soNYJJNGMAkhUxy37vd9xg",
-      "location": "杭州I上海!\n南京|深圳\n台北|硅谷|\n东京I都柏林",
-      "department": "互联网/IT",
-      "id": "6f988ba2-d4d0-4891-937f-f6fe3cb688fd",
-      "createdAt": "2026-08-26T09:14:39.151Z",
+      "id": "91580edd-e881-4f57-8542-2e269c606145",
+      "createdAt": "2026-08-26T09:20:53.539Z",
       "status": "new"
     },
     {
@@ -602,33 +534,16 @@
       "portalLink": "https://arashivision.jobs.feishu.cn/campus",
       "publishDate": "2026-07-22",
       "matchScore": 68,
-      "matchAnalysis": "二次解析（68%·中等匹配）：影像软件工程师-2027校招。辅助方向：标题命中辅助领域「图像算法基础」。（别名→arashivision.jobs.feishu.cn，浏览器 23 条，候选 13 条）",
+      "matchAnalysis": "二次解析（68%·中等匹配）：影像软件工程师-2027校招。辅助方向：标题命中影像相关辅助方向。（别名→arashivision.jobs.feishu.cn，浏览器 23 条，候选 13 条）",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://mp.weixin.qq.com/s/GZmXkrq_P2aB35s6nPOmiA",
       "location": "深圳/上海/珠海",
       "department": "互联网/IT",
-      "id": "6a822987-cda4-4b69-9cbc-f8cdbf6a784b",
-      "createdAt": "2026-08-26T09:14:43.471Z",
-      "status": "new"
-    },
-    {
-      "company": "基恩士",
-      "title": "光学位移传感器",
-      "directLink": "https://www.keyence.com.cn/products/sensor/positioning/pt/",
-      "portalLink": "https://www.keyence.com.cn/career001",
-      "publishDate": "2026-08-10",
-      "matchScore": 68,
-      "matchAnalysis": "二次解析（68%·中等匹配）：光学位移传感器。已读完整 JD。辅助方向：标题命中辅助领域「图像算法基础」。职责摘要：光学位移传感器 - PT 系列 | 基恩士中国官方网站\n\n \n \n \n \n \n \n \n \n \n \n \n \n\n \n\n \n\n \n\n \n\n \n\n \n\ntcm:115-363068-64\n\n要使用网站的所有可…（HTML 34 条/37 页，候选 34 条）",
-      "sourceSiteId": "1787640066358-2tgsd4i",
-      "sourceSiteName": "今日校招",
-      "sourceUrl": "https://mp.weixin.qq.com/s/zFgY0izAOCYqZW7CeJFtBQ",
-      "location": "未明确",
-      "department": "科技/制造",
-      "id": "a2fb471a-0a8a-4ba8-99f1-ee09b7f7d93c",
-      "createdAt": "2026-08-26T09:14:50.204Z",
+      "id": "f3047187-9a7d-415c-9571-127e2ef8938a",
+      "createdAt": "2026-08-26T09:21:01.018Z",
       "status": "new"
     }
   ],
-  "updatedAt": "2026-08-26T09:15:01.066Z"
+  "updatedAt": "2026-08-26T09:21:20.373Z"
 }

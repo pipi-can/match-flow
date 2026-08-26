@@ -66,12 +66,17 @@ const DOMAIN_TAGS = {
   图像算法基础: {
     resumeSignals: /图像处理|计算机视觉|opencv|isp|camera|cmos|sensor|光学|色彩|画质|影像|图卡|模组/gi,
     titlePatterns: /影像|图像|光学|camera|isp|sensor|模组|画质|iq|cv|计算机视觉|影像软件|影像调试|cam测试|cam工程师|cam开发/i,
-    secondaryTitles: ["计算机视觉工程师", "影像工程师", "光学工程师", "图像算法工程师", "影像调试工程师"],
+    secondaryTitles: ["计算机视觉工程师", "影像工程师", "光学工程师", "图像算法工程师", "影像调试工程师", "影像软件工程师"],
+    // 测试主方向下，影像辅助只推影像相关岗，排除传感器/矢量化等研发硬岗
+    titlePatternsForTest: /影像软件|影像调试|影像工程师|图像算法|计算机视觉工程师|光学工程师|图像处理|画质|iq|camera|isp|影像效果/i,
+    avoidForTest: /传感器|矢量化|位移|伺服|电路|机电|架构(?!.*测试)|技术$/i,
   },
   嵌入式基础: {
     resumeSignals: /嵌入式|linux|c\+\+|qt|mcu|arm|fpga|驱动|固件|bsp|rtos/gi,
-    titlePatterns: /嵌入式|linux|c\+\+|qt|mcu|arm|fpga|驱动|固件|bsp|rtos|上位机/i,
+    // 仅当主方向为嵌入式/后端时才用于岗位推荐；测试画像里 RK/adb 只是调参工具
+    titlePatterns: /嵌入式软件|嵌入式开发|固件工程师|驱动工程师|bsp|rtos|fpga工程师|mcu开发/i,
     secondaryTitles: ["嵌入式软件工程师", "固件工程师", "驱动工程师"],
+    matchWhenMain: ["后端开发", "客户端开发", "基础架构/运维/SRE"],
   },
   自动化测试: {
     resumeSignals: /自动化测试|测试脚本|selenium|playwright|pytest|测试框架|测试平台/gi,
@@ -82,7 +87,7 @@ const DOMAIN_TAGS = {
 
 /** 各主方向应回避的标题特征（仅看 title，避免 JD 正文误伤） */
 const AVOID_BY_MAIN = {
-  测试工程师: /java开发|go开发|后端|前端|工艺|机加工|销售|顾问|审计|咨询|策划|管培|经纪人|人力资源|(?<![a-z])hr(?![a-z])|财务|会计|营销|贸易|结构研发|硬件工程师(?!.*测试)|ic设计|版图|协议栈|agent开发|游戏数值|产品经理|项目经理(?!.*测试)|制造管理|供应链|海外工程|工艺工程师|机加工|财富顾问|交易并购|远程交付|ad-campus|campus方案/i,
+  测试工程师: /java开发|go开发|后端|前端|工艺|机加工|销售|顾问|审计|咨询|策划|管培|经纪人|人力资源|(?<![a-z])hr(?![a-z])|财务|会计|营销|贸易|结构研发|硬件工程师(?!.*测试)|ic设计|版图|协议栈|agent开发|游戏数值|产品经理|项目经理(?!.*测试)|制造管理|供应链|海外工程|工艺工程师|机加工|财富顾问|交易并购|远程交付|ad-campus|campus方案|嵌入式(?!.*测试)|嵌入式硬件|嵌入式软件(?!.*测试)|固件工程师|驱动工程师|bsp工程师|fpga(?!.*测试)|上位机(?!.*测试)|电路|伺服|机电(?!.*测试)|矢量化|位移传感器/i,
   后端开发: /测试工程师(?!.*开发)|qa工程师|前端工程师|产品经理|销售/i,
   算法工程师: /测试工程师|运维工程师|前端工程师|销售顾问/i,
 };
@@ -201,18 +206,43 @@ export function classifyJobDirection(job, profile) {
     return { tier: "primary", hits: [main], blob, reason: "标题含测试关键词" };
   }
 
-  // 辅助领域：标题命中影像/光学/CV 等
+  // 辅助领域：标题命中影像/光学等（测试主方向更严格）
   for (const tag of profile.auxiliaryTags) {
     const cfg = DOMAIN_TAGS[tag];
-    if (cfg?.titlePatterns.test(title)) {
+    if (!cfg) continue;
+    if (tag === "嵌入式基础" && main === "测试工程师") continue;
+    if (cfg.matchWhenMain && !cfg.matchWhenMain.includes(main)) continue;
+
+    if (tag === "图像算法基础" && main === "测试工程师") {
+      const strict = cfg.titlePatternsForTest?.test(title);
+      if (!strict && cfg.avoidForTest?.test(title)) continue;
+      const listed = profile.recommendations.secondary.some((sec) => {
+        const stem = sec.replace(/工程师$/, "");
+        return (
+          stem.length >= 4 &&
+          title.includes(stem) &&
+          /工程师|测试|调试|评测|算法|开发/.test(title)
+        );
+      });
+      if (strict || listed) {
+        return { tier: "secondary", hits: [tag], blob, reason: `标题命中影像相关辅助方向` };
+      }
+      continue;
+    }
+
+    if (cfg?.titlePatterns?.test(title)) {
       return { tier: "secondary", hits: [tag], blob, reason: `标题命中辅助领域「${tag}」` };
     }
   }
 
-  // 推荐 secondary 职称
+  // 推荐 secondary 职称（标题须含工程师/测试/调试等，避免「计算机视觉技术」类硬岗）
   for (const sec of profile.recommendations.secondary) {
-    const key = sec.replace(/工程师$/, "").slice(0, 4);
-    if (key.length >= 2 && title.includes(key)) {
+    const stem = sec.replace(/工程师$/, "");
+    if (
+      stem.length >= 4 &&
+      title.includes(stem) &&
+      /工程师|测试|调试|评测|算法|开发/.test(title)
+    ) {
       return { tier: "secondary", hits: [sec], blob, reason: "标题命中辅助推荐方向" };
     }
   }
