@@ -35,17 +35,78 @@ function buildMatchProfile(inbox) {
   const corpus = `${target} ${notes} ${raw}`.toLowerCase();
 
   const targetTokens = target
-    .split(/[/、,，|；;\n]+/)
+    .split(/[/、,，|；;\n|]+/)
     .map((s) => s.replace(/^意向岗位[：:]\s*/, "").trim())
     .filter((s) => s.length >= 2);
 
-  const resumeKeywords = [
-    "imatest", "isp", "cmos", "camera", "iq", "画质", "sensor", "模组", "图卡",
-    "色彩", "解析力", "信噪比", "客观", "主观", "评测", "测试", "光学", "成像",
-    "rk3576", "adb", "固件", "低照度", "shading", "白平衡", "ffmpeg",
-  ].filter((k) => corpus.includes(k));
+  const lexicon = {
+    image: [
+      "imatest", "isp", "cmos", "camera", "iq", "画质", "sensor", "模组", "图卡", "色彩", "光学", "成像",
+    ],
+    embedded: [
+      "嵌入式", "linux", "c++", "qt", "ethercat", "soem", "上位机", "驱动", "bsp", "固件", "epoll",
+      "socket", "ipc", "cmake", "gdb", "valgrind", "sqlite", "ffmpeg",
+    ],
+    software: ["python", "java", "go", "后端", "客户端", "软件", "开发", "git", "shell"],
+  };
 
-  return { targetTokens, resumeKeywords, corpus, resumeEducation: parseResumeEducation(raw, notes) };
+  const domainScores = Object.fromEntries(
+    Object.entries(lexicon).map(([k, words]) => [
+      k,
+      words.reduce((n, w) => n + (corpus.includes(w.toLowerCase()) ? 1 : 0), 0),
+    ]),
+  );
+  const primary =
+    Object.entries(domainScores).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "software";
+
+  const resumeKeywords = [
+    ...new Set([...targetTokens, ...lexicon[primary]].filter((k) => k.length >= 2 && corpus.includes(k.toLowerCase()))),
+  ];
+
+  return { targetTokens, resumeKeywords, corpus, primary, resumeEducation: parseResumeEducation(raw, notes) };
+}
+
+function titleBoostRules(profile) {
+  if (profile.primary === "embedded") {
+    return [
+      [/嵌入式.*(?:软件|linux|开发|工程师)|bsp|驱动开发|固件工程师/i, 28],
+      [/c\+\+|linux|qt|上位机|ethercat|soem|socket|epoll|ipc/i, 20],
+      [/软件工程师|软件开发|后端|客户端|fpga|单片机|mcu/i, 16],
+      [/测试工程师|测试开发|硬件测试/i, 12],
+      [/算法工程师|算法开发/i, -12],
+      [/产品经理|运营|销售/i, -20],
+      [/实习/i, -4],
+    ];
+  }
+  if (profile.primary === "image") {
+    return [
+      [/camera.*测试|测试.*camera|影像.*测试|图像.*测试|iq|画质.*测试|光学.*测试/i, 28],
+      [/camera|影像|图像|画质|光学|isp|sensor|模组/i, 15],
+      [/测试工程师|测试开发|质量工程师|评测/i, 18],
+      [/算法工程师|算法开发/i, -15],
+      [/产品经理|运营/i, -20],
+      [/实习/i, -6],
+    ];
+  }
+  return [
+    [/软件工程师|软件开发|后端|客户端|c\+\+|java|go|python/i, 20],
+    [/测试工程师|测试开发/i, 14],
+    [/算法工程师/i, -10],
+    [/产品经理|运营|销售/i, -20],
+    [/实习/i, -4],
+  ];
+}
+
+function domainBlobBoost(profile, blob) {
+  let extra = 0;
+  if (profile.primary === "embedded") {
+    if (/ethercat|soem|epoll|socket|qt|qml|sqlite|cmake|valgrind|gdb|git|makefile/i.test(blob)) extra += 12;
+    if (/linux|嵌入式|c\+\+|驱动|上位机|ipc|多线程/i.test(blob)) extra += 10;
+  } else if (profile.primary === "image") {
+    if (/imatest|图卡|客观.*主观|iso 12233/i.test(blob)) extra += 12;
+    if (/isp|sensor|信噪比|解析力|色彩还原/i.test(blob)) extra += 8;
+  }
+  return extra;
 }
 
 function passesEducation(job, profile) {
@@ -76,27 +137,19 @@ function scorePosition(job, profile) {
 
   let score = 45;
 
-  const titleBoost = [
-    [/camera.*测试|测试.*camera|影像.*测试|图像.*测试|iq|画质.*测试|光学.*测试/i, 28],
-    [/camera|影像|图像|画质|光学|isp|sensor|模组/i, 15],
-    [/测试工程师|测试开发|质量工程师|评测/i, 18],
-    [/算法工程师|算法开发/i, -15],
-    [/产品经理|运营/i, -20],
-    [/实习/i, -6],
-  ];
-  for (const [re, delta] of titleBoost) {
-    if (re.test(title)) score += delta;
+  for (const [re, delta] of titleBoostRules(profile)) {
+    if (re.test(title) || re.test(blob)) score += delta;
   }
 
   for (const tok of profile.targetTokens) {
-    if (tok.length >= 2 && blob.includes(tok)) score += 10;
+    const t = tok.toLowerCase();
+    if (t.length >= 2 && blob.toLowerCase().includes(t)) score += 10;
   }
   for (const kw of profile.resumeKeywords) {
-    if (blob.toLowerCase().includes(kw)) score += 4;
+    if (blob.toLowerCase().includes(kw.toLowerCase())) score += 4;
   }
 
-  if (/imatest|图卡|客观.*主观|主观.*客观|iso 12233/i.test(blob)) score += 12;
-  if (/isp|sensor.*增益|低照度|信噪比|解析力|色彩还原/i.test(blob)) score += 8;
+  score += domainBlobBoost(profile, blob);
 
   return Math.min(98, Math.max(0, score));
 }
@@ -203,7 +256,7 @@ async function main() {
     }
   }
 
-  console.log(`二次解析：${candidates.length} 家公司（队列），目标：${profile.targetTokens.join(" / ")}`);
+  console.log(`二次解析：${candidates.length} 家公司（队列），方向：${profile.primary}，目标：${profile.targetTokens.join(" / ")}`);
   console.log(`简历最高学历：${profile.resumeEducation || "未识别"}`);
   console.log(`Outbox 仅保留 ≥${MIN_MATCH_SCORE} 分；过期缓存已清理 ${purged} 个`);
 
