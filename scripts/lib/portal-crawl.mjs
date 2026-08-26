@@ -78,7 +78,7 @@ export function parseBSGlobal(html) {
 export async function fetchZhiyeBSGlobal(portalLink) {
   const base = normalizeUrl(portalLink);
   const origin = new URL(base).origin;
-  for (const path of ["/campus", "/custom/campus", "/social", "/intern", ""]) {
+  for (const path of ["/campus", "/custom/campus", "/intern", ""]) {
     try {
       const res = await fetch(`${origin}${path || "/"}`, { headers: UA });
       const bg = parseBSGlobal(await res.text());
@@ -145,10 +145,10 @@ export async function discoverZhiyeSections(portalLink) {
   const base = normalizeUrl(portalLink);
   const host = new URL(base).host;
   const origin = new URL(base).origin;
-  const entryPaths = new Set(["/campus/jobs", "/social/jobs", "/intern/jobs", "/jobs"]);
+  const entryPaths = new Set(["/campus/jobs", "/intern/jobs"]);
   let portalId = null;
 
-  for (const path of ["/campus", "/social", "/intern", "/custom/campus", ""]) {
+  for (const path of ["/campus", "/intern", "/custom/campus", ""]) {
     try {
       const res = await fetch(`${origin}${path || "/"}`, { headers: UA });
       const bg = parseBSGlobal(await res.text());
@@ -157,7 +157,7 @@ export async function discoverZhiyeSections(portalLink) {
       for (const p of bg.Pages ?? []) {
         if (p.PageType !== 2 && p.PageType !== 5) continue;
         const code = (p.Code ?? "").replace(/List$/i, "");
-        if (!code || code === "Social" || code === "Campus" || code === "Intern") {
+        if (!code || code === "Campus" || code === "Intern") {
           entryPaths.add(`/${code.toLowerCase()}/jobs`);
         }
         if (code === "jobs") entryPaths.add("/jobs");
@@ -369,8 +369,18 @@ export async function crawlZhiyePortal(
   const portalId = configPortalId ?? discoveredPortalId;
   const seen = new Map();
 
-  const list = await fetchZhiyeJobList(host);
-  for (const j of list) seen.set(j.id, j);
+  for (const categoryId of ["2", "3"]) {
+    const list = await fetchZhiyeJobList(host, { categoryId });
+    for (const j of list) seen.set(j.id, j);
+  }
+
+  if (!seen.size) {
+    const list = await fetchZhiyeJobList(host);
+    for (const j of list) {
+      if (String(j.categoryId) === "1") continue;
+      seen.set(j.id, j);
+    }
+  }
 
   if (!seen.size && portalId) {
     const posList = await fetchZhiyePositionList(host, portalId);

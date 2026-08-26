@@ -19,6 +19,7 @@ import {
 import { resolvePortalJobs, formatCrawlMeta } from "./lib/portal-resolver.mjs";
 import { purgeExpiredPortalCaches } from "./lib/portal-cache.mjs";
 import { shouldCrawlPortal } from "./lib/crawlable.mjs";
+import { isCampusJob, isSocialRecruitmentAnnouncement } from "./lib/campus-filter.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MIN_MATCH_SCORE = 60;
@@ -185,6 +186,7 @@ function buildAnalysis(job, profile, scored, metaText, candidateCount) {
 function pickBest(positions, profile) {
   let best = null;
   for (const p of positions) {
+    if (!isCampusJob(p)) continue;
     const scored = scorePosition(p, profile);
     if (scored.score < MIN_MATCH_SCORE) continue;
     if (!best || scored.score > best.score) best = { ...p, ...scored };

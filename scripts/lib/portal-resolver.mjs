@@ -13,6 +13,7 @@ import { crawlBrowserPortal } from "./portal-browser-crawl.mjs";
 import { loadSiteConfig, getSiteEntry, shouldUseBrowser } from "./site-config.mjs";
 import { loadPortalCache, savePortalCache } from "./portal-cache.mjs";
 import { isWeChatArticle, looksLikeCareerPortal } from "./crawlable.mjs";
+import { filterCampusJobs } from "./campus-filter.mjs";
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
@@ -69,7 +70,7 @@ export async function resolvePortalJobs(portalLink, opts = {}) {
     return {
       resolvedLink: cached.resolvedLink ?? resolvedLink,
       portalType: cached.portalType ?? portalType,
-      merged: cached.jobs,
+      merged: filterCampusJobs(cached.jobs),
       layers: [{ name: "cache", count: cached.jobs.length, fetchedAt: cached.fetchedAt }],
       primaryLayer: "cache",
       aliasUsed: resolvedLink !== portalLink,
@@ -109,10 +110,8 @@ export async function resolvePortalJobs(portalLink, opts = {}) {
     layers.push({ name: "html", jobs: htmlJobs, meta: { pagesVisited } });
   }
 
-  const merged = mergeJobCandidates(
-    apiJobs,
-    browserJobs,
-    htmlJobs,
+  const merged = filterCampusJobs(
+    mergeJobCandidates(apiJobs, browserJobs, htmlJobs),
   );
 
   const layerSummary = layers.map((l) => ({

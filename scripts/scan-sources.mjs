@@ -6,6 +6,7 @@
 import { readFile, writeFile } from "fs/promises";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
+import { isSocialRecruitmentAnnouncement } from "./lib/campus-filter.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -45,6 +46,8 @@ function mapOffer(item, siteId, earliest) {
   if (!directLink) return null;
 
   const positions = item.positions || "";
+  if (isSocialRecruitmentAnnouncement(`${item.title} ${positions}`)) return null;
+
   return {
     company: (item.company || "").trim(),
     title: (item.title || positions.split("、")[0] || "校招").slice(0, 120),
@@ -68,6 +71,7 @@ function mapHaha(item, siteId, earliest) {
 
   const directLink = pickLink(item.apply_link, item.original_link);
   if (!directLink) return null;
+  if (isSocialRecruitmentAnnouncement(`${item.title} ${item.positions || ""}`)) return null;
 
   return {
     company: (item.company_name || "").replace(/\/.*$/, "").trim(),
