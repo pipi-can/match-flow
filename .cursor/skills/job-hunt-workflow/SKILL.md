@@ -45,20 +45,29 @@ node scripts/scan-sources.mjs   # 仅日期过滤，拉取全部公告 URL
 1. `node scripts/update-site-status.mjs <siteId> processing`
 2. 调用汇总 API，**仅按 `earliestPublishDate` 过滤**，不做 textMatch / 关键词筛选
 3. 将 ≥ 日期的**全部**公告 URL 写入 `scan-candidates.json`（含微信文章链接）
-4. `node scripts/import-candidates.mjs` — 全部新公司入库 outbox（`matchScore: 0`，待解析）
+4. `node scripts/import-candidates.mjs` — 仅提示队列数量，**不写入 Outbox**
 
-**原则：汇总表阶段不漏公司；匹配发生在读完官网全部 JD 之后。**
+**原则：汇总表阶段不漏公司；Outbox 只存二次解析 ≥60 分的岗位。**
 
 ## 第三步：二次解析（读完全部 JD 后再匹配）
 
 ```bash
-node scripts/import-candidates.mjs      # 汇总表全部新公司 → outbox
-node scripts/resolve-position-links.mjs # 进每个官网读全部 JD，≥60 分才保留
+node scripts/resolve-position-links.mjs
 ```
 
-- 进入官网各招聘入口，拉取**全部**在招岗位 JD（API → Playwright → HTML）
-- 用完整 JD 与简历打分；**仅 ≥60 分保留在 Outbox**，其余移除
-- 已是岗位直链且 ≥60 分的条目跳过重复爬取
+- 读取 `scan-candidates.json` 队列，逐家进入官网
+- **先查本地缓存** `data/portal-cache/{host}.json`（7 天有效，含全量 JD）
+- 无缓存则爬取并写入缓存，再与简历打分
+- **仅 ≥60 分写入 Outbox**；0 分或未匹配的不入库
+
+### 门户缓存
+
+| 规则 | 说明 |
+|------|------|
+| 路径 | `data/portal-cache/` 按官网 host 存 JSON |
+| 内容 | 该门户全部在招岗位 + 完整 JD |
+| TTL | **7 天**，过期自动删除后重新爬取 |
+| 完整性 | 每条岗位须有 title 且 JD 正文足够长才写入缓存 |
 
 ## 第四步：写入 Outbox（由脚本自动完成）
 

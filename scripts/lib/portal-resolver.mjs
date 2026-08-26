@@ -11,6 +11,7 @@ import {
 import { crawlHtmlPortal, mergeJobCandidates } from "./portal-html-crawl.mjs";
 import { crawlBrowserPortal } from "./portal-browser-crawl.mjs";
 import { loadSiteConfig, getSiteEntry, shouldUseBrowser } from "./site-config.mjs";
+import { loadPortalCache, savePortalCache } from "./portal-cache.mjs";
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
@@ -50,6 +51,19 @@ export async function resolvePortalJobs(portalLink, opts = {}) {
   const portalType = entry?.type === "beisen" || entry?.type === "beisen-legacy"
     ? "zhiye"
     : detectPortalType(resolvedLink);
+
+  const cached = await loadPortalCache(resolvedLink);
+  if (cached) {
+    return {
+      resolvedLink: cached.resolvedLink ?? resolvedLink,
+      portalType: cached.portalType ?? portalType,
+      merged: cached.jobs,
+      layers: [{ name: "cache", count: cached.jobs.length, fetchedAt: cached.fetchedAt }],
+      primaryLayer: "cache",
+      aliasUsed: resolvedLink !== portalLink,
+      fromCache: true,
+    };
+  }
 
   const layers = [];
   const delayMs = defaults.requestDelayMs ?? 2000;
@@ -95,6 +109,16 @@ export async function resolvePortalJobs(portalLink, opts = {}) {
   const primaryLayer =
     apiJobs.length ? "api" : browserJobs.length ? "browser" : htmlJobs.length ? "html" : "none";
 
+  if (merged.length > 0) {
+    await savePortalCache(resolvedLink, {
+      resolvedLink,
+      portalType,
+      jobs: merged,
+      primaryLayer,
+      layers: layerSummary,
+    });
+  }
+
   return {
     resolvedLink,
     portalType,
@@ -109,7 +133,10 @@ export function formatCrawlMeta(result) {
   const parts = [];
   if (result.aliasUsed) parts.push(`别名→${new URL(result.resolvedLink).host}`);
   const layer = result.layers.find((l) => l.name === result.primaryLayer);
-  if (layer?.name === "api") parts.push(`API ${layer.count} 条`);
+  if (result.primaryLayer === "cache") {
+    const layer = result.layers.find((l) => l.name === "cache");
+    parts.push(`缓存 ${layer?.count ?? 0} 条`);
+  } else if (layer?.name === "api") parts.push(`API ${layer.count} 条`);
   else if (layer?.name === "browser") parts.push(`浏览器 ${layer.count} 条`);
   else if (layer?.name === "html") parts.push(`HTML ${layer.count} 条/${layer.pagesVisited ?? 0} 页`);
   else parts.push("未抓到候选");

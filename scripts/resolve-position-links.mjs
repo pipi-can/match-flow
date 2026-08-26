@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 二次解析：进入网申系统各招聘入口，拉取完整 JD，与 inbox 简历比对，更新 outbox 岗位直链。
+ * Round 2：读 scan-candidates 队列 → 进官网拉全量 JD（优先本地缓存）→ 仅 ≥60 分写入 Outbox
  */
 import { readFile, writeFile } from "fs/promises";
 import { join, dirname } from "path";
@@ -17,10 +17,16 @@ import {
   isMokaJobLinkOpen,
 } from "./lib/portal-crawl.mjs";
 import { resolvePortalJobs, formatCrawlMeta } from "./lib/portal-resolver.mjs";
+import { purgeExpiredPortalCaches } from "./lib/portal-cache.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const MIN_MATCH_SCORE = 60;
 
 const EXCLUDE_TITLE = /纯销售|销售管培|行政|财务|会计|主播|艺人|编导|直播运营|商务拓展/;
+
+function companyKey(name) {
+  return (name || "").replace(/\s+/g, "").slice(0, 8);
+}
 
 function buildMatchProfile(inbox) {
   const target = inbox.resume?.targetRoles ?? "";
@@ -42,18 +48,15 @@ function buildMatchProfile(inbox) {
   return { targetTokens, resumeKeywords, corpus, resumeEducation: parseResumeEducation(raw, notes) };
 }
 
-function jobRequiredLevel(job) {
-  return parseJobRequiredEducation(job.title, job.duty, job.require, job.education);
-}
-
 function passesEducation(job, profile) {
-  return isEducationEligible(profile.resumeEducation, jobRequiredLevel(job));
+  const level = parseJobRequiredEducation(job.title, job.duty, job.require, job.education);
+  return isEducationEligible(profile.resumeEducation, level);
 }
 
 function classifyLink(url) {
   const u = url.toLowerCase();
   if (
-    /niuqizp\.com\/job-|campus-recruitment\/[^/]+\/\d+\?jobid=|\/job\/[a-z0-9_-]+|campus-recruitment\/[^/]+\/\d+\/job\/|\/jobs\/\d|jobid=|positionid=|position\/\d|campus_apply\/[^/]+\/\d+|\/recruit\/position\/|detail\?jobadid=/i.test(
+    /niuqizp\.com\/job-|campus-recruitment\/[^/]+\/\d+\?jobid=|\/job\/[a-z0-9_-]+|campus-recruitment\/[^/]+\/\d+\/job\/|\/jobs\/\d|jobid=|positionid=|position\/\d|campus_apply\/[^/]+\/\d+|\/recruit\/position\/|detail\?jobadid=|\/campus\/position\//i.test(
       u,
     )
   ) {
@@ -98,7 +101,7 @@ function scorePosition(job, profile) {
   return Math.min(98, Math.max(0, score));
 }
 
-function buildAnalysis(job, profile, score) {
+function buildAnalysis(job, profile, score, metaText, candidateCount) {
   const blob = `${job.title} ${job.duty ?? ""} ${job.require ?? ""}`;
   const hits = [];
   for (const kw of ["Imatest", "ISP", "CMOS", "Camera", "IQ", "画质", "测试", "评测", "图卡", "Sensor", "光学"]) {
@@ -112,50 +115,17 @@ function buildAnalysis(job, profile, score) {
   const dutyBrief = (job.duty ?? "").replace(/\r\n/g, " ").slice(0, 120);
   const hitText = hits.length ? `JD 命中：${hits.slice(0, 6).join("、")}。` : "";
   const fullTag = jdLen >= 80 ? "已读完整 JD。" : "";
-  return `二次解析（${score}%）：${job.title}。${fullTag}${hitText}${dutyBrief ? `职责摘要：${dutyBrief}…` : ""}`;
+  return `二次解析（${score}%）：${job.title.replace(/\s*\n?\s*置顶\s*$/i, "").trim()}。${fullTag}${hitText}${dutyBrief ? `职责摘要：${dutyBrief}…` : ""}（${metaText}，候选 ${candidateCount} 条）`;
 }
 
-const MIN_MATCH_SCORE = 60;
-
-function pickBest(positions, profile, minScore = MIN_MATCH_SCORE) {
+function pickBest(positions, profile) {
   let best = null;
   for (const p of positions) {
     const score = scorePosition(p, profile);
-    if (score < minScore) continue;
-    if (!best || score > best.score) {
-      best = { ...p, score };
-    }
+    if (score < MIN_MATCH_SCORE) continue;
+    if (!best || score > best.score) best = { ...p, score };
   }
   return best;
-}
-
-async function resolvePortal(portalLink, profile) {
-  const crawl = await resolvePortalJobs(portalLink);
-  const best = pickBest(crawl.merged, profile);
-  const metaText = formatCrawlMeta(crawl);
-
-  if (!best) {
-    return { matched: null, crawl, metaText };
-  }
-
-  return {
-    matched: {
-      title: best.title,
-      directLink: best.directLink ?? crawl.resolvedLink,
-      matchScore: best.score,
-      matchAnalysis: `${buildAnalysis(best, profile, best.score)}（${metaText}，候选 ${crawl.merged.length} 条）`,
-      crawlMeta: {
-        resolvedLink: crawl.resolvedLink,
-        portalType: crawl.portalType,
-        primaryLayer: crawl.primaryLayer,
-        layers: crawl.layers,
-        candidates: crawl.merged.length,
-        aliasUsed: crawl.aliasUsed,
-      },
-    },
-    crawl,
-    metaText,
-  };
 }
 
 async function isPositionLinkValid(job) {
@@ -166,96 +136,126 @@ async function isPositionLinkValid(job) {
   return true;
 }
 
-async function resolveJob(job, profile) {
-  const portalLink = normalizeUrl(job.portalLink ?? job.directLink);
-  if (/mokahr\.com/i.test(job.directLink)) {
-    job = { ...job, directLink: normalizeMokaDirectLink(job.directLink) };
+async function resolveCandidate(candidate, profile, existingJob) {
+  const portalLink = normalizeUrl(candidate.portalLink ?? candidate.directLink);
+
+  if (existingJob && (existingJob.matchScore ?? 0) >= MIN_MATCH_SCORE) {
+    let job = existingJob;
+    if (/mokahr\.com/i.test(job.directLink)) {
+      job = { ...job, directLink: normalizeMokaDirectLink(job.directLink) };
+    }
+    if (classifyLink(job.directLink) === "position") {
+      const valid = await isPositionLinkValid(job);
+      if (valid && passesEducation({ title: job.title, duty: job.matchAnalysis, require: "" }, profile)) {
+        return job;
+      }
+    }
   }
 
-  // 已是岗位直链且分数够高：不再重复爬
-  if (classifyLink(job.directLink) === "position" && (job.matchScore ?? 0) >= MIN_MATCH_SCORE) {
-    const pos = { title: job.title, duty: job.matchAnalysis, require: "" };
-    const valid = await isPositionLinkValid(job);
-    if (valid && passesEducation(pos, profile)) return job;
-  }
+  const crawl = await resolvePortalJobs(portalLink);
+  const best = pickBest(crawl.merged, profile);
+  if (!best) return null;
 
-  if (classifyLink(job.directLink) === "position") {
-    const pos = { title: job.title, duty: job.matchAnalysis, require: "" };
-    const valid = await isPositionLinkValid(job);
-    if (valid && passesEducation(pos, profile)) return job;
-    if (!job.portalLink) return null;
-    job = { ...job, directLink: job.portalLink };
-  }
-
-  const { matched, metaText, crawl } = await resolvePortal(portalLink, profile);
-
-  if (!matched || matched.matchScore < MIN_MATCH_SCORE) {
-    return null;
-  }
-
+  const metaText = formatCrawlMeta(crawl);
   return {
-    ...job,
-    portalLink: crawl?.resolvedLink ?? portalLink,
-    title: matched.title,
-    directLink: matched.directLink,
-    matchScore: matched.matchScore,
-    matchAnalysis: matched.matchAnalysis,
+    company: candidate.company,
+    title: best.title.replace(/\s*\n?\s*置顶\s*$/i, "").trim(),
+    directLink: best.directLink ?? crawl.resolvedLink,
+    portalLink: crawl.resolvedLink,
+    publishDate: candidate.publishDate,
+    matchScore: best.score,
+    matchAnalysis: buildAnalysis(best, profile, best.score, metaText, crawl.merged.length),
+    sourceSiteId: candidate.sourceSiteId,
+    sourceSiteName: candidate.sourceSiteName,
+    sourceUrl: candidate.sourceUrl,
+    location: candidate.location || "",
+    department: candidate.department || "",
+    id: existingJob?.id ?? crypto.randomUUID(),
+    createdAt: existingJob?.createdAt ?? new Date().toISOString(),
     status: "new",
   };
 }
 
 async function main() {
   const inbox = JSON.parse(await readFile(join(root, "data", "inbox.json"), "utf-8"));
-  const outbox = JSON.parse(await readFile(join(root, "data", "outbox.json"), "utf-8"));
+  let candidates = [];
+  try {
+    candidates = JSON.parse(await readFile(join(root, "data", "scan-candidates.json"), "utf-8"));
+  } catch {
+    console.error("缺少 scan-candidates.json，请先运行 scan-sources.mjs");
+    process.exit(1);
+  }
+
+  let existingOutbox = { jobs: [] };
+  try {
+    existingOutbox = JSON.parse(await readFile(join(root, "data", "outbox.json"), "utf-8"));
+  } catch {
+    /* empty */
+  }
+
   const profile = buildMatchProfile(inbox);
+  const purged = await purgeExpiredPortalCaches();
 
-  console.log(`二次解析：${outbox.jobs.length} 条，目标：${profile.targetTokens.join(" / ")}`);
-  console.log(`简历最高学历：${profile.resumeEducation || "未识别（按本科以下岗位过滤硕士+）"}`);
-
-  const updated = [];
-  let resolvedCount = 0;
-  let droppedNoMatch = 0;
-  let droppedEducation = 0;
-  let skippedDone = 0;
-
-  for (const job of outbox.jobs) {
-    process.stdout.write(`  ${job.company} … `);
-    const wasPortal = classifyLink(job.directLink) === "portal";
-
-    if (!wasPortal && (job.matchScore ?? 0) >= MIN_MATCH_SCORE) {
-      updated.push(job);
-      skippedDone++;
-      console.log("已匹配，跳过");
-      continue;
+  const existingByCompany = new Map();
+  for (const j of existingOutbox.jobs ?? []) {
+    if ((j.matchScore ?? 0) >= MIN_MATCH_SCORE) {
+      existingByCompany.set(companyKey(j.company), j);
     }
+  }
+
+  console.log(`二次解析：${candidates.length} 家公司（队列），目标：${profile.targetTokens.join(" / ")}`);
+  console.log(`简历最高学历：${profile.resumeEducation || "未识别"}`);
+  console.log(`Outbox 仅保留 ≥${MIN_MATCH_SCORE} 分；过期缓存已清理 ${purged} 个`);
+
+  const matched = [];
+  const seen = new Set();
+  let resolvedCount = 0;
+  let skipped = 0;
+  let noMatch = 0;
+
+  for (const candidate of candidates) {
+    const key = companyKey(candidate.company);
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    process.stdout.write(`  ${candidate.company} … `);
 
     try {
-      const next = await resolveJob(job, profile);
-      if (!next) {
-        if (wasPortal) droppedNoMatch++;
-        else droppedEducation++;
-        console.log(wasPortal ? "读完全部 JD，无 ≥60 分岗位" : "学历不符/无效链接");
+      const prev = existingByCompany.get(key);
+      if (
+        prev &&
+        prev.matchScore >= MIN_MATCH_SCORE &&
+        classifyLink(prev.directLink) === "position"
+      ) {
+        matched.push(prev);
+        skipped++;
+        console.log("已匹配，跳过");
         continue;
       }
-      updated.push(next);
-      const nowPosition = classifyLink(next.directLink) === "position";
-      if (wasPortal && nowPosition) {
-        resolvedCount++;
-        console.log(`→ ${next.title.slice(0, 40)} (${next.matchScore}%)`);
-      } else if (!wasPortal) console.log("已是岗位直链");
-      else console.log(`匹配 ${next.matchScore}%`);
+
+      const job = await resolveCandidate(candidate, profile, prev);
+      if (!job || job.matchScore < MIN_MATCH_SCORE) {
+        noMatch++;
+        console.log(`无 ≥${MIN_MATCH_SCORE} 分岗位`);
+        continue;
+      }
+
+      matched.push(job);
+      if (!prev || classifyLink(prev.directLink) === "portal") resolvedCount++;
+      console.log(`→ ${job.title.slice(0, 40)} (${job.matchScore}%)`);
     } catch (e) {
+      noMatch++;
       console.log(`错误: ${e.message}`);
     }
   }
 
-  outbox.jobs = updated;
-  outbox.updatedAt = new Date().toISOString();
+  matched.sort((a, b) => b.matchScore - a.matchScore);
+  const outbox = { jobs: matched, updatedAt: new Date().toISOString() };
   await writeFile(join(root, "data", "outbox.json"), JSON.stringify(outbox, null, 2));
 
   console.log(
-    `\n完成：${resolvedCount} 条新岗位直链；保留 ${updated.length} 条；` +
-      `跳过 ${skippedDone}；无匹配移除 ${droppedNoMatch}；学历等移除 ${droppedEducation}`,
+    `\n完成：Outbox ${matched.length} 条（≥${MIN_MATCH_SCORE} 分）；` +
+      `新匹配 ${resolvedCount}；跳过 ${skipped}；无匹配 ${noMatch}`,
   );
 }
 

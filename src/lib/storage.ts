@@ -5,6 +5,8 @@ import type { InboxData, OutboxData, ResumeProfile } from "./types";
 const DATA_DIR = path.join(process.cwd(), "data");
 const INBOX_PATH = path.join(DATA_DIR, "inbox.json");
 const OUTBOX_PATH = path.join(DATA_DIR, "outbox.json");
+/** Outbox 只展示/导出匹配度达标的岗位 */
+export const MIN_OUTBOX_MATCH_SCORE = 60;
 
 const defaultResume = (): ResumeProfile => ({
   rawText: "",
@@ -83,7 +85,9 @@ export async function writeInbox(data: InboxData): Promise<void> {
 }
 
 export async function readOutbox(): Promise<OutboxData> {
-  return readJson(OUTBOX_PATH, defaultOutbox);
+  const data = await readJson(OUTBOX_PATH, defaultOutbox);
+  data.jobs = data.jobs.filter((j) => (j.matchScore ?? 0) >= MIN_OUTBOX_MATCH_SCORE);
+  return data;
 }
 
 export async function writeOutbox(data: OutboxData): Promise<void> {
