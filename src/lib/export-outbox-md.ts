@@ -1,4 +1,5 @@
 import type { MatchedJob } from "@/lib/types";
+import { formatZhDateTime } from "@/lib/format-datetime";
 import { applyLinkLabel, classifyApplyLink, portalSearchHint } from "@/lib/apply-link";
 
 function escapeMd(text: string) {
@@ -8,7 +9,7 @@ function escapeMd(text: string) {
 /** 将 Outbox 岗位列表转为 Markdown（每条一张卡片） */
 export function jobsToMarkdown(jobs: MatchedJob[]) {
   const sorted = [...jobs].sort((a, b) => b.matchScore - a.matchScore);
-  const exportedAt = new Date().toLocaleString("zh-CN");
+  const exportedAt = formatZhDateTime(new Date().toISOString());
 
   const header = [
     "# 秋招匹配岗位投递清单",

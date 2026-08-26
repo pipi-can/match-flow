@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { OutboxExportButton } from "@/components/outbox-export-button";
+import { ClientDateTime } from "@/components/client-datetime";
 import { applyLinkLabel, classifyApplyLink, portalSearchHint } from "@/lib/apply-link";
 import type { MatchedJob, OutboxData } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -72,7 +73,10 @@ export function OutboxList({ outbox, initialFilter = "all" }: OutboxListProps) {
         <p className="text-muted-foreground text-sm">
           共 {jobs.length} 条匹配岗位
           {outbox.updatedAt && (
-            <> · 更新于 {new Date(outbox.updatedAt).toLocaleString("zh-CN")}</>
+            <>
+              {" · 更新于 "}
+              <ClientDateTime iso={outbox.updatedAt} className="inline" />
+            </>
           )}
         </p>
         <div className="flex flex-wrap items-center gap-2">

@@ -15,6 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { InboxData, JobSite } from "@/lib/types";
+import { ClientDateTime } from "@/components/client-datetime";
 
 const statusLabels: Record<InboxData["workflowStatus"], string> = {
   idle: "待启动",
@@ -56,6 +57,8 @@ export function InboxForm({
     error: initialError,
   });
   const [pending, startTransition] = useTransition();
+  const [sitePending, startSiteTransition] = useTransition();
+  const [autoSavedAt, setAutoSavedAt] = useState<number | null>(null);
 
   const [earliestPublishDate, setEarliestPublishDate] = useState(
     initialInbox.earliestPublishDate,
@@ -89,7 +92,7 @@ export function InboxForm({
   function patchSites(sites: JobSite[], persist = true) {
     setInbox((prev) => ({ ...prev, sites }));
     if (!persist) return;
-    startTransition(async () => {
+    startSiteTransition(async () => {
       try {
         await postInbox({ action: "updateSites", sites });
       } catch (e) {
@@ -99,17 +102,48 @@ export function InboxForm({
   }
 
   const sitesSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resumeSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestFormRef = useRef(formPayload());
+
+  latestFormRef.current = formPayload();
 
   useEffect(() => {
     return () => {
       if (sitesSaveTimer.current) clearTimeout(sitesSaveTimer.current);
+      if (resumeSaveTimer.current) clearTimeout(resumeSaveTimer.current);
     };
   }, []);
+
+  function scheduleResumeSave() {
+    if (resumeSaveTimer.current) clearTimeout(resumeSaveTimer.current);
+    resumeSaveTimer.current = setTimeout(() => {
+      startSiteTransition(async () => {
+        try {
+          await postInbox({ action: "save", ...latestFormRef.current });
+          setAutoSavedAt(Date.now());
+        } catch (e) {
+          console.error(e);
+        }
+      });
+    }, 800);
+  }
+
+  function patchResume(field: "rawText" | "targetRoles" | "notes", value: string) {
+    if (field === "rawText") setRawText(value);
+    else if (field === "targetRoles") setTargetRoles(value);
+    else setNotes(value);
+    scheduleResumeSave();
+  }
+
+  function patchEarliestDate(value: string) {
+    setEarliestPublishDate(value);
+    scheduleResumeSave();
+  }
 
   function scheduleSitesSave(sites: JobSite[]) {
     if (sitesSaveTimer.current) clearTimeout(sitesSaveTimer.current);
     sitesSaveTimer.current = setTimeout(() => {
-      startTransition(async () => {
+      startSiteTransition(async () => {
         try {
           await postInbox({ action: "updateSites", sites });
         } catch (e) {
@@ -136,12 +170,21 @@ export function InboxForm({
     scheduleSitesSave(sites);
   }
 
+  function flushResumeSaveTimer() {
+    if (resumeSaveTimer.current) {
+      clearTimeout(resumeSaveTimer.current);
+      resumeSaveTimer.current = null;
+    }
+  }
+
   function handleSave() {
+    flushResumeSaveTimer();
     setMessage({});
     startTransition(async () => {
       try {
         await postInbox({ action: "save", ...formPayload() });
         setMessage({ saved: true });
+        setAutoSavedAt(Date.now());
       } catch (e) {
         setMessage({ error: String(e) });
       }
@@ -149,6 +192,7 @@ export function InboxForm({
   }
 
   function handleStart() {
+    flushResumeSaveTimer();
     setMessage({});
     startTransition(async () => {
       try {
@@ -175,12 +219,19 @@ export function InboxForm({
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline">工作流：{statusLabels[inbox.workflowStatus]}</Badge>
         {inbox.requestedAt && (
+          <ClientDateTime
+            iso={inbox.requestedAt}
+            prefix="请求时间："
+            className="text-muted-foreground text-xs"
+          />
+        )}
+        {(pending || sitePending) && (
           <span className="text-muted-foreground text-xs">
-            请求时间：{new Date(inbox.requestedAt).toLocaleString("zh-CN")}
+            {pending ? "保存中…" : "同步网站列表…"}
           </span>
         )}
-        {pending && (
-          <span className="text-muted-foreground text-xs">保存中…</span>
+        {autoSavedAt && !pending && (
+          <span className="text-muted-foreground text-xs">简历已自动保存</span>
         )}
       </div>
 
@@ -199,7 +250,7 @@ export function InboxForm({
                 id="earliestDate"
                 type="date"
                 value={earliestPublishDate}
-                onChange={(e) => setEarliestPublishDate(e.target.value)}
+                onChange={(e) => patchEarliestDate(e.target.value)}
               />
             </div>
           </CardContent>
@@ -223,7 +274,7 @@ export function InboxForm({
                 rows={14}
                 className="font-mono text-sm leading-relaxed"
                 value={rawText}
-                onChange={(e) => setRawText(e.target.value)}
+                onChange={(e) => patchResume("rawText", e.target.value)}
               />
             </div>
             <div className="space-y-2">
@@ -232,7 +283,7 @@ export function InboxForm({
                 id="targetRoles"
                 placeholder="上位机, 软件开发, 嵌入式Linux应用"
                 value={targetRoles}
-                onChange={(e) => setTargetRoles(e.target.value)}
+                onChange={(e) => patchResume("targetRoles", e.target.value)}
               />
             </div>
             <div className="space-y-2">
@@ -242,7 +293,7 @@ export function InboxForm({
                 rows={2}
                 placeholder="例：排除销售岗；优先江浙沪"
                 value={notes}
-                onChange={(e) => setNotes(e.target.value)}
+                onChange={(e) => patchResume("notes", e.target.value)}
               />
             </div>
           </CardContent>
@@ -260,7 +311,7 @@ export function InboxForm({
               type="button"
               variant="outline"
               size="sm"
-              disabled={pending}
+              disabled={pending || sitePending}
               onClick={handleAddSite}
             >
               添加网站
@@ -286,7 +337,7 @@ export function InboxForm({
                     variant="ghost"
                     size="sm"
                     className="text-destructive"
-                    disabled={pending}
+                    disabled={pending || sitePending}
                     onClick={() => handleRemoveSite(site.id)}
                   >
                     删除
