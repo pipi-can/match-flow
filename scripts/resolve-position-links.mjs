@@ -7,7 +7,6 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import {
   parseResumeEducation,
-  parseJobRequiredEducation,
   educationLabel,
 } from "./lib/education.mjs";
 import {
@@ -19,7 +18,12 @@ import {
 import { resolvePortalJobs, formatCrawlMeta } from "./lib/portal-resolver.mjs";
 import { purgeExpiredPortalCaches, cacheStats } from "./lib/portal-cache.mjs";
 import { shouldCrawlPortal, isWeChatArticle } from "./lib/crawlable.mjs";
-import { isCampusJob, isSocialRecruitmentAnnouncement } from "./lib/campus-filter.mjs";
+import { isCampusJob } from "./lib/campus-filter.mjs";
+import {
+  buildProfileFromInbox,
+  scoreJob,
+  buildMatchAnalysis,
+} from "./lib/job-matcher.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MIN_MATCH_SCORE = 60;
@@ -28,136 +32,6 @@ const OUTBOX_PATH = join(root, "data", "outbox.json");
 
 function companyKey(name) {
   return (name || "").replace(/\s+/g, "").slice(0, 8);
-}
-
-const EXCLUDE_TITLE = /纯销售|销售管培|行政|财务|会计|主播|艺人|编导|直播运营|商务拓展|售前支持|IT售前/;
-const GENERIC_TERMS = new Set(["软件", "开发", "测试", "工程师", "技术", "岗位", "负责", "工作"]);
-
-function buildMatchProfile(inbox) {
-  const target = inbox.resume?.targetRoles ?? "";
-  const raw = inbox.resume?.rawText ?? "";
-  const notes = inbox.resume?.notes ?? "";
-  const corpus = `${target} ${notes} ${raw}`.toLowerCase();
-
-  const targetTokens = target
-    .split(/[/、,，|；;\n|]+/)
-    .map((s) => s.replace(/^意向岗位[：:]\s*/, "").trim())
-    .filter((s) => s.length >= 2);
-
-  const lexicon = {
-    image: [
-      "imatest", "isp", "cmos", "camera", "iq", "画质", "sensor", "模组", "图卡", "色彩", "光学", "成像",
-    ],
-    embedded: [
-      "嵌入式", "linux", "c++", "qt", "ethercat", "soem", "上位机", "驱动", "bsp", "固件", "epoll",
-      "socket", "ipc", "cmake", "gdb", "valgrind", "sqlite", "ffmpeg", "多线程", "makefile", "shell",
-    ],
-    software: ["python", "java", "go", "后端", "客户端", "git"],
-  };
-
-  const domainScores = Object.fromEntries(
-    Object.entries(lexicon).map(([k, words]) => [
-      k,
-      words.reduce((n, w) => n + (corpus.includes(w.toLowerCase()) ? 1 : 0), 0),
-    ]),
-  );
-  const primary =
-    Object.entries(domainScores).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "software";
-
-  const skillTerms = [
-    ...new Set([
-      ...targetTokens,
-      ...lexicon[primary].filter((w) => corpus.includes(w.toLowerCase())),
-    ]),
-  ].filter((t) => t.length >= 2 && !GENERIC_TERMS.has(t));
-
-  return {
-    targetTokens,
-    skillTerms,
-    corpus,
-    primary,
-    resumeEducation: parseResumeEducation(raw, notes),
-    preferLocation: notes.includes("深圳") ? "深圳" : "",
-  };
-}
-
-function collectSkillHits(blob, profile) {
-  const lower = blob.toLowerCase();
-  const hits = [];
-  for (const term of profile.skillTerms) {
-    const t = term.toLowerCase();
-    if (t.length < 2 || GENERIC_TERMS.has(term)) continue;
-    if (lower.includes(t) && !hits.includes(term)) hits.push(term);
-  }
-  return hits;
-}
-
-function titleRelevance(title, profile) {
-  const t = title.toLowerCase();
-  if (profile.primary === "embedded") {
-    if (/嵌入式|linux|c\+\+|qt|上位机|bsp|驱动|固件|arm.*软件|mcu.*软件/i.test(title)) return 12;
-    if (/软件工程师|软件开发/i.test(title)) return 6;
-    if (/fpga|ic验证|数字ic|模拟ic|硬件工程师|射频|光学|算法|售前|销售|产品/i.test(title)) return -18;
-    if (/测试工程师|测试开发/i.test(title)) return 2;
-  }
-  if (/实习/i.test(t)) return -6;
-  return 0;
-}
-
-function outOfScopePenalty(title, blob, profile) {
-  let penalty = 0;
-  const text = `${title} ${blob}`.toLowerCase();
-  const resumeHas = (w) => profile.corpus.includes(w);
-
-  if (/fpga|verilog|vhdl/i.test(text) && !resumeHas("fpga")) penalty += 28;
-  if (/dsp\b|电力电子|充电桩|硬件工程师|pcb/i.test(text) && !/硬件|dsp/i.test(profile.corpus)) penalty += 18;
-  if (/售前|销售|商务|管培/i.test(text)) penalty += 30;
-  if (/算法工程师|机器学习|深度学习|nlp/i.test(text) && !resumeHas("算法")) penalty += 22;
-  if (/博士|ph\.?d/i.test(text) && !resumeHas("博士")) penalty += 25;
-  if (/招聘系统|人才网|首页|重磅来袭/i.test(title)) penalty += 40;
-  return penalty;
-}
-
-function educationAdjustment(jobRequired, resumeLevel) {
-  if (!jobRequired || !resumeLevel) return 0;
-  if (jobRequired <= resumeLevel) return 0;
-  const gap = jobRequired - resumeLevel;
-  return -(gap * 20 + 5);
-}
-
-function scorePosition(job, profile) {
-  const title = job.title ?? "";
-  const duty = job.duty ?? "";
-  const require = job.require ?? "";
-  const blob = `${title} ${duty} ${require}`;
-
-  if (EXCLUDE_TITLE.test(title)) return { score: -1, hits: [], eduNote: null };
-
-  const hits = collectSkillHits(blob, profile);
-  const jobRequired = parseJobRequiredEducation(title, duty, require, job.education);
-  const eduAdj = educationAdjustment(jobRequired, profile.resumeEducation);
-
-  let score = 18 + hits.length * 11;
-  score += titleRelevance(title, profile);
-  score += eduAdj;
-  score -= outOfScopePenalty(title, blob, profile);
-
-  if (profile.preferLocation && (job.location || blob).includes(profile.preferLocation)) score += 5;
-
-  const eduNote =
-    eduAdj < 0
-      ? `学历：岗位要求${educationLabel(jobRequired)}，简历${educationLabel(profile.resumeEducation)}`
-      : null;
-
-  if (hits.length === 0) score = Math.min(score, 35);
-  else if (hits.length === 1) score = Math.min(score, 52);
-  else if (hits.length === 2) score = Math.min(score, 68);
-
-  return {
-    score: Math.min(95, Math.max(0, Math.round(score))),
-    hits,
-    eduNote,
-  };
 }
 
 function classifyLink(url) {
@@ -172,23 +46,12 @@ function classifyLink(url) {
   return "portal";
 }
 
-function buildAnalysis(job, profile, scored, metaText, candidateCount) {
-  const blob = `${job.title} ${job.duty ?? ""} ${job.require ?? ""}`;
-  const { score, hits, eduNote } = scored;
-  const jdLen = blob.replace(/\s+/g, "").length;
-  const dutyBrief = (job.duty ?? "").replace(/\r\n/g, " ").slice(0, 120);
-  const hitText = hits.length ? `技能命中 ${hits.length} 项：${hits.slice(0, 8).join("、")}。` : "技能命中不足。";
-  const eduText = eduNote ? `${eduNote}，已降分。` : "";
-  const fullTag = jdLen >= 80 ? "已读完整 JD。" : "";
-  return `二次解析（${score}%）：${job.title.replace(/\s*\n?\s*置顶\s*$/i, "").trim()}。${fullTag}${hitText}${eduText}${dutyBrief ? `职责摘要：${dutyBrief}…` : ""}（${metaText}，候选 ${candidateCount} 条）`;
-}
-
 function pickBest(positions, profile) {
   let best = null;
   for (const p of positions) {
     if (!isCampusJob(p)) continue;
-    const scored = scorePosition(p, profile);
-    if (scored.score < MIN_MATCH_SCORE) continue;
+    const scored = scoreJob(p, profile);
+    if (scored.filtered || scored.score < MIN_MATCH_SCORE) continue;
     if (!best || scored.score > best.score) best = { ...p, ...scored };
   }
   return best;
@@ -260,7 +123,7 @@ async function resolveCandidate(candidate, profile, existingJob) {
       portalLink: crawl.resolvedLink,
       publishDate: candidate.publishDate,
       matchScore: best.score,
-      matchAnalysis: buildAnalysis(best, profile, best, metaText, crawl.merged.length),
+      matchAnalysis: buildMatchAnalysis(best, best, metaText, crawl.merged.length),
       sourceSiteId: candidate.sourceSiteId,
       sourceSiteName: candidate.sourceSiteName,
       sourceUrl: candidate.sourceUrl,
@@ -318,7 +181,7 @@ async function main() {
     /* empty */
   }
 
-  const profile = buildMatchProfile(inbox);
+  const profile = buildProfileFromInbox(inbox);
   const purged = await purgeExpiredPortalCaches();
   const { count: cacheFileCount } = await cacheStats();
   const t0 = Date.now();
@@ -330,8 +193,8 @@ async function main() {
     }
   }
 
-  console.log(`二次解析：${candidates.length} 家公司（队列），方向：${profile.primary}，目标：${profile.targetTokens.join(" / ")}`);
-  console.log(`简历最高学历：${profile.resumeEducation || "未识别"}`);
+  console.log(`二次解析：${candidates.length} 家公司（队列），目标：${profile.targetTokens.join(" / ")}`);
+  console.log(`简历：${educationLabel(profile.resumeEducation)} · ${profile.school.name || "院校未识别"}（${profile.school.tier}）`);
   console.log(`Outbox 仅保留 ≥${MIN_MATCH_SCORE} 分；过期缓存已清理 ${purged} 个；本地缓存 ${cacheFileCount} 个门户；并发 ${CONCURRENCY}`);
 
   const deduped = [];
