@@ -18,9 +18,12 @@ import {
 } from "./lib/portal-crawl.mjs";
 import { resolvePortalJobs, formatCrawlMeta } from "./lib/portal-resolver.mjs";
 import { purgeExpiredPortalCaches } from "./lib/portal-cache.mjs";
+import { shouldCrawlPortal } from "./lib/crawlable.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MIN_MATCH_SCORE = 60;
+const CONCURRENCY = 12;
+const OUTBOX_PATH = join(root, "data", "outbox.json");
 
 const EXCLUDE_TITLE = /纯销售|销售管培|行政|财务|会计|主播|艺人|编导|直播运营|商务拓展/;
 
@@ -192,6 +195,10 @@ async function isPositionLinkValid(job) {
 async function resolveCandidate(candidate, profile, existingJob) {
   const portalLink = normalizeUrl(candidate.portalLink ?? candidate.directLink);
 
+  if (!(await shouldCrawlPortal(portalLink))) {
+    return { skip: "no-portal" };
+  }
+
   if (existingJob && (existingJob.matchScore ?? 0) >= MIN_MATCH_SCORE) {
     let job = existingJob;
     if (/mokahr\.com/i.test(job.directLink)) {
@@ -229,6 +236,33 @@ async function resolveCandidate(candidate, profile, existingJob) {
   };
 }
 
+async function flushOutbox(matched) {
+  const sorted = [...matched].sort((a, b) => b.matchScore - a.matchScore);
+  await writeFile(OUTBOX_PATH, JSON.stringify({ jobs: sorted, updatedAt: new Date().toISOString() }, null, 2));
+}
+
+async function runPool(items, limit, fn) {
+  const results = new Array(items.length);
+  let next = 0;
+  async function worker() {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i], i);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, () => worker()));
+  return results;
+}
+
+function createLock() {
+  let chain = Promise.resolve();
+  return (fn) => {
+    const run = chain.then(fn);
+    chain = run.catch(() => {});
+    return run;
+  };
+}
+
 async function main() {
   const inbox = JSON.parse(await readFile(join(root, "data", "inbox.json"), "utf-8"));
   let candidates = [];
@@ -258,57 +292,96 @@ async function main() {
 
   console.log(`二次解析：${candidates.length} 家公司（队列），方向：${profile.primary}，目标：${profile.targetTokens.join(" / ")}`);
   console.log(`简历最高学历：${profile.resumeEducation || "未识别"}`);
-  console.log(`Outbox 仅保留 ≥${MIN_MATCH_SCORE} 分；过期缓存已清理 ${purged} 个`);
+  console.log(`Outbox 仅保留 ≥${MIN_MATCH_SCORE} 分；过期缓存已清理 ${purged} 个；并发 ${CONCURRENCY}，匹配即写入 Outbox`);
 
-  const matched = [];
+  const deduped = [];
   const seen = new Set();
-  let resolvedCount = 0;
-  let skipped = 0;
-  let noMatch = 0;
-
-  for (const candidate of candidates) {
-    const key = companyKey(candidate.company);
+  for (const c of candidates) {
+    const key = companyKey(c.company);
     if (seen.has(key)) continue;
     seen.add(key);
+    deduped.push(c);
+  }
 
-    process.stdout.write(`  ${candidate.company} … `);
+  const matched = [];
+  const matchedKeys = new Set();
+  let resolvedCount = 0;
+  let skipped = 0;
+  let noPortal = 0;
+  let noMatch = 0;
+  let done = 0;
+  const withLock = createLock();
+
+  await runPool(deduped, CONCURRENCY, async (candidate) => {
+    const key = companyKey(candidate.company);
+    const prev = existingByCompany.get(key);
 
     try {
-      const prev = existingByCompany.get(key);
       if (
         prev &&
         prev.matchScore >= MIN_MATCH_SCORE &&
         classifyLink(prev.directLink) === "position"
       ) {
-        matched.push(prev);
-        skipped++;
-        console.log("已匹配，跳过");
-        continue;
+        await withLock(async () => {
+          if (!matchedKeys.has(key)) {
+            matchedKeys.add(key);
+            matched.push(prev);
+            skipped++;
+          }
+          done++;
+        });
+        console.log(`  ${candidate.company} … 已匹配，跳过`);
+        return;
       }
 
       const job = await resolveCandidate(candidate, profile, prev);
-      if (!job || job.matchScore < MIN_MATCH_SCORE) {
-        noMatch++;
-        console.log(`无 ≥${MIN_MATCH_SCORE} 分岗位`);
-        continue;
+
+      if (job?.skip === "no-portal") {
+        await withLock(() => {
+          noPortal++;
+          done++;
+        });
+        return;
       }
 
-      matched.push(job);
-      if (!prev || classifyLink(prev.directLink) === "portal") resolvedCount++;
-      console.log(`→ ${job.title.slice(0, 40)} (${job.matchScore}%)`);
-    } catch (e) {
-      noMatch++;
-      console.log(`错误: ${e.message}`);
-    }
-  }
+      if (!job || job.matchScore < MIN_MATCH_SCORE) {
+        await withLock(() => {
+          noMatch++;
+          done++;
+        });
+        return;
+      }
 
-  matched.sort((a, b) => b.matchScore - a.matchScore);
-  const outbox = { jobs: matched, updatedAt: new Date().toISOString() };
-  await writeFile(join(root, "data", "outbox.json"), JSON.stringify(outbox, null, 2));
+      await withLock(async () => {
+        done++;
+        if (!matchedKeys.has(key)) {
+          matchedKeys.add(key);
+          matched.push(job);
+          if (!prev || classifyLink(prev.directLink) === "portal") resolvedCount++;
+          await flushOutbox(matched);
+          console.log(`  ${candidate.company} → ${job.title.slice(0, 40)} (${job.matchScore}%)`);
+        }
+      });
+    } catch (e) {
+      await withLock(() => {
+        noMatch++;
+        done++;
+      });
+      console.log(`  ${candidate.company} … 错误: ${e.message}`);
+    }
+
+    const progress = await withLock(() => done);
+    if (progress % 50 === 0) {
+      const count = await withLock(() => matched.length);
+      console.log(`— 进度 ${progress}/${deduped.length}，Outbox ${count} 条 —`);
+    }
+  });
+
+  await flushOutbox(matched);
 
   console.log(
     `\n完成：Outbox ${matched.length} 条（≥${MIN_MATCH_SCORE} 分）；` +
-      `新匹配 ${resolvedCount}；跳过 ${skipped}；无匹配 ${noMatch}`,
+      `新匹配 ${resolvedCount}；跳过 ${skipped}；无门户 ${noPortal}；无匹配 ${noMatch}`,
   );
 }
 

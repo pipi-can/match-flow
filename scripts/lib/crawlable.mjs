@@ -1,0 +1,36 @@
+/** 判断链接是否值得爬取（避免微信/HTML BFS 空耗） */
+import { loadSiteConfig, getSiteEntry } from "./site-config.mjs";
+
+const WECHAT = /mp\.weixin\.qq\.com|weixin\.qq\.com\/s\//i;
+const ATS =
+  /zhiye\.com|mokahr\.com|feishu\.cn|hotjob\.cn|beisen|niuqizp\.com|job\.chinatelecom|wecruit\.hotjob/i;
+const CAREER_PATH =
+  /\/(jobs?|campus|recruit|career|zhaopin|position|universities|校招)|\.jobs\.|hr\.|job\./i;
+
+export function isWeChatArticle(url) {
+  return WECHAT.test(url ?? "");
+}
+
+export function looksLikeCareerPortal(url) {
+  const u = (url ?? "").toLowerCase();
+  if (!u.startsWith("http")) return false;
+  if (isWeChatArticle(u)) return false;
+  if (ATS.test(u) || CAREER_PATH.test(u)) return true;
+  return false;
+}
+
+/** 是否进入 resolvePortalJobs（非微信且像校招门户或在 site-config 中） */
+export async function shouldCrawlPortal(portalLink) {
+  const url = portalLink ?? "";
+  if (!url.startsWith("http") || isWeChatArticle(url)) return false;
+  if (looksLikeCareerPortal(url)) return true;
+  try {
+    const config = await loadSiteConfig();
+    const { entry, resolvedLink } = getSiteEntry(url, config);
+    if (entry) return true;
+    if (resolvedLink !== url && looksLikeCareerPortal(resolvedLink)) return true;
+  } catch {
+    /* ignore */
+  }
+  return false;
+}

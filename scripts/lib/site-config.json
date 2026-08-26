@@ -69,7 +69,7 @@
     }
   },
   "defaults": {
-    "requestDelayMs": 2000,
+    "requestDelayMs": 400,
     "browserTimeoutMs": 25000,
     "htmlFallback": true
   }

@@ -12,6 +12,7 @@ import { crawlHtmlPortal, mergeJobCandidates } from "./portal-html-crawl.mjs";
 import { crawlBrowserPortal } from "./portal-browser-crawl.mjs";
 import { loadSiteConfig, getSiteEntry, shouldUseBrowser } from "./site-config.mjs";
 import { loadPortalCache, savePortalCache } from "./portal-cache.mjs";
+import { isWeChatArticle, looksLikeCareerPortal } from "./crawlable.mjs";
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
@@ -46,6 +47,17 @@ async function collectApiJobs(resolvedLink, portalType, entry) {
  * 按 site-config 分层爬取门户，返回合并候选与元信息。
  */
 export async function resolvePortalJobs(portalLink, opts = {}) {
+  if (isWeChatArticle(portalLink)) {
+    return {
+      resolvedLink: portalLink,
+      portalType: "wechat",
+      merged: [],
+      layers: [{ name: "skip", count: 0, reason: "wechat" }],
+      primaryLayer: "none",
+      aliasUsed: false,
+    };
+  }
+
   const config = await loadSiteConfig();
   const { resolvedLink, entry, defaults } = getSiteEntry(portalLink, config);
   const portalType = entry?.type === "beisen" || entry?.type === "beisen-legacy"
@@ -84,8 +96,11 @@ export async function resolvePortalJobs(portalLink, opts = {}) {
   }
 
   let htmlJobs = [];
-  const needHtml =
+  const allowHtml =
     defaults.htmlFallback !== false &&
+    (looksLikeCareerPortal(resolvedLink) || entry);
+  const needHtml =
+    allowHtml &&
     (apiJobs.length === 0 || (browserJobs.length === 0 && entry?.type !== "beisen"));
   if (needHtml) {
     await sleep(delayMs);
