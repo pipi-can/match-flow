@@ -50,6 +50,6 @@ export function getSiteEntry(portalLink, config) {
 
 export function shouldUseBrowser(entry, apiJobCount) {
   if (!entry?.browserFallback) return false;
-  if (entry.type === "spa" || entry.type === "beisen-legacy") return true;
+  if (entry.type === "spa" || entry.type === "beisen-legacy" || entry.type === "feishu") return true;
   return apiJobCount === 0;
 }

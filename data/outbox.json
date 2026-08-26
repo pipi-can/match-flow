@@ -1,6 +1,23 @@
 {
   "jobs": [
     {
+      "company": "影石创新",
+      "title": "影像软件工程师-2027校招\n置顶",
+      "directLink": "https://arashivision.jobs.feishu.cn/campus/position/7664446037495925035/detail",
+      "portalLink": "https://arashivision.jobs.feishu.cn/campus",
+      "publishDate": "2026-07-22",
+      "matchScore": 60,
+      "matchAnalysis": "二次解析（60%）：影像软件工程师-2027校招\n置顶。（浏览器 23 条，候选 14 条）",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/GZmXkrq_P2aB35s6nPOmiA",
+      "location": "深圳、上海、珠海",
+      "department": "影像/运动相机",
+      "id": "28ee77c0-3b13-4a58-8aea-0b481bdd7a71",
+      "createdAt": "2026-08-26T03:08:23.338Z",
+      "status": "new"
+    },
+    {
       "company": "唯捷创芯",
       "title": "助理研发测试工程师",
       "directLink": "https://app.mokahr.com/campus-recruitment/vanchip/47239?jobId=b137f5bd-0d28-4692-ba47-98e56943de25#/job/b137f5bd-0d28-4692-ba47-98e56943de25",
@@ -24,7 +41,7 @@
       "portalLink": "https://career.anker.com.cn/universities/recruitment/new/?channel=campus",
       "publishDate": "2026-08-18",
       "matchScore": 77,
-      "matchAnalysis": "安克创新消费影像与智能影像硬件。你的运动相机 Falcon 固件 IQ 测试、多场景主观矩阵与 Imatest 客观流程，与安克影像类产品画质验证方向匹配。 【二次解析】HTML 7 条/8 页，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「安克创新」。",
+      "matchAnalysis": "安克创新消费影像与智能影像硬件。你的运动相机 Falcon 固件 IQ 测试、多场景主观矩阵与 Imatest 客观流程，与安克影像类产品画质验证方向匹配。 【二次解析】浏览器 160 条，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「安克创新」。",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://mp.weixin.qq.com/s/cMFy5N9VhC1ASIPbnPdl8w",
@@ -58,7 +75,7 @@
       "portalLink": "https://join.tplinkglobal.com/campus",
       "publishDate": "2026-08-14",
       "matchScore": 84,
-      "matchAnalysis": "TP-Link 网络摄像机与 IPC 产品线。你的 Camera 客观&主观测试标准、Imatest 11 项 IQ 量化及固件刷入后功能验证经验，适合 IPC 画质测试工程师。 【二次解析】未抓到候选，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「TP-Link联洲」。",
+      "matchAnalysis": "TP-Link 网络摄像机与 IPC 产品线。你的 Camera 客观&主观测试标准、Imatest 11 项 IQ 量化及固件刷入后功能验证经验，适合 IPC 画质测试工程师。 【二次解析】浏览器 1 条，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「TP-Link联洲」。",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://mp.weixin.qq.com/s/Lb7nCTXvabenKKjK0E6SRA",
@@ -75,7 +92,7 @@
       "portalLink": "https://campus.allwinnertech.com",
       "publishDate": "2026-08-01",
       "matchScore": 79,
-      "matchAnalysis": "全志科技主控芯片覆盖多媒体与影像 ISP 链路。你在 RK3576 平台固件 IQ 调试、ISP 全链路与 sensor 增益调优经验，与全志影像/多媒体验证方向部分对口。 【二次解析】未抓到候选，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「万物AI，芯创未来 | 全志科技」。",
+      "matchAnalysis": "全志科技主控芯片覆盖多媒体与影像 ISP 链路。你在 RK3576 平台固件 IQ 调试、ISP 全链路与 sensor 增益调优经验，与全志影像/多媒体验证方向部分对口。 【二次解析】浏览器 11 条，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「万物AI，芯创未来 | 全志科技」。",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://mp.weixin.qq.com/s/iCHJd4mkpaJCZz-noyeH9A",
@@ -261,7 +278,7 @@
       "directLink": "https://gcoreinc.hotjob.cn/",
       "publishDate": "2026-08-05",
       "matchScore": 93,
-      "matchAnalysis": "CIS 芯片公司，业务覆盖 sensor 与 ISP 链路。你熟悉 ISP 全链路、sensor 增益调优、暗场闪烁根因定位，与格科微影像芯片/算法验证方向高度契合。 【二次解析】别名→gcoreinc.hotjob.cn，未抓到候选，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「图像传感器 / ISP / 研发类」。",
+      "matchAnalysis": "CIS 芯片公司，业务覆盖 sensor 与 ISP 链路。你熟悉 ISP 全链路、sensor 增益调优、暗场闪烁根因定位，与格科微影像芯片/算法验证方向高度契合。 【二次解析】别名→gcoreinc.hotjob.cn，浏览器 1 条，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「图像传感器 / ISP / 研发类」。",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
       "sourceUrl": "https://www.hahazhao.com/",
@@ -290,5 +307,5 @@
       "portalLink": "https://app.mokahr.com/su/uavwfp"
     }
   ],
-  "updatedAt": "2026-08-26T03:02:58.109Z"
+  "updatedAt": "2026-08-26T03:12:57.809Z"
 }

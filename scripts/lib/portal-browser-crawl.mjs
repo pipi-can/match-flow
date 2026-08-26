@@ -162,7 +162,7 @@ export async function crawlBrowserPortal(portalLink, entry = null, opts = {}) {
           const titleEl =
             el.querySelector(".title, .job-name, [class*='title'], [class*='name'], h3, h4") ?? link;
           const locEl = el.querySelector(".location, .city, [class*='loc']");
-          const title = titleEl?.innerText?.trim() ?? "";
+      const title = titleEl?.innerText?.trim().replace(/\s*\n?\s*置顶\s*$/i, "").replace(/\n+/g, " ") ?? "";
           const location = locEl?.innerText?.trim() ?? "";
           const href = link?.href ?? "";
           if (!title || title.length < 3) return null;

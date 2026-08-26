@@ -98,9 +98,14 @@ function normDate(s) {
   return s.slice(0, 10);
 }
 
+/** 运动相机/影像硬件公司：公告标题常不含「图像/测试」，但岗位方向高度相关 */
+const IMAGING_COMPANIES =
+  /影石|insta360|arashi|gopro|大疆|dji|萤石|reolink|睿联|安克.*影像|运动相机|全景相机/i;
+
 function textMatch(blob, profile) {
   const t = blob.toLowerCase();
   if (EXCLUDE.some((k) => t.includes(k.toLowerCase()))) return false;
+  if (IMAGING_COMPANIES.test(blob)) return true;
   return profile.include.some((k) => t.includes(k.toLowerCase()));
 }
 
@@ -132,7 +137,9 @@ function isOfficialLink(url) {
   if (u.includes("mp.weixin.qq.com") && !/zhiye|hotjob|mokahr|career|campus|zhaopin/.test(u)) {
     return false;
   }
-  return /zhiye\.com|hotjob\.cn|mokahr\.com|career\.|zhaopin\.com|51job|campus\.|jobs\.|join\.|hr\.|go\.|talent\.|feishu\.cn\/hire|\.com\/campus/i.test(u);
+  return /zhiye\.com|hotjob\.cn|mokahr\.com|career\.|zhaopin\.com|51job|campus\.|jobs\.|\/jobs(?:\/|$)|join\.|hr\.|go\.|talent\.|jobs\.feishu\.cn|feishu\.cn\/hire|insta360\.com|\.com\/campus/i.test(
+    u,
+  );
 }
 
 async function fetchOffer(page) {

@@ -5,6 +5,8 @@
     "campushr.hikvision.com": "https://campushr.hikvision.com/campus",
     "job.dahuatech.com": "https://job.dahuatech.com/campus",
     "hr.reolink.com.cn": "https://hr.reolink.com.cn/campus",
+    "www.insta360.com": "https://arashivision.jobs.feishu.cn/campus",
+    "insta360.com": "https://arashivision.jobs.feishu.cn/campus",
     "gcoreinc.hotjob.cn": "https://gcoreinc.hotjob.cn/wt/gcore/mobweb/v1/home"
   },
   "sites": {
@@ -58,6 +60,12 @@
     "career.kgtl.com.cn": {
       "type": "spa",
       "browserFallback": true
+    },
+    "arashivision.jobs.feishu.cn": {
+      "type": "feishu",
+      "browserFallback": true,
+      "listPath": "/campus",
+      "waitSelector": "a[href*='/campus/position/']"
     }
   },
   "defaults": {
