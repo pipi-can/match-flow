@@ -13,25 +13,8 @@
       "sourceUrl": "https://hr.vivo.com/wt/vivo/web/index/CompvivoPagerecruit_School",
       "location": "东莞、深圳、南京、上海、杭州、北京、西安、重庆、海外",
       "department": "科技/制造",
-      "id": "42a5ce79-a2a9-437a-b6c0-e17554a06fee",
-      "createdAt": "2026-08-26T09:08:29.943Z",
-      "status": "new"
-    },
-    {
-      "company": "科华集团",
-      "title": "自动化测试工程师",
-      "directLink": "https://app.mokahr.com/campus-recruitment/kehua/92510?jobId=f258a4d5-2cd0-44ea-84f8-e9f4307924a7#/job/f258a4d5-2cd0-44ea-84f8-e9f4307924a7",
-      "portalLink": "https://app.mokahr.com/m/campus-recruitment/kehua/92510",
-      "publishDate": "2026-08-25",
-      "matchScore": 78,
-      "matchAnalysis": "二次解析（78%·高匹配）：自动化测试工程师。已读完整 JD。主方向一致：标题命中主方向。职责摘要：1、负责新产品测试工装、辅助工装的设计开发和制作； 2、负责电源/新能源产品相关测试工装、检验工装、测试岗位的设计开发； 3、负责相应工装治具的台账管理和维护指导，拟制相关管理规范，作业指导书等； 4…（缓存 65 条，候选 64 条）",
-      "sourceSiteId": "1787640066358-2tgsd4i",
-      "sourceSiteName": "今日校招",
-      "sourceUrl": "https://mp.weixin.qq.com/s/yFHIkPSnW_6bzM-V3iZ0gw?scene=1&click_id=863532912",
-      "location": "厦门、漳州、深圳、全国各省会城市、海外各区域",
-      "department": "能源/电力",
-      "id": "2604da56-d6f3-462a-82a9-7cece1cb753b",
-      "createdAt": "2026-08-26T09:08:15.273Z",
+      "id": "2d5fcde0-7eed-4334-beb5-d3cb6ccfce8b",
+      "createdAt": "2026-08-26T09:14:12.068Z",
       "status": "new"
     },
     {
@@ -47,8 +30,25 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/x2JazaC4G5dDPDt2uKI1WA?scene=1&click_id=315980635",
       "location": "全国省会级城市、上海、武汉",
       "department": "科技/制造",
-      "id": "bc16b259-8702-4713-ae7f-e3532676659e",
-      "createdAt": "2026-08-26T09:08:15.275Z",
+      "id": "3060082a-499a-4e2e-9a54-b997b5034d70",
+      "createdAt": "2026-08-26T09:13:56.883Z",
+      "status": "new"
+    },
+    {
+      "company": "科华集团",
+      "title": "自动化测试工程师",
+      "directLink": "https://app.mokahr.com/campus-recruitment/kehua/92510?jobId=f258a4d5-2cd0-44ea-84f8-e9f4307924a7#/job/f258a4d5-2cd0-44ea-84f8-e9f4307924a7",
+      "portalLink": "https://app.mokahr.com/m/campus-recruitment/kehua/92510",
+      "publishDate": "2026-08-25",
+      "matchScore": 78,
+      "matchAnalysis": "二次解析（78%·高匹配）：自动化测试工程师。已读完整 JD。主方向一致：标题命中主方向。职责摘要：1、负责新产品测试工装、辅助工装的设计开发和制作； 2、负责电源/新能源产品相关测试工装、检验工装、测试岗位的设计开发； 3、负责相应工装治具的台账管理和维护指导，拟制相关管理规范，作业指导书等； 4…（缓存 65 条，候选 64 条）",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/yFHIkPSnW_6bzM-V3iZ0gw?scene=1&click_id=863532912",
+      "location": "厦门、漳州、深圳、全国各省会城市、海外各区域",
+      "department": "能源/电力",
+      "id": "025d9c13-c622-48ac-bbc5-0fb119f5797e",
+      "createdAt": "2026-08-26T09:13:56.884Z",
       "status": "new"
     },
     {
@@ -64,8 +64,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/JUEeoTmTRBpNF_qxkJjv9w?scene=1&click_id=1184747150",
       "location": "温州、无锡、上海、深圳、杭州、东莞、武汉",
       "department": "能源/电力",
-      "id": "338dc925-34bc-4f22-b087-a6dd576fdfc0",
-      "createdAt": "2026-08-26T09:08:15.276Z",
+      "id": "8a774de2-1d31-473c-9550-ccf2eab4cc04",
+      "createdAt": "2026-08-26T09:13:56.886Z",
       "status": "new"
     },
     {
@@ -81,8 +81,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/dNo9Doxbp22-nhdVtSvDTg",
       "location": "上海、重庆、深圳、海外",
       "department": "科技/制造",
-      "id": "2785268c-dd10-4a99-b9a3-af558758f76e",
-      "createdAt": "2026-08-26T09:08:15.303Z",
+      "id": "aa2b83ed-84b0-4a26-aa9c-6a5891c45001",
+      "createdAt": "2026-08-26T09:13:56.911Z",
       "status": "new"
     },
     {
@@ -98,8 +98,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/zf_IvDtU96nuU2odetseig",
       "location": "宁波、佛山、广州、深圳、无锡、大连、合肥、东亚区、南亚区、东南亚区、美洲区、欧洲区、中东非区",
       "department": "科技/制造",
-      "id": "0da79237-8757-4527-a84f-e899db2fe6be",
-      "createdAt": "2026-08-26T09:08:15.306Z",
+      "id": "52fab7bf-dcf1-4b43-8de7-0cc8f2f263d6",
+      "createdAt": "2026-08-26T09:13:56.914Z",
       "status": "new"
     },
     {
@@ -115,8 +115,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/ldobKcbGq5M3sKGWcLTpUQ",
       "location": "深圳、成都、全国（仅限营销类岗位）",
       "department": "科技/制造",
-      "id": "4d4901fa-72a7-4d86-89ea-9d4f0c77f973",
-      "createdAt": "2026-08-26T09:08:15.341Z",
+      "id": "099af800-5642-4108-871a-9d7ef0ff6a4a",
+      "createdAt": "2026-08-26T09:13:56.951Z",
       "status": "new"
     },
     {
@@ -132,8 +132,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/CRxy0i6jkq7iFZk0FHLXLA",
       "location": "未明确",
       "department": "科技/制造",
-      "id": "7adcc3a5-4dca-46d6-aa5b-44ffb64defd1",
-      "createdAt": "2026-08-26T09:08:16.805Z",
+      "id": "018ab121-bc99-44a0-926d-e15dced4ad51",
+      "createdAt": "2026-08-26T09:13:58.385Z",
       "status": "new"
     },
     {
@@ -149,8 +149,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/8wev5ufny8IbIFLMhUvHgQ",
       "location": "未明确",
       "department": "科技/制造",
-      "id": "d6071dad-ef1d-425f-9f90-93896010be27",
-      "createdAt": "2026-08-26T09:08:28.933Z",
+      "id": "59477ea5-b582-46c3-83dd-de91b249ed1e",
+      "createdAt": "2026-08-26T09:14:10.538Z",
       "status": "new"
     },
     {
@@ -166,8 +166,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/_8ZC97srqpn20kQpibou_w",
       "location": "东莞、台湾、印度、印尼、巴西等",
       "department": "科技/制造",
-      "id": "170cf106-cff2-4aec-b39b-f9ff0edd4997",
-      "createdAt": "2026-08-26T09:08:29.212Z",
+      "id": "8ec9298f-5b7f-424a-bb4d-a18757caf36b",
+      "createdAt": "2026-08-26T09:14:11.342Z",
       "status": "new"
     },
     {
@@ -183,8 +183,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/KmGe3-ApUafta6p6-b0yJg",
       "location": "未明确",
       "department": "能源/电力",
-      "id": "421b7696-34f9-4929-88f0-d3b34920029a",
-      "createdAt": "2026-08-26T09:08:30.821Z",
+      "id": "ffcce2f8-a6fb-46c5-b938-1d03d99de17d",
+      "createdAt": "2026-08-26T09:14:12.941Z",
       "status": "new"
     },
     {
@@ -200,8 +200,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/qEvGJo3D3MHzjDhuryGWEA",
       "location": "未明确",
       "department": "互联网/IT",
-      "id": "1d93d59f-3b29-41bc-8555-84122ea4fc16",
-      "createdAt": "2026-08-26T09:08:31.047Z",
+      "id": "c0b63ca0-7b9c-4f68-826f-5b5b1bcaf077",
+      "createdAt": "2026-08-26T09:14:13.200Z",
       "status": "new"
     },
     {
@@ -217,8 +217,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/E7CauToXzoge-ZTssUQP_w",
       "location": "未明确",
       "department": "科技/制造",
-      "id": "2be9298e-b416-47d3-9373-c62f2d883eff",
-      "createdAt": "2026-08-26T09:08:31.499Z",
+      "id": "b6a29497-37e6-4da3-9b1e-0c13cf368c81",
+      "createdAt": "2026-08-26T09:14:17.171Z",
       "status": "new"
     },
     {
@@ -234,8 +234,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/mbcnfnXfcq69G9304_yu0w",
       "location": "未明确",
       "department": "游戏",
-      "id": "5554517d-88b6-4574-a146-cc57b7441cbe",
-      "createdAt": "2026-08-26T09:08:32.727Z",
+      "id": "ddbe6b39-807e-4a71-b256-191dc3d075c4",
+      "createdAt": "2026-08-26T09:14:17.174Z",
       "status": "new"
     },
     {
@@ -251,8 +251,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/axU4LwDJahKYzgkwiLBQEg",
       "location": "未明确",
       "department": "科技/制造",
-      "id": "a6ed3831-3b8c-4089-827c-bf9b0e6f142e",
-      "createdAt": "2026-08-26T09:08:34.115Z",
+      "id": "ca56d4aa-3177-4800-a68e-0a621eeeef97",
+      "createdAt": "2026-08-26T09:14:18.711Z",
       "status": "new"
     },
     {
@@ -268,8 +268,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/1VMPWwgL44pdBcYUPQJMvw",
       "location": "未明确",
       "department": "游戏",
-      "id": "afe99019-de23-48b3-a5cc-e7acfe04b19a",
-      "createdAt": "2026-08-26T09:08:36.288Z",
+      "id": "341e3119-7106-4b41-9538-6107772b28b2",
+      "createdAt": "2026-08-26T09:14:18.973Z",
       "status": "new"
     },
     {
@@ -285,8 +285,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/ACbQb70nfxsiXdxYMmLb9Q",
       "location": "南通、武汉、上海、苏州、深圳、杭州",
       "department": "科技/制造",
-      "id": "a52a5c17-ba37-4d01-8dc6-104247f70c03",
-      "createdAt": "2026-08-26T09:08:36.413Z",
+      "id": "22d426f9-a8d4-438f-805d-f662151f7397",
+      "createdAt": "2026-08-26T09:14:19.609Z",
       "status": "new"
     },
     {
@@ -302,8 +302,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/rzDD_1biYq8hZNDm8rWklg",
       "location": "北京、上海、深圳、合肥、西安、南京",
       "department": "游戏",
-      "id": "6932cab5-237e-4b3a-8b16-e42b0bb3012e",
-      "createdAt": "2026-08-26T09:08:37.707Z",
+      "id": "a537b8eb-cbfd-48f4-b237-3deb05337c1d",
+      "createdAt": "2026-08-26T09:14:20.246Z",
       "status": "new"
     },
     {
@@ -319,8 +319,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/Ku2F3j9dDIN442SvduQyPQ",
       "location": "上海市、成都市、深圳市、苏州市、北京市、广州市、杭州市",
       "department": "科技/制造",
-      "id": "fa89bc96-afb5-41d4-83a3-6196d11c38b3",
-      "createdAt": "2026-08-26T09:08:38.095Z",
+      "id": "15319e79-0230-4d66-b6fc-38e25006688d",
+      "createdAt": "2026-08-26T09:14:20.800Z",
       "status": "new"
     },
     {
@@ -336,8 +336,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/gn8YT2cGNY0qrbQukAiY5w",
       "location": "福建",
       "department": "互联网/IT",
-      "id": "19ea97fc-bda2-44e8-93c6-723f21f21e30",
-      "createdAt": "2026-08-26T09:08:38.333Z",
+      "id": "65431ebc-a793-4d9d-98a5-a4f2d2df838b",
+      "createdAt": "2026-08-26T09:14:21.285Z",
       "status": "new"
     },
     {
@@ -353,8 +353,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/9dmj5iTYW-FNj-DQhGE3IA",
       "location": "全国",
       "department": "科技/制造",
-      "id": "484d89e0-7100-42e5-aae6-af9dbbafe6b4",
-      "createdAt": "2026-08-26T09:08:40.567Z",
+      "id": "24696d4e-7841-43e1-bda7-a7da69ce37c8",
+      "createdAt": "2026-08-26T09:14:23.189Z",
       "status": "new"
     },
     {
@@ -370,8 +370,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/A8SsSL2N-jODfts_JedyCw",
       "location": "上海|南京|北京|成都|深圳|杭州|长沙",
       "department": "科技/制造",
-      "id": "7b8a1cca-6742-4d88-abe3-bace09e0119d",
-      "createdAt": "2026-08-26T09:08:43.664Z",
+      "id": "e2fbed0f-0617-42ee-8000-a727416fbbb7",
+      "createdAt": "2026-08-26T09:14:25.936Z",
       "status": "new"
     },
     {
@@ -387,8 +387,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/zBcjwsYvVE13W9iiTvL9Iw",
       "location": "上海、成都、深圳、天津、苏州、北京",
       "department": "科技/制造",
-      "id": "27c92d0a-4329-417a-9910-b0d07bc96cf8",
-      "createdAt": "2026-08-26T09:08:47.031Z",
+      "id": "eb9cd41a-429e-4593-8920-74949e483902",
+      "createdAt": "2026-08-26T09:14:29.789Z",
       "status": "new"
     },
     {
@@ -404,8 +404,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/Qy0IaqyEBlyri8f_YS8bjw",
       "location": "北京",
       "department": "互联网/IT",
-      "id": "fd0b0ba0-1872-4e63-b699-850e795e1910",
-      "createdAt": "2026-08-26T09:08:51.344Z",
+      "id": "e5ddacb2-d72f-47b6-bf4b-71ae10c9a6e2",
+      "createdAt": "2026-08-26T09:14:34.492Z",
       "status": "new"
     },
     {
@@ -421,8 +421,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/CJD4SD0lXXgX0sN1x2QoQg",
       "location": "上海、无锡、北京、大连、成都、西安、合肥、深圳、苏州、哈尔滨。",
       "department": "科技/制造",
-      "id": "b216ac9d-51c7-4b13-9eea-edf062672c0c",
-      "createdAt": "2026-08-26T09:08:51.915Z",
+      "id": "7160ea4b-3b99-44b3-8d31-8a87298e6c78",
+      "createdAt": "2026-08-26T09:14:34.495Z",
       "status": "new"
     },
     {
@@ -438,8 +438,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/-FB2sbdEuxzpHLL-DNdQSQ",
       "location": "上海市、北京市、成都市、深圳市、杭州市、武汉市等",
       "department": "科技/制造",
-      "id": "24cd3ccd-4d02-4018-8c82-492036418534",
-      "createdAt": "2026-08-26T09:08:53.398Z",
+      "id": "1cb927bd-1428-48b5-8c4e-9913967ad795",
+      "createdAt": "2026-08-26T09:14:36.014Z",
       "status": "new"
     },
     {
@@ -455,8 +455,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/kSDs6logU_WM_bh3d1XveQ",
       "location": "南京",
       "department": "互联网/IT",
-      "id": "714e64ba-48cc-4a53-85ee-635512698799",
-      "createdAt": "2026-08-26T09:08:55.826Z",
+      "id": "1f57fd5d-f647-4291-babd-7165eec35a68",
+      "createdAt": "2026-08-26T09:14:38.344Z",
       "status": "new"
     },
     {
@@ -472,8 +472,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/YuEhQAMXIodLyuav0MiwVg",
       "location": "上海|成都|深圳|北京|西安|南京|珠海|杭州|苏州",
       "department": "科技/制造",
-      "id": "e22f0045-dd9b-4e5f-be53-5f3947e32ffb",
-      "createdAt": "2026-08-26T09:08:56.755Z",
+      "id": "d37f4525-b69f-4bf0-bf61-5dc54fb16ed4",
+      "createdAt": "2026-08-26T09:14:39.155Z",
       "status": "new"
     },
     {
@@ -489,8 +489,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/S2rB6GhNhuJpWAeikFU2HA",
       "location": "上海市、福建省、江苏省、广东省、浙江省、四川省、陕西省",
       "department": "科技/制造",
-      "id": "689c6edf-3f84-4cc3-9c0c-43a064c8b4ea",
-      "createdAt": "2026-08-26T09:08:58.711Z",
+      "id": "094ee770-a1fc-48fb-b195-a9c53be01d65",
+      "createdAt": "2026-08-26T09:14:40.646Z",
       "status": "new"
     },
     {
@@ -506,8 +506,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/zbZa2Od7WY3L0NWCHsqySg",
       "location": "深圳、北京、上海",
       "department": "互联网/IT",
-      "id": "c23d1945-ddb3-4af0-8a78-7a734e2ccb22",
-      "createdAt": "2026-08-26T09:08:58.997Z",
+      "id": "ac2485b8-24b3-42ec-a25e-c950ae3291e1",
+      "createdAt": "2026-08-26T09:14:41.817Z",
       "status": "new"
     },
     {
@@ -523,8 +523,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/EbMW5kMSDOIOFgXdKzjx0A",
       "location": "无锡、上海、珠海、海外",
       "department": "科技/制造",
-      "id": "59313317-063c-4e1e-84de-5c1beea36680",
-      "createdAt": "2026-08-26T09:08:17.661Z",
+      "id": "793168a9-fa17-42f1-bd65-d21eddf06edb",
+      "createdAt": "2026-08-26T09:13:59.981Z",
       "status": "new"
     },
     {
@@ -540,8 +540,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/nDfvVD6X4Xxger8_8pVIJw",
       "location": "广州、武汉、西安、上海",
       "department": "互联网/IT",
-      "id": "e8fc9f02-5a3c-40ae-bb70-da19027969fb",
-      "createdAt": "2026-08-26T09:08:49.310Z",
+      "id": "c9a6c4fb-e4da-41cd-8665-fc72515ebb65",
+      "createdAt": "2026-08-26T09:14:31.541Z",
       "status": "new"
     },
     {
@@ -557,8 +557,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/fgsXd6d76Xq0Cz8DsBIa_Q",
       "location": "北京",
       "department": "航空航天",
-      "id": "c279c706-a105-492b-a9bb-8c7f045be6df",
-      "createdAt": "2026-08-26T09:08:52.298Z",
+      "id": "f1479db1-3088-4704-8b2f-62be8ab41f07",
+      "createdAt": "2026-08-26T09:14:36.002Z",
       "status": "new"
     },
     {
@@ -574,8 +574,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/OJ5caR40_WDWbyDHPuQtPg",
       "location": "北京/上海/深圳",
       "department": "科技/制造",
-      "id": "ed135c82-af40-4ec5-b1a0-d9080e423c19",
-      "createdAt": "2026-08-26T09:08:52.300Z",
+      "id": "dd0f0106-cb83-472d-8602-eb03463ec030",
+      "createdAt": "2026-08-26T09:14:36.004Z",
       "status": "new"
     },
     {
@@ -591,8 +591,25 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/soNYJJNGMAkhUxy37vd9xg",
       "location": "杭州I上海!\n南京|深圳\n台北|硅谷|\n东京I都柏林",
       "department": "互联网/IT",
-      "id": "8f02f1e6-ffc8-46c5-9c1b-c2f6744683fe",
-      "createdAt": "2026-08-26T09:08:56.753Z",
+      "id": "6f988ba2-d4d0-4891-937f-f6fe3cb688fd",
+      "createdAt": "2026-08-26T09:14:39.151Z",
+      "status": "new"
+    },
+    {
+      "company": "影石",
+      "title": "影像软件工程师-2027校招",
+      "directLink": "https://arashivision.jobs.feishu.cn/campus/position/7664446037495925035/detail",
+      "portalLink": "https://arashivision.jobs.feishu.cn/campus",
+      "publishDate": "2026-07-22",
+      "matchScore": 68,
+      "matchAnalysis": "二次解析（68%·中等匹配）：影像软件工程师-2027校招。辅助方向：标题命中辅助领域「图像算法基础」。（别名→arashivision.jobs.feishu.cn，浏览器 23 条，候选 13 条）",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/GZmXkrq_P2aB35s6nPOmiA",
+      "location": "深圳/上海/珠海",
+      "department": "互联网/IT",
+      "id": "6a822987-cda4-4b69-9cbc-f8cdbf6a784b",
+      "createdAt": "2026-08-26T09:14:43.471Z",
       "status": "new"
     },
     {
@@ -608,10 +625,10 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/zFgY0izAOCYqZW7CeJFtBQ",
       "location": "未明确",
       "department": "科技/制造",
-      "id": "ae0cdf6c-f103-4d2b-8bdc-f8b6fb34921a",
-      "createdAt": "2026-08-26T09:09:11.324Z",
+      "id": "a2fb471a-0a8a-4ba8-99f1-ee09b7f7d93c",
+      "createdAt": "2026-08-26T09:14:50.204Z",
       "status": "new"
     }
   ],
-  "updatedAt": "2026-08-26T09:09:18.578Z"
+  "updatedAt": "2026-08-26T09:15:01.066Z"
 }
