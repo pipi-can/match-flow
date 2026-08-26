@@ -20,9 +20,8 @@ import {
   normalizeMokaDirectLink,
   isZhiyeJobLinkOpen,
   isMokaJobLinkOpen,
-  buildTitlePrefilter,
-  resolveMokaPortal,
 } from "./lib/portal-crawl.mjs";
+import { crawlHtmlPortal, mergeJobCandidates } from "./lib/portal-html-crawl.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -133,54 +132,45 @@ function pickBest(positions, profile, minScore = 55) {
   return best;
 }
 
-async function resolveZhiye(portalLink, profile) {
-  const titleFilter = buildTitlePrefilter(profile);
-  const { host, entryPaths, jobs } = await crawlZhiyePortal(portalLink, { titleFilter });
-
-  if (!jobs.length) {
-    const { jobs: allJobs } = await crawlZhiyePortal(portalLink, { titleFilter: null });
-    if (!allJobs.length) return null;
-    const best = pickBest(allJobs, profile);
-    if (!best) return null;
-    return {
-      title: best.title,
-      directLink: zhiyeJobUrl(portalLink, best),
-      matchScore: best.score,
-      matchAnalysis: buildAnalysis(best, profile, best.score),
-      crawlMeta: { host, entryPaths, scanned: allJobs.length },
-    };
+async function collectApiJobs(portalLink, portalType) {
+  const jobs = [];
+  if (portalType === "zhiye") {
+    const { jobs: list } = await crawlZhiyePortal(portalLink, { titleFilter: null });
+    for (const j of list) {
+      jobs.push({ ...j, directLink: zhiyeJobUrl(portalLink, j) });
+    }
+  } else if (portalType === "moka") {
+    const crawled = await crawlMokaPortal(portalLink, { titleFilter: null });
+    for (const j of crawled?.jobs ?? []) {
+      jobs.push({
+        ...j,
+        directLink: mokaJobUrl(crawled.orgId, crawled.siteId, j.id),
+      });
+    }
   }
-
-  const best = pickBest(jobs, profile);
-  if (!best) return null;
-
-  return {
-    title: best.title,
-    directLink: zhiyeJobUrl(portalLink, best),
-    matchScore: best.score,
-    matchAnalysis: buildAnalysis(best, profile, best.score),
-    crawlMeta: { host, entryPaths, scanned: jobs.length },
-  };
+  return jobs;
 }
 
-async function resolveMokahr(portalLink, profile) {
-  const titleFilter = buildTitlePrefilter(profile);
-  let crawled = await crawlMokaPortal(portalLink, { titleFilter });
-
-  if (!crawled?.jobs?.length) {
-    crawled = await crawlMokaPortal(portalLink, { titleFilter: null });
-  }
-  if (!crawled?.jobs?.length) return null;
-
-  const best = pickBest(crawled.jobs, profile);
+async function resolvePortal(portalLink, profile) {
+  const portalType = detectPortalType(portalLink);
+  const apiJobs = await collectApiJobs(portalLink, portalType);
+  const { jobs: htmlJobs, pagesVisited } = await crawlHtmlPortal(portalLink);
+  const merged = mergeJobCandidates(apiJobs, htmlJobs);
+  const best = pickBest(merged, profile);
   if (!best) return null;
 
   return {
     title: best.title,
-    directLink: mokaJobUrl(crawled.orgId, crawled.siteId, best.id),
+    directLink: best.directLink ?? portalLink,
     matchScore: best.score,
-    matchAnalysis: buildAnalysis(best, profile, best.score),
-    crawlMeta: { orgId: crawled.orgId, siteId: crawled.siteId, scanned: crawled.jobs.length },
+    matchAnalysis: `${buildAnalysis(best, profile, best.score)}（源码爬取 ${pagesVisited} 页，候选 ${merged.length} 条）`,
+    crawlMeta: {
+      portalType,
+      pagesVisited,
+      candidates: merged.length,
+      apiJobs: apiJobs.length,
+      htmlJobs: htmlJobs.length,
+    },
   };
 }
 
@@ -206,21 +196,14 @@ async function resolveJob(job, profile) {
     job = { ...job, directLink: job.portalLink };
   }
 
-  const portalType = detectPortalType(portalLink);
-  let result = null;
-
-  if (portalType === "zhiye") {
-    result = await resolveZhiye(portalLink, profile);
-  } else if (portalType === "moka") {
-    result = await resolveMokahr(portalLink, profile);
-  }
+  const result = await resolvePortal(portalLink, profile);
 
   if (!result) {
     const baseAnalysis = job.matchAnalysis.replace(/\s*【二次解析】.*$/, "");
     return {
       ...job,
       portalLink,
-      matchAnalysis: `${baseAnalysis} 【二次解析】已进入官网检索，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「${job.title.replace(/（.*?）|\(.*?\)|2027.*|校招.*/g, "").trim()}」。`,
+      matchAnalysis: `${baseAnalysis} 【二次解析】已爬取官网源码跟链，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「${job.title.replace(/（.*?）|\(.*?\)|2027.*|校招.*/g, "").trim()}」。`,
     };
   }
 

@@ -125,14 +125,10 @@ node scripts/resolve-position-links.mjs
 脚本行为（`scripts/lib/portal-crawl.mjs` + `resolve-position-links.mjs`）：
 
 1. 读取 `data/inbox.json` 简历画像
-2. **进入官网**，不要停在首页：
-   - 解析北森 `BSGlobal`，识别 `/campus/jobs`、`/social/jobs`、`/intern/jobs` 等可进入入口
-   - Moka `su` 短链跟随跳转，解析 `orgId/siteId`
-3. **拉取在招岗位列表**，对每条候选：
-   - **北森 zhiye**：列表含 Duty/Require；不完整则 `GetJobAdInfo` 补全
-   - **Moka**：列表无完整描述，**必须**调 `/api/outer/ats-apply/website/job` 读完整 JD（含任职要求）
-4. 用**完整**标题+职责+要求与简历关键词打分，选最佳岗位
-5. 更新 `title`、`directLink`（岗位页 UUID / Moka `?jobId=#/job/`）、`portalLink`、`matchScore`、`matchAnalysis`
+2. **进入官网**，不要停在首页，也**不限北森/Moka**：
+   - 北森/Moka：优先调 API 拉完整 JD（快且准）
+   - **所有官网**：读 HTML 源码、提取链接、BFS 跟链（同域），逐页提取「工作职责/任职要求」
+   - 合并 API + 源码两路候选，用完整 JD 与简历打分，选最佳岗位
 
 无法 API 拉取的站点保留门户链接，并在 `matchAnalysis` 注明需站内搜索。
 
