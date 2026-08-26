@@ -5,24 +5,47 @@
 import { readFile, writeFile, mkdir, readdir, unlink, stat } from "fs/promises";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
-import { normalizeUrl } from "./portal-crawl.mjs";
+import { normalizeUrl, resolveMokaPortal } from "./portal-crawl.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CACHE_DIR = join(root, "data", "portal-cache");
 const TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
-function hostKey(url) {
+/** 按门户实例分桶（Moka 不能只用 app.mokahr.com，否则会串岗） */
+export async function portalCacheKey(url) {
+  const u = normalizeUrl(url);
   try {
-    return new URL(normalizeUrl(url)).hostname.replace(/^www\./, "").toLowerCase();
+    const host = new URL(u).hostname.replace(/^www\./, "").toLowerCase();
+
+    const moka = u.match(/campus-recruitment\/([^/]+)\/(\d+)/i);
+    if (moka) return `${host}__${moka[1]}__${moka[2]}`;
+
+    if (/mokahr\.com/i.test(host) && /\/su\//i.test(u)) {
+      const portal = await resolveMokaPortal(u);
+      if (portal) return `${host}__${portal.orgId}__${portal.siteId}`;
+      const su = u.match(/\/su\/([A-Za-z0-9]+)/i);
+      if (su) return `${host}__su__${su[1]}`;
+    }
+
+    if (/hotjob\.cn/i.test(host)) {
+      const parts = new URL(u).pathname.split("/").filter(Boolean).slice(0, 3);
+      return parts.length ? `${host}__${parts.join("__")}` : host;
+    }
+
+    return host;
   } catch {
     return "";
   }
 }
 
-function cachePath(resolvedLink) {
-  const host = hostKey(resolvedLink);
-  if (!host) return null;
-  return join(CACHE_DIR, `${host}.json`);
+function safeFileName(key) {
+  return key.replace(/[^a-z0-9._-]+/gi, "_").slice(0, 120);
+}
+
+async function cachePath(resolvedLink) {
+  const key = await portalCacheKey(resolvedLink);
+  if (!key) return null;
+  return join(CACHE_DIR, `${safeFileName(key)}.json`);
 }
 
 function isJobComplete(job) {
@@ -68,7 +91,7 @@ export async function purgeExpiredPortalCaches() {
 /** 读取有效缓存；过期则删除并返回 null */
 export async function loadPortalCache(resolvedLink) {
   await purgeExpiredPortalCaches();
-  const fp = cachePath(resolvedLink);
+  const fp = await cachePath(resolvedLink);
   if (!fp) return null;
 
   try {
@@ -89,7 +112,7 @@ export async function savePortalCache(resolvedLink, payload) {
   const { jobs, resolvedLink: link, portalType, primaryLayer, layers } = payload;
   if (!isCachePayloadComplete(jobs)) return false;
 
-  const fp = cachePath(link ?? resolvedLink);
+  const fp = await cachePath(link ?? resolvedLink);
   if (!fp) return false;
 
   await mkdir(CACHE_DIR, { recursive: true });
