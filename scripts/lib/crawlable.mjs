@@ -5,7 +5,7 @@ const WECHAT = /mp\.weixin\.qq\.com|weixin\.qq\.com\/s\//i;
 const ATS =
   /zhiye\.com|mokahr\.com|feishu\.cn|hotjob\.cn|beisen|niuqizp\.com|job\.chinatelecom|wecruit\.hotjob/i;
 const CAREER_PATH =
-  /\/(jobs?|campus|recruit|career|zhaopin|position|universities|校招)|\.jobs\.|hr\.|job\./i;
+  /\/(jobs?|campus|recruit|career|zhaopin|position|universities|校招|xiaoyuan)|\.jobs\.|hr\.|job\.|byd\.com|chinatelecom|wepie\.com\/jobs|jomoo\.com|zhaopin\.com/i;
 
 export function isWeChatArticle(url) {
   return WECHAT.test(url ?? "");

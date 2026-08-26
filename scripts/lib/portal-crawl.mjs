@@ -368,15 +368,18 @@ export async function crawlZhiyePortal(
   const { host, entryPaths, portalId: discoveredPortalId } = await discoverZhiyeSections(portalLink);
   const portalId = configPortalId ?? discoveredPortalId;
   const seen = new Map();
+  let apiLayer = "none";
 
   for (const categoryId of ["2", "3"]) {
-    const list = await fetchZhiyeJobList(host, { categoryId });
-    for (const j of list) seen.set(j.id, j);
+    const batch = await fetchZhiyeJobList(host, { categoryId });
+    if (batch.length) apiLayer = "JobAd";
+    for (const j of batch) seen.set(j.id, j);
   }
 
   if (!seen.size) {
-    const list = await fetchZhiyeJobList(host);
-    for (const j of list) {
+    const batch = await fetchZhiyeJobList(host);
+    if (batch.length) apiLayer = "JobAd";
+    for (const j of batch) {
       if (String(j.categoryId) === "1") continue;
       seen.set(j.id, j);
     }
@@ -384,6 +387,7 @@ export async function crawlZhiyePortal(
 
   if (!seen.size && portalId) {
     const posList = await fetchZhiyePositionList(host, portalId);
+    if (posList.length) apiLayer = "Position";
     for (const j of posList) seen.set(j.id, j);
   }
 
@@ -394,7 +398,7 @@ export async function crawlZhiyePortal(
     jobs.push(full);
   }
 
-  return { type: "zhiye", host, entryPaths, portalId, jobs, apiLayer: seen.size ? (list.length ? "JobAd" : "Position") : "none" };
+  return { type: "zhiye", host, entryPaths, portalId, jobs, apiLayer: seen.size ? apiLayer : "none" };
 }
 
 /**

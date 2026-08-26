@@ -18,6 +18,40 @@
       "status": "new"
     },
     {
+      "company": "传音控股",
+      "title": "驱动开发工程师（实习）（重庆）(J17964)",
+      "directLink": "https://transsion.zhiye.com/intern/detail?jobAdId=0b2ebe1c-4633-4d72-b979-f634fac7ee83",
+      "portalLink": "https://transsion.zhiye.com/campus",
+      "publishDate": "2026-08-21",
+      "matchScore": 74,
+      "matchAnalysis": "二次解析（74%）：驱动开发工程师（实习）（重庆）(J17964)。已读完整 JD。技能命中 4 项：C++、嵌入式、linux、c++。职责摘要：1、负责Linux内核层开发、调试与优化，包括内核、音频、显示、通信、电源功耗等外设驱动、支持Android系统底层功能实现，针对手机游戏、社交、音视频、通信等场景优化系统性能（如性能、延迟、功耗、稳定性)的体验 2、新功能设计与技术文档输…（API 820 条，候选 274 条）",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/dNo9Doxbp22-nhdVtSvDTg",
+      "location": "上海、重庆、深圳、海外",
+      "department": "科技/制造",
+      "id": "23ecb7de-8114-42e6-8a80-88e3a2f51926",
+      "createdAt": "2026-08-26T07:21:44.143Z",
+      "status": "new"
+    },
+    {
+      "company": "麦田能源",
+      "title": "ARM软件工程师（27届）(J11579)",
+      "directLink": "https://fox-ess.zhiye.com/campus/detail?jobAdId=71d97bc4-0e50-4da7-8383-fd3fc60876e4",
+      "portalLink": "https://fox-ess.zhiye.com/",
+      "publishDate": "2026-08-24",
+      "matchScore": 63,
+      "matchAnalysis": "二次解析（63%）：ARM软件工程师（27届）(J11579)。已读完整 JD。技能命中 3 项：C++、嵌入式、c++。职责摘要：1、基于嵌入式ARM芯片上进行硬件驱动及应用软件开发； 2、 负责新产品软件的设计、实现、问题解决和优化； 3、负责现有产品的功能维护和优化。…（API 179 条，候选 76 条）",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/JUEeoTmTRBpNF_qxkJjv9w?scene=1&click_id=1184747150",
+      "location": "温州、无锡、上海、深圳、杭州、东莞、武汉",
+      "department": "能源/电力",
+      "id": "4c0292c4-2774-4559-b4ca-04432c29ad60",
+      "createdAt": "2026-08-26T07:20:57.998Z",
+      "status": "new"
+    },
+    {
       "company": "海天集团",
       "title": "软件设计-C(海天驱动)(J11694)",
       "directLink": "https://haitian.zhiye.com/campus/detail?jobAdId=34a35ded-ed17-4af7-8209-58755a7daa92",
@@ -52,5 +86,5 @@
       "status": "new"
     }
   ],
-  "updatedAt": "2026-08-26T07:13:59.413Z"
+  "updatedAt": "2026-08-26T07:22:07.577Z"
 }

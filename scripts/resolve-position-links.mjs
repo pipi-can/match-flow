@@ -17,8 +17,8 @@ import {
   isMokaJobLinkOpen,
 } from "./lib/portal-crawl.mjs";
 import { resolvePortalJobs, formatCrawlMeta } from "./lib/portal-resolver.mjs";
-import { purgeExpiredPortalCaches } from "./lib/portal-cache.mjs";
-import { shouldCrawlPortal } from "./lib/crawlable.mjs";
+import { purgeExpiredPortalCaches, cacheStats } from "./lib/portal-cache.mjs";
+import { shouldCrawlPortal, isWeChatArticle } from "./lib/crawlable.mjs";
 import { isCampusJob, isSocialRecruitmentAnnouncement } from "./lib/campus-filter.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -241,31 +241,36 @@ async function resolveCandidate(candidate, profile, existingJob) {
     }
     if (classifyLink(job.directLink) === "position") {
       const valid = await isPositionLinkValid(job);
-      if (valid) return job;
+      if (valid) return { job, fromCache: true };
     }
   }
 
   const crawl = await resolvePortalJobs(portalLink);
   const best = pickBest(crawl.merged, profile);
-  if (!best || !jobBelongsToPortal(best, portalLink, crawl.resolvedLink)) return null;
+  if (!best || !jobBelongsToPortal(best, portalLink, crawl.resolvedLink)) {
+    return { skip: "no-match", fromCache: crawl.fromCache };
+  }
 
   const metaText = formatCrawlMeta(crawl);
   return {
-    company: candidate.company,
-    title: best.title.replace(/\s*\n?\s*置顶\s*$/i, "").trim(),
-    directLink: best.directLink ?? crawl.resolvedLink,
-    portalLink: crawl.resolvedLink,
-    publishDate: candidate.publishDate,
-    matchScore: best.score,
-    matchAnalysis: buildAnalysis(best, profile, best, metaText, crawl.merged.length),
-    sourceSiteId: candidate.sourceSiteId,
-    sourceSiteName: candidate.sourceSiteName,
-    sourceUrl: candidate.sourceUrl,
-    location: candidate.location || "",
-    department: candidate.department || "",
-    id: existingJob?.id ?? crypto.randomUUID(),
-    createdAt: existingJob?.createdAt ?? new Date().toISOString(),
-    status: "new",
+    job: {
+      company: candidate.company,
+      title: best.title.replace(/\s*\n?\s*置顶\s*$/i, "").trim(),
+      directLink: best.directLink ?? crawl.resolvedLink,
+      portalLink: crawl.resolvedLink,
+      publishDate: candidate.publishDate,
+      matchScore: best.score,
+      matchAnalysis: buildAnalysis(best, profile, best, metaText, crawl.merged.length),
+      sourceSiteId: candidate.sourceSiteId,
+      sourceSiteName: candidate.sourceSiteName,
+      sourceUrl: candidate.sourceUrl,
+      location: candidate.location || "",
+      department: candidate.department || "",
+      id: existingJob?.id ?? crypto.randomUUID(),
+      createdAt: existingJob?.createdAt ?? new Date().toISOString(),
+      status: "new",
+    },
+    fromCache: crawl.fromCache,
   };
 }
 
@@ -315,6 +320,8 @@ async function main() {
 
   const profile = buildMatchProfile(inbox);
   const purged = await purgeExpiredPortalCaches();
+  const { count: cacheFileCount } = await cacheStats();
+  const t0 = Date.now();
 
   const existingByCompany = new Map();
   for (const j of existingOutbox.jobs ?? []) {
@@ -325,7 +332,7 @@ async function main() {
 
   console.log(`二次解析：${candidates.length} 家公司（队列），方向：${profile.primary}，目标：${profile.targetTokens.join(" / ")}`);
   console.log(`简历最高学历：${profile.resumeEducation || "未识别"}`);
-  console.log(`Outbox 仅保留 ≥${MIN_MATCH_SCORE} 分；过期缓存已清理 ${purged} 个；并发 ${CONCURRENCY}，匹配即写入 Outbox`);
+  console.log(`Outbox 仅保留 ≥${MIN_MATCH_SCORE} 分；过期缓存已清理 ${purged} 个；本地缓存 ${cacheFileCount} 个门户；并发 ${CONCURRENCY}`);
 
   const deduped = [];
   const seen = new Set();
@@ -336,12 +343,22 @@ async function main() {
     deduped.push(c);
   }
 
+  let crawlableN = 0;
+  let wechatN = 0;
+  for (const c of deduped) {
+    const link = c.portalLink ?? c.directLink ?? "";
+    if (isWeChatArticle(link)) wechatN++;
+    if (await shouldCrawlPortal(link)) crawlableN++;
+  }
+  console.log(`队列构成：可爬官网 ${crawlableN} 家，仅微信链接 ${wechatN} 家，其余 ${deduped.length - crawlableN - wechatN} 家`);
+
   const matched = [];
   const matchedKeys = new Set();
   let resolvedCount = 0;
   let skipped = 0;
   let noPortal = 0;
   let noMatch = 0;
+  let cacheHits = 0;
   let done = 0;
   const withLock = createLock();
 
@@ -367,9 +384,9 @@ async function main() {
         return;
       }
 
-      const job = await resolveCandidate(candidate, profile, prev);
+      const result = await resolveCandidate(candidate, profile, prev);
 
-      if (job?.skip === "no-portal") {
+      if (result?.skip === "no-portal") {
         await withLock(() => {
           noPortal++;
           done++;
@@ -377,8 +394,19 @@ async function main() {
         return;
       }
 
-      if (!job || job.matchScore < MIN_MATCH_SCORE) {
+      if (result?.skip === "no-match") {
         await withLock(() => {
+          if (result.fromCache) cacheHits++;
+          noMatch++;
+          done++;
+        });
+        return;
+      }
+
+      const job = result?.job ?? result;
+      if (!job?.matchScore || job.matchScore < MIN_MATCH_SCORE) {
+        await withLock(() => {
+          if (result?.fromCache) cacheHits++;
           noMatch++;
           done++;
         });
@@ -387,12 +415,14 @@ async function main() {
 
       await withLock(async () => {
         done++;
+        if (result?.fromCache) cacheHits++;
         if (!matchedKeys.has(key)) {
           matchedKeys.add(key);
           matched.push(job);
           if (!prev || classifyLink(prev.directLink) === "portal") resolvedCount++;
           await flushOutbox(matched);
-          console.log(`  ${candidate.company} → ${job.title.slice(0, 40)} (${job.matchScore}%)`);
+          const tag = result?.fromCache ? "缓存" : "新爬";
+          console.log(`  ${candidate.company} → ${job.title.slice(0, 40)} (${job.matchScore}%) [${tag}]`);
         }
       });
     } catch (e) {
@@ -412,9 +442,11 @@ async function main() {
 
   await flushOutbox(matched);
 
+  const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
   console.log(
-    `\n完成：Outbox ${matched.length} 条（≥${MIN_MATCH_SCORE} 分）；` +
-      `新匹配 ${resolvedCount}；跳过 ${skipped}；无门户 ${noPortal}；无匹配 ${noMatch}`,
+    `\n完成：Outbox ${matched.length} 条（≥${MIN_MATCH_SCORE} 分），耗时 ${elapsed}s；` +
+      `处理 ${deduped.length} 家；缓存命中 ${cacheHits}；新匹配 ${resolvedCount}；跳过 ${skipped}；` +
+      `无门户 ${noPortal}；官网无匹配 ${noMatch}`,
   );
 }
 

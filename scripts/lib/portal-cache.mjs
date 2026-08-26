@@ -88,9 +88,8 @@ export async function purgeExpiredPortalCaches() {
   return removed;
 }
 
-/** 读取有效缓存；过期则删除并返回 null */
+/** 读取有效缓存；过期则删除并返回 null（purge 仅在 resolve 启动时调用一次） */
 export async function loadPortalCache(resolvedLink) {
-  await purgeExpiredPortalCaches();
   const fp = await cachePath(resolvedLink);
   if (!fp) return null;
 
