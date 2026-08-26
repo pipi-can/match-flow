@@ -164,14 +164,19 @@ function zhiyeJobUrl(portalLink, job) {
 }
 
 function mokaJobUrl(orgId, siteId, jobId) {
-  return `https://app.mokahr.com/campus-recruitment/${orgId}/${siteId}?jobId=${jobId}`;
+  return `https://app.mokahr.com/campus-recruitment/${orgId}/${siteId}?jobId=${jobId}#/job/${jobId}`;
 }
 
 function normalizeMokaDirectLink(link) {
   const legacy = link.match(
-    /^(https:\/\/app\.mokahr\.com\/campus-recruitment\/[^/]+\/\d+)\/job\/([0-9a-f-]+)/i,
+    /^(https:\/\/app\.mokahr\.com\/campus-recruitment\/([^/]+)\/(\d+))\/job\/([0-9a-f-]+)/i,
   );
-  if (legacy) return `${legacy[1]}?jobId=${legacy[2]}`;
+  if (legacy) return mokaJobUrl(legacy[2], legacy[3], legacy[4]);
+
+  const bare = link.match(
+    /https:\/\/app\.mokahr\.com\/campus-recruitment\/([^/]+)\/(\d+)\?jobId=([0-9a-f-]+)/i,
+  );
+  if (bare && !/#\/job\//i.test(link)) return mokaJobUrl(bare[1], bare[2], bare[3]);
   return link;
 }
 
