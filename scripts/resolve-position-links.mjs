@@ -46,13 +46,26 @@ function classifyLink(url) {
   return "portal";
 }
 
+function titleKeywordRank(job, profile) {
+  const title = (job.title ?? "").toLowerCase();
+  let n = 0;
+  for (const tok of profile.targetTokens ?? []) {
+    if (title.includes(tok.toLowerCase())) n++;
+  }
+  return n;
+}
+
 function pickBest(positions, profile) {
   let best = null;
   for (const p of positions) {
     if (!isCampusJob(p)) continue;
     const scored = scoreJob(p, profile);
     if (scored.filtered || scored.score < MIN_MATCH_SCORE) continue;
-    if (!best || scored.score > best.score) best = { ...p, ...scored };
+    const rank = titleKeywordRank(p, profile);
+    const bestRank = best ? titleKeywordRank(best, profile) : -1;
+    if (!best || scored.score > best.score || (scored.score === best.score && rank > bestRank)) {
+      best = { ...p, ...scored };
+    }
   }
   return best;
 }
@@ -194,8 +207,13 @@ async function main() {
   }
 
   console.log(`二次解析：${candidates.length} 家公司（队列），目标：${profile.targetTokens.join(" / ")}`);
+  console.log(
+    `宏观画像：${profile.mainDirection}（${profile.confidence}）— ${profile.reason.slice(0, 80)}`,
+  );
+  console.log(`推荐方向：${profile.recommendations.primary.slice(0, 4).join("、")}`);
   console.log(`简历：${educationLabel(profile.resumeEducation)} · ${profile.school.name || "院校未识别"}（${profile.school.tier}）`);
-  console.log(`Outbox 仅保留 ≥${MIN_MATCH_SCORE} 分；过期缓存已清理 ${purged} 个；本地缓存 ${cacheFileCount} 个门户；并发 ${CONCURRENCY}`);
+  console.log(`匹配策略：方向一致即推荐，不卡具体技能；Outbox ≥${MIN_MATCH_SCORE} 分`);
+  console.log(`过期缓存已清理 ${purged} 个；本地缓存 ${cacheFileCount} 个门户；并发 ${CONCURRENCY}`);
 
   const deduped = [];
   const seen = new Set();
