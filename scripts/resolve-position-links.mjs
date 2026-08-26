@@ -115,7 +115,9 @@ function buildAnalysis(job, profile, score) {
   return `二次解析（${score}%）：${job.title}。${fullTag}${hitText}${dutyBrief ? `职责摘要：${dutyBrief}…` : ""}`;
 }
 
-function pickBest(positions, profile, minScore = 55) {
+const MIN_MATCH_SCORE = 60;
+
+function pickBest(positions, profile, minScore = MIN_MATCH_SCORE) {
   let best = null;
   for (const p of positions) {
     const score = scorePosition(p, profile);
@@ -170,6 +172,13 @@ async function resolveJob(job, profile) {
     job = { ...job, directLink: normalizeMokaDirectLink(job.directLink) };
   }
 
+  // 已是岗位直链且分数够高：不再重复爬
+  if (classifyLink(job.directLink) === "position" && (job.matchScore ?? 0) >= MIN_MATCH_SCORE) {
+    const pos = { title: job.title, duty: job.matchAnalysis, require: "" };
+    const valid = await isPositionLinkValid(job);
+    if (valid && passesEducation(pos, profile)) return job;
+  }
+
   if (classifyLink(job.directLink) === "position") {
     const pos = { title: job.title, duty: job.matchAnalysis, require: "" };
     const valid = await isPositionLinkValid(job);
@@ -178,24 +187,20 @@ async function resolveJob(job, profile) {
     job = { ...job, directLink: job.portalLink };
   }
 
-  const { matched, metaText } = await resolvePortal(portalLink, profile);
+  const { matched, metaText, crawl } = await resolvePortal(portalLink, profile);
 
-  if (!matched) {
-    const baseAnalysis = job.matchAnalysis.replace(/\s*【二次解析】.*$/, "");
-    return {
-      ...job,
-      portalLink,
-      matchAnalysis: `${baseAnalysis} 【二次解析】${metaText}，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「${job.title.replace(/（.*?）|\(.*?\)|2027.*|校招.*/g, "").trim()}」。`,
-    };
+  if (!matched || matched.matchScore < MIN_MATCH_SCORE) {
+    return null;
   }
 
   return {
     ...job,
-    portalLink,
+    portalLink: crawl?.resolvedLink ?? portalLink,
     title: matched.title,
     directLink: matched.directLink,
     matchScore: matched.matchScore,
     matchAnalysis: matched.matchAnalysis,
+    status: "new",
   };
 }
 
@@ -209,16 +214,27 @@ async function main() {
 
   const updated = [];
   let resolvedCount = 0;
+  let droppedNoMatch = 0;
   let droppedEducation = 0;
+  let skippedDone = 0;
 
   for (const job of outbox.jobs) {
     process.stdout.write(`  ${job.company} … `);
     const wasPortal = classifyLink(job.directLink) === "portal";
+
+    if (!wasPortal && (job.matchScore ?? 0) >= MIN_MATCH_SCORE) {
+      updated.push(job);
+      skippedDone++;
+      console.log("已匹配，跳过");
+      continue;
+    }
+
     try {
       const next = await resolveJob(job, profile);
       if (!next) {
-        droppedEducation++;
-        console.log("学历不符，已移除");
+        if (wasPortal) droppedNoMatch++;
+        else droppedEducation++;
+        console.log(wasPortal ? "读完全部 JD，无 ≥60 分岗位" : "学历不符/无效链接");
         continue;
       }
       updated.push(next);
@@ -227,10 +243,9 @@ async function main() {
         resolvedCount++;
         console.log(`→ ${next.title.slice(0, 40)} (${next.matchScore}%)`);
       } else if (!wasPortal) console.log("已是岗位直链");
-      else console.log("未匹配到具体岗位");
+      else console.log(`匹配 ${next.matchScore}%`);
     } catch (e) {
       console.log(`错误: ${e.message}`);
-      updated.push(job);
     }
   }
 
@@ -238,7 +253,10 @@ async function main() {
   outbox.updatedAt = new Date().toISOString();
   await writeFile(join(root, "data", "outbox.json"), JSON.stringify(outbox, null, 2));
 
-  console.log(`\n完成：${resolvedCount}/${updated.length} 条岗位直链；学历过滤移除 ${droppedEducation} 条`);
+  console.log(
+    `\n完成：${resolvedCount} 条新岗位直链；保留 ${updated.length} 条；` +
+      `跳过 ${skippedDone}；无匹配移除 ${droppedNoMatch}；学历等移除 ${droppedEducation}`,
+  );
 }
 
 main().catch((e) => {

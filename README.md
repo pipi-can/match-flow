@@ -48,8 +48,9 @@ Agent 会：
 ```bash
 node scripts/update-inbox-status.mjs running
 node scripts/update-site-status.mjs <siteId> processing
-node scripts/scan-sources.mjs          # 按 inbox 动态匹配汇总表
-node scripts/resolve-position-links.mjs # 二次解析：分层爬取（API→Playwright→HTML）
+node scripts/scan-sources.mjs          # Round 1：仅日期过滤，拉取全部公告 URL
+node scripts/import-candidates.mjs     # 全部新公司入库（不做关键词筛选）
+node scripts/resolve-position-links.mjs # Round 2：读完全部 JD 后匹配，≥60 分保留
 node scripts/update-site-status.mjs <siteId> done
 node scripts/update-inbox-status.mjs completed
 ```

@@ -1,6 +1,6 @@
 ---
 name: job-hunt-workflow
-description: 秋招岗位收集工作流。当用户在 Inbox 填写简历与收集网站并说「开始」时，读取 data/inbox.json，逐个网站浏览校招公告，筛选计算机相关岗位，将匹配结果写入 data/outbox.json。绝不代为投递简历。
+description: 秋招岗位收集工作流。汇总表仅按日期拉全量 URL，进官网读完全部 JD 后再匹配，避免漏公司。绝不代为投递简历。
 ---
 
 # 秋招岗位收集工作流
@@ -35,7 +35,7 @@ node scripts/clear-outbox.mjs
 扫描前确认 `resume.rawText` 与 `resume.targetRoles` 与当前用户一致；筛选关键词必须从 Inbox 动态提取，**禁止**写死「嵌入式」等固定方向。
 
 ```bash
-node scripts/scan-sources.mjs   # 已按 inbox 动态匹配
+node scripts/scan-sources.mjs   # 仅日期过滤，拉取全部公告 URL
 ```
 
 ## 第二步：逐个处理收集网站
@@ -43,78 +43,26 @@ node scripts/scan-sources.mjs   # 已按 inbox 动态匹配
 对每个 `status !== 'done'` 的 site：
 
 1. `node scripts/update-site-status.mjs <siteId> processing`
-2. 读取汇总数据。**不要**只对首页做 `WebFetch`/curl — 下列站点是 SPA，静态 HTML 里没有表格数据。
+2. 调用汇总 API，**仅按 `earliestPublishDate` 过滤**，不做 textMatch / 关键词筛选
+3. 将 ≥ 日期的**全部**公告 URL 写入 `scan-candidates.json`（含微信文章链接）
+4. `node scripts/import-candidates.mjs` — 全部新公司入库 outbox（`matchScore: 0`，待解析）
 
-   | 网站 | 正确数据源 | 说明 |
-   |------|-----------|------|
-   | **今日校招** `hahazhao.com` | `GET https://hahazhao.com/v1/recruitment/?page=1&page_size=20` | 无需登录，返回 JSON（`count`/`results[]`）。浏览器 DevTools 可能显示 `/x/1/` 路径，但 curl 实测可用的是 `/v1/` |
-   | **offer星球** `offer.gfjianli.com` | `GET https://api.gfjianli.com/api/c/resume/campusRecruitment?pageNum=1&pageSize=100` | 无需 Token，GET 即可。DevTools 可能显示 `/c1/` 路径（需 Token），匿名抓取用 `/c/` |
-   | **牛企直聘** | 浏览器打开 `site.url` 或页面内嵌数据 | 表格在页面 SSR/内嵌 JSON 中 |
+**原则：汇总表阶段不漏公司；匹配发生在读完官网全部 JD 之后。**
 
-   其他未知站点：优先用浏览器 DevTools 找 XHR/fetch 接口，再调 API；仍不行再用浏览器自动化。
-3. 解析汇总表中的公司条目
-3. **日期过滤**：跳过发布/更新日期早于 `earliestPublishDate` 的条目
-4. **行业过滤**：根据 `resume.targetRoles` 与 `resume.rawText` 判断主方向（如图像/IQ 评测、嵌入式、软件开发），只保留相关岗位；**跳过**房地产、纯销售等无关行业
-5. 对每个符合条件的公司，跟进其招聘公告：
-   - 若是 **直链**：进入校招官网/招聘页
-   - 若是 **微信公众号文章**：打开文章，找内嵌链接或二维码指向的官网
-   - 若是 **二维码**：解码或从文章正文中找到等价 URL 后进入官网
-6. **进入官网后不要停在首页**：点进校招/社招/实习生等卡片或列表入口，逐条打开岗位详情页
-7. **阅读完整 JD**（职责 + 任职要求），与 `resume.rawText` 及 `resume.targetRoles` 比对
-8. 在官网查找 **开启/发布日期 ≥ earliestPublishDate** 且在招的校招岗位
-9. **直链规则**：
-   - `directLink` 优先填**具体岗位**投递页（能一点就开 JD/投递的那条）
-   - 汇总表只有公司校招首页时，填门户链接，并在 `matchAnalysis` 注明「进官网搜索：XXX」
-   - 只有牛企直聘等源带 `job-xxx` 条目页时，才容易拿到岗位级链接；offer星球/今日校招 API 通常只有公司入口
-   - `sourceUrl` 填收集网站公告页，与 `directLink` 分开
-
-### 匹配度标准（按 Inbox 主方向调整）
-
-| 主方向（来自简历） | 高匹配岗位示例 |
-|-------------------|----------------|
-| 图像 / IQ / 影像评测 | 图像评测、Camera/IQ 测试、ISP 验证、光学测试、画质工程师 |
-| 上位机 / Qt / 工控 | 上位机开发、Qt、C# WPF、工业软件 |
-| 嵌入式 Linux | 嵌入式软件、BSP、驱动、Linux 应用 |
-| 通用软件开发 | 后端/客户端、Java/C++/Go |
-
-匹配度 `matchScore`：0–100，≥60 才写入 Outbox；`matchAnalysis` 必须引用**当前**简历中的具体经历，不得复制上一份用户的分析。
-
-**学历过滤**：从 `resume.rawText` 推断最高学历（本科/硕士等）。岗位 JD 或标题明确要求更高学历（如「光学评测-硕士」「硕士及以上学历」）时，**不写入 Outbox**。
-
-## 第三步：写入 Outbox
-
-每条匹配岗位字段（`MatchedJob`）：
-
-```json
-{
-  "id": "<uuid>",
-  "company": "公司名",
-  "title": "岗位名称",
-  "directLink": "岗位或投递页直链（必须为企业官方校招/网申系统，如 zhiye.com、hotjob.cn、career.xx.com；禁止填牛企直聘链接）",
-  "publishDate": "YYYY-MM-DD",
-  "matchScore": 85,
-  "matchAnalysis": "2-4 句：为何匹配/不匹配要点",
-  "sourceSiteId": "<inbox site id>",
-  "sourceSiteName": "收集网站名称",
-  "sourceUrl": "来源公告 URL（牛企直聘等收集网站的条目页，与 directLink 分开）",
-  "location": "城市（可选）",
-  "department": "部门（可选）",
-  "createdAt": "<ISO>",
-  "status": "new"
-}
-```
-
-写入方式（任选）：
+## 第三步：二次解析（读完全部 JD 后再匹配）
 
 ```bash
-node scripts/add-job.mjs '{"company":"...","title":"...", ...}'
+node scripts/import-candidates.mjs      # 汇总表全部新公司 → outbox
+node scripts/resolve-position-links.mjs # 进每个官网读全部 JD，≥60 分才保留
 ```
 
-或 `POST /api/outbox` with `{ "action": "add", "job": {...} }`
+- 进入官网各招聘入口，拉取**全部**在招岗位 JD（API → Playwright → HTML）
+- 用完整 JD 与简历打分；**仅 ≥60 分保留在 Outbox**，其余移除
+- 已是岗位直链且 ≥60 分的条目跳过重复爬取
 
-**禁止**：点击投递、填写申请表、代用户登录任何招聘系统。
+## 第四步：写入 Outbox（由脚本自动完成）
 
-## 第四步：二次解析（岗位直链）
+匹配岗位字段见 `MatchedJob` 结构；`matchScore` ≥60 才保留。
 
 对 Outbox 中 `directLink` 仅为**校招门户**的条目，按**分层策略**进入官网拉取完整 JD：
 
@@ -132,7 +80,7 @@ node scripts/resolve-position-links.mjs
 
 站点配置见 `scripts/lib/site-config.json`（门户别名、是否启用浏览器层等）。例如 `hr.vivo.com` 会别名到 `vivocareer.zhiye.com` 再调北森 API。
 
-无法解析的条目保留门户链接，并在 `matchAnalysis` 注明所用层级与候选数量。
+无法解析或无 ≥60 分岗位的条目从 Outbox 移除（汇总表已记录在 scan-candidates.json）。
 
 ## 第五步：更新状态
 
