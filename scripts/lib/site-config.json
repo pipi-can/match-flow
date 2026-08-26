@@ -1,0 +1,68 @@
+{
+  "aliases": {
+    "hr.vivo.com": "https://vivocareer.zhiye.com/campus",
+    "jobs.hisense.com": "https://jobs.hisense.com/campus",
+    "campushr.hikvision.com": "https://campushr.hikvision.com/campus",
+    "job.dahuatech.com": "https://job.dahuatech.com/campus",
+    "hr.reolink.com.cn": "https://hr.reolink.com.cn/campus",
+    "gcoreinc.hotjob.cn": "https://gcoreinc.hotjob.cn/wt/gcore/mobweb/v1/home"
+  },
+  "sites": {
+    "vivocareer.zhiye.com": {
+      "type": "beisen",
+      "listApi": "JobAd",
+      "portalId": "903cbcbf-4898-46e1-817c-da522a9752b1"
+    },
+    "transsion.zhiye.com": { "type": "beisen", "listApi": "JobAd" },
+    "yongxinbj.zhiye.com": { "type": "beisen", "listApi": "JobAd" },
+    "dearsamsung.zhiye.com": { "type": "beisen", "listApi": "JobAd" },
+    "goertek.zhiye.com": {
+      "type": "beisen-legacy",
+      "browserFallback": true,
+      "note": "旧版北森门户，JobAd API 不可用"
+    },
+    "campushr.hikvision.com": {
+      "type": "spa",
+      "browserFallback": true,
+      "listPath": "/campus",
+      "waitSelector": "[class*='job'], [class*='position'], .recruit-list"
+    },
+    "job.dahuatech.com": {
+      "type": "spa",
+      "browserFallback": true,
+      "listPath": "/campus"
+    },
+    "hr.reolink.com.cn": {
+      "type": "spa",
+      "browserFallback": true,
+      "listPath": "/campus"
+    },
+    "gcoreinc.hotjob.cn": {
+      "type": "hotjob",
+      "browserFallback": true
+    },
+    "career.anker.com.cn": {
+      "type": "spa",
+      "browserFallback": true,
+      "listPath": "/universities/recruitment/new/?channel=campus"
+    },
+    "join.tplinkglobal.com": {
+      "type": "spa",
+      "browserFallback": true,
+      "listPath": "/campus"
+    },
+    "campus.allwinnertech.com": {
+      "type": "spa",
+      "browserFallback": true
+    },
+    "career.kgtl.com.cn": {
+      "type": "spa",
+      "browserFallback": true
+    }
+  },
+  "defaults": {
+    "requestDelayMs": 2000,
+    "browserTimeoutMs": 25000,
+    "htmlFallback": true
+  }
+}

@@ -116,21 +116,23 @@ node scripts/add-job.mjs '{"company":"...","title":"...", ...}'
 
 ## 第四步：二次解析（岗位直链）
 
-对 Outbox 中 `directLink` 仅为**校招门户**的条目，**进入官网各招聘入口卡片/频道**，拉取**完整 JD** 后比对：
+对 Outbox 中 `directLink` 仅为**校招门户**的条目，按**分层策略**进入官网拉取完整 JD：
 
 ```bash
 node scripts/resolve-position-links.mjs
 ```
 
-脚本行为（`scripts/lib/portal-crawl.mjs` + `resolve-position-links.mjs`）：
+### 分层爬取策略（`scripts/lib/portal-resolver.mjs`）
 
-1. 读取 `data/inbox.json` 简历画像
-2. **进入官网**，不要停在首页，也**不限北森/Moka**：
-   - 北森/Moka：优先调 API 拉完整 JD（快且准）
-   - **所有官网**：读 HTML 源码、提取链接、BFS 跟链（同域），逐页提取「工作职责/任职要求」
-   - 合并 API + 源码两路候选，用完整 JD 与简历打分，选最佳岗位
+| 层级 | 手段 | 适用场景 |
+|------|------|----------|
+| **1. API 优先** | 北森 `JobAd`/`Position` API、Moka `/api/outer/ats-apply/*` | zhiye.com、mokahr.com 等 |
+| **2. 浏览器自动化** | Playwright + 路由拦截 JSON + DOM 提取 | SPA（vivo/海康/大华/hotjob 等） |
+| **3. HTML 跟链** | BFS 读源码、提取 JD | API/浏览器均无结果时的兜底 |
 
-无法 API 拉取的站点保留门户链接，并在 `matchAnalysis` 注明需站内搜索。
+站点配置见 `scripts/lib/site-config.json`（门户别名、是否启用浏览器层等）。例如 `hr.vivo.com` 会别名到 `vivocareer.zhiye.com` 再调北森 API。
+
+无法解析的条目保留门户链接，并在 `matchAnalysis` 注明所用层级与候选数量。
 
 ## 第五步：更新状态
 

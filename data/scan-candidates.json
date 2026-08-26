@@ -39,14 +39,26 @@
     "matchScore": 63
   },
   {
-    "company": "全志科技",
-    "title": "万物AI，芯创未来 | 全志科技2027届校园招聘正式启动！",
-    "directLink": "https://campus.allwinnertech.com",
-    "publishDate": "2026-08-01",
+    "company": "海目星",
+    "title": "海目星2027届全球校园招聘正式启动！",
+    "directLink": "https://app.mokahr.com/campus-recruitment/hyms",
+    "publishDate": "2026-08-25",
     "sourceSiteId": "1787640066358-2tgsd4i",
     "sourceSiteName": "今日校招",
-    "sourceUrl": "https://mp.weixin.qq.com/s/iCHJd4mkpaJCZz-noyeH9A",
-    "location": "珠海、深圳、西安、上海、成都、横琴、广州、香港",
+    "sourceUrl": "https://mp.weixin.qq.com/s/Bj2XUqfC1qjQfa1gqhYvaw?scene=1&click_id=1894088803",
+    "location": "深圳、江门、常州、成都、宿迁、全国各地、海外",
+    "department": "科技/制造",
+    "matchScore": 63
+  },
+  {
+    "company": "TCL华星",
+    "title": "TCL华星2027届秋季校园招聘正式启动！",
+    "directLink": "https://campus.tcl.com/",
+    "publishDate": "2026-08-25",
+    "sourceSiteId": "1787640066358-2tgsd4i",
+    "sourceSiteName": "今日校招",
+    "sourceUrl": "https://mp.weixin.qq.com/s/FyDVpyQF8-_bdqe4FW1FaA?scene=1&click_id=195971974",
+    "location": "深圳、广州、武汉、惠州、苏州、福州、中国香港、中国台湾、印度、越南、美国、新加坡、日本、韩国、德国",
     "department": "科技/制造",
     "matchScore": 63
   },
@@ -59,18 +71,6 @@
     "sourceSiteName": "今日校招",
     "sourceUrl": "https://mp.weixin.qq.com/s/vJ36SxJ9aZ3OU6sWzKW7TA",
     "location": "未明确",
-    "department": "科技/制造",
-    "matchScore": 63
-  },
-  {
-    "company": "海信集团",
-    "title": "海信集团2027届全球校园招聘正式启动！",
-    "directLink": "https://jobs.hisense.com",
-    "publishDate": "2026-08-21",
-    "sourceSiteId": "1787640066358-2tgsd4i",
-    "sourceSiteName": "今日校招",
-    "sourceUrl": "https://mp.weixin.qq.com/s/wFH5K2T0-a98aVxBw0JX2w",
-    "location": "青岛、顺德、江门、武汉、上海、天津、深圳、长沙、厦门、杭州、北京、扬州、香港及海外",
     "department": "科技/制造",
     "matchScore": 63
   },
@@ -119,18 +119,6 @@
     "sourceSiteName": "今日校招",
     "sourceUrl": "https://mp.weixin.qq.com/s/ldobKcbGq5M3sKGWcLTpUQ",
     "location": "深圳、成都、全国（仅限营销类岗位）",
-    "department": "科技/制造",
-    "matchScore": 63
-  },
-  {
-    "company": "安克创新",
-    "title": "安克创新2027届全球校园招聘正式启动！",
-    "directLink": "https://career.anker.com.cn/universities/recruitment/new/?channel=campus",
-    "publishDate": "2026-08-18",
-    "sourceSiteId": "1787640066358-2tgsd4i",
-    "sourceSiteName": "今日校招",
-    "sourceUrl": "https://mp.weixin.qq.com/s/cMFy5N9VhC1ASIPbnPdl8w",
-    "location": "深圳、长沙、北京、苏州、上海、杭州、西安、美国、加拿大、澳大利亚、迪拜、德国、土耳其、瑞典、法国、巴西、荷兰",
     "department": "科技/制造",
     "matchScore": 63
   },
@@ -195,30 +183,6 @@
     "matchScore": 63
   },
   {
-    "company": "唯捷创芯",
-    "title": "唯捷创芯2027届校招正式开启",
-    "directLink": "https://app.mokahr.com/campus-recruitment/vanchip/47239",
-    "publishDate": "2026-08-14",
-    "sourceSiteId": "1787640066358-2tgsd4i",
-    "sourceSiteName": "今日校招",
-    "sourceUrl": "https://mp.weixin.qq.com/s/zBcjwsYvVE13W9iiTvL9Iw",
-    "location": "上海、成都、深圳、天津、苏州、北京",
-    "department": "科技/制造",
-    "matchScore": 63
-  },
-  {
-    "company": "TP-Link联洲",
-    "title": "TP-Link联洲2027届秋季校园招聘启动！",
-    "directLink": "https://join.tplinkglobal.com/campus",
-    "publishDate": "2026-08-14",
-    "sourceSiteId": "1787640066358-2tgsd4i",
-    "sourceSiteName": "今日校招",
-    "sourceUrl": "https://mp.weixin.qq.com/s/Lb7nCTXvabenKKjK0E6SRA",
-    "location": "深圳、成都、上海、东莞、海外",
-    "department": "科技/制造",
-    "matchScore": 63
-  },
-  {
     "company": "联合电子",
     "title": "联合电子2027校园招聘正式启动",
     "directLink": "https://campus.51job.com/uaes2027",
@@ -240,6 +204,66 @@
     "sourceUrl": "https://mp.weixin.qq.com/s/SiVTThdNuPY2ELuvPma-WA",
     "location": "深圳、武汉、成都",
     "department": "互联网/IT",
+    "matchScore": 63
+  },
+  {
+    "company": "德州仪器",
+    "title": "德州仪器2027届秋季校园招聘全面开启",
+    "directLink": "https://app.mokahr.com/su/vjlqkz",
+    "publishDate": "2026-08-05",
+    "sourceSiteId": "1787640066358-2tgsd4i",
+    "sourceSiteName": "今日校招",
+    "sourceUrl": "https://mp.weixin.qq.com/s/Ku2F3j9dDIN442SvduQyPQ",
+    "location": "上海市、成都市、深圳市、苏州市、北京市、广州市、杭州市",
+    "department": "科技/制造",
+    "matchScore": 63
+  },
+  {
+    "company": "汇顶科技",
+    "title": "汇顶科技2027届校园招聘正式启动！",
+    "directLink": "https://goodix.zhiye.com/Campus",
+    "publishDate": "2026-08-06",
+    "sourceSiteId": "1787640066358-2tgsd4i",
+    "sourceSiteName": "今日校招",
+    "sourceUrl": "https://mp.weixin.qq.com/s/FvMtfoceKms_AybARXQ2qA",
+    "location": "深圳、上海、成都、武汉",
+    "department": "科技/制造",
+    "matchScore": 63
+  },
+  {
+    "company": "帝奥微",
+    "title": "帝奥微(688381)2027届校园招聘正式启动！",
+    "directLink": "https://dioo.zhiye.com/campus",
+    "publishDate": "2026-08-06",
+    "sourceSiteId": "1787640066358-2tgsd4i",
+    "sourceSiteName": "今日校招",
+    "sourceUrl": "https://mp.weixin.qq.com/s/ACbQb70nfxsiXdxYMmLb9Q",
+    "location": "南通、武汉、上海、苏州、深圳、杭州",
+    "department": "科技/制造",
+    "matchScore": 63
+  },
+  {
+    "company": "鸿擎科技",
+    "title": "鸿擎科技2027全球校园招聘",
+    "directLink": "https://qcnhg4ksaiwt.jobs.feishu.cn/257870/m",
+    "publishDate": "2026-08-07",
+    "sourceSiteId": "1787640066358-2tgsd4i",
+    "sourceSiteName": "今日校招",
+    "sourceUrl": "https://mp.weixin.qq.com/s/4svCd92dwHtxJtDbKDvkcg",
+    "location": "北京、上海、雄安、西安、深圳",
+    "department": "卫星",
+    "matchScore": 63
+  },
+  {
+    "company": "联想",
+    "title": "联想2027校园招聘全面启动！",
+    "directLink": "https://talent.lenovo.com.cn",
+    "publishDate": "2026-08-05",
+    "sourceSiteId": "1787640066358-2tgsd4i",
+    "sourceSiteName": "今日校招",
+    "sourceUrl": "https://mp.weixin.qq.com/s/d_yzv-jqsiFhvXBzqa0CNQ",
+    "location": "北京/天津/深圳/上海/武汉/成都/合肥苏州/重庆/杭州/济南/哈尔滨等",
+    "department": "科技/制造",
     "matchScore": 63
   }
 ]

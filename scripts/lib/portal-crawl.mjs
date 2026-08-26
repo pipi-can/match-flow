@@ -64,20 +64,96 @@ function splitMokaDescription(text) {
   return { duty: dutyPart, require: reqPart };
 }
 
+/** 从 HTML 提取北森 BSGlobal（portalId、Pages 等） */
+export function parseBSGlobal(html) {
+  const m = html.match(/var BSGlobal = (\{[\s\S]*?\});(?:\s*<\/script>|\s*$)/);
+  if (!m) return null;
+  try {
+    return JSON.parse(m[1]);
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchZhiyeBSGlobal(portalLink) {
+  const base = normalizeUrl(portalLink);
+  const origin = new URL(base).origin;
+  for (const path of ["/campus", "/custom/campus", "/social", "/intern", ""]) {
+    try {
+      const res = await fetch(`${origin}${path || "/"}`, { headers: UA });
+      const bg = parseBSGlobal(await res.text());
+      if (bg?.PortalId) return { ...bg, origin, host: new URL(base).host };
+    } catch {
+      /* skip */
+    }
+  }
+  return null;
+}
+
+/** 新版北森门户 Position API（部分站点可用） */
+export async function fetchZhiyePositionList(host, portalId, opts = {}) {
+  const { businessType = 2, pageSize = 50 } = opts;
+  const all = [];
+  const seen = new Set();
+
+  for (let pageIndex = 1; pageIndex <= 40; pageIndex++) {
+    const res = await fetch(`https://${host}/api/Position/GetPositionList`, {
+      method: "POST",
+      headers: { ...UA, "Content-Type": "application/json", Referer: `https://${host}/campus` },
+      body: JSON.stringify({
+        portalId,
+        pageType: 2,
+        businessType,
+        pageIndex,
+        pageSize,
+      }),
+    });
+    const text = await res.text();
+    if (!text.startsWith("{")) break;
+    let json;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      break;
+    }
+    const batch = json.Data ?? json.data ?? [];
+    if (!batch.length) break;
+
+    for (const j of batch) {
+      const id = j.PositionId ?? j.positionId ?? j.Id ?? j.id;
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      all.push({
+        id,
+        jobAdId: j.JobAdId ?? j.jobAdId,
+        categoryId: String(j.CategoryId ?? j.categoryId ?? "1"),
+        title: j.PositionName ?? j.positionName ?? j.JobAdName ?? j.title ?? "",
+        duty: j.Duty ?? j.duty ?? j.JobDescription ?? "",
+        require: j.Require ?? j.require ?? j.Qualification ?? "",
+        education: j.Degree ?? j.degree ?? j.Education ?? "",
+      });
+    }
+    const total = json.Count ?? json.total;
+    if (typeof total === "number" && all.length >= total) break;
+    if (batch.length < pageSize) break;
+  }
+  return all;
+}
+
 /** 解析北森门户 BSGlobal，找出可进入的职位列表入口 */
 export async function discoverZhiyeSections(portalLink) {
   const base = normalizeUrl(portalLink);
   const host = new URL(base).host;
   const origin = new URL(base).origin;
-
   const entryPaths = new Set(["/campus/jobs", "/social/jobs", "/intern/jobs", "/jobs"]);
+  let portalId = null;
+
   for (const path of ["/campus", "/social", "/intern", "/custom/campus", ""]) {
     try {
       const res = await fetch(`${origin}${path || "/"}`, { headers: UA });
-      const html = await res.text();
-      const m = html.match(/var BSGlobal = (\{.*?\});/s);
-      if (!m) continue;
-      const bg = JSON.parse(m[1]);
+      const bg = parseBSGlobal(await res.text());
+      if (!bg) continue;
+      portalId = portalId ?? bg.PortalId ?? null;
       for (const p of bg.Pages ?? []) {
         if (p.PageType !== 2 && p.PageType !== 5) continue;
         const code = (p.Code ?? "").replace(/List$/i, "");
@@ -91,24 +167,19 @@ export async function discoverZhiyeSections(portalLink) {
     }
   }
 
-  return {
-    host,
-    origin,
-    portalLink: base,
-    entryPaths: [...entryPaths],
-  };
+  return { host, origin, portalLink: base, entryPaths: [...entryPaths], portalId };
 }
 
 export async function fetchZhiyeJobList(host, opts = {}) {
-  const { categoryId = "", keyword = "", pageSize = 50 } = opts;
+  const { categoryId = "", keyword = "", pageSize = 20 } = opts;
   const all = [];
   const seen = new Set();
   let total = null;
 
-  for (let page = 1; page <= 40; page++) {
+  for (let page = 0; page <= 40; page++) {
     const res = await fetch(`https://${host}/api/Jobad/GetJobAdPageList`, {
       method: "POST",
-      headers: { ...UA, "Content-Type": "application/json" },
+      headers: { ...UA, "Content-Type": "application/json", Referer: `https://${host}/campus` },
       body: JSON.stringify({
         PageIndex: page,
         PageSize: pageSize,
@@ -290,13 +361,21 @@ export function mokaJobUrl(orgId, siteId, jobId) {
 /**
  * 进入北森门户各入口，拉取全部在招岗位；JD 不完整则进详情页 API 补全。
  */
-export async function crawlZhiyePortal(portalLink, { titleFilter = null, enrichIncomplete = true } = {}) {
-  const { host, entryPaths } = await discoverZhiyeSections(portalLink);
+export async function crawlZhiyePortal(
+  portalLink,
+  { titleFilter = null, enrichIncomplete = true, portalId: configPortalId = null } = {},
+) {
+  const { host, entryPaths, portalId: discoveredPortalId } = await discoverZhiyeSections(portalLink);
+  const portalId = configPortalId ?? discoveredPortalId;
   const seen = new Map();
 
-  // 汇总各入口；列表 API CategoryId 为空时通常已含全部频道，入口主要用于日志/兜底
   const list = await fetchZhiyeJobList(host);
   for (const j of list) seen.set(j.id, j);
+
+  if (!seen.size && portalId) {
+    const posList = await fetchZhiyePositionList(host, portalId);
+    for (const j of posList) seen.set(j.id, j);
+  }
 
   const jobs = [];
   for (const job of seen.values()) {
@@ -305,7 +384,7 @@ export async function crawlZhiyePortal(portalLink, { titleFilter = null, enrichI
     jobs.push(full);
   }
 
-  return { type: "zhiye", host, entryPaths, jobs };
+  return { type: "zhiye", host, entryPaths, portalId, jobs, apiLayer: seen.size ? (list.length ? "JobAd" : "Position") : "none" };
 }
 
 /**

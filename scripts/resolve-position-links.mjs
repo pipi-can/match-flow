@@ -11,17 +11,12 @@ import {
   isEducationEligible,
 } from "./lib/education.mjs";
 import {
-  detectPortalType,
   normalizeUrl,
-  crawlZhiyePortal,
-  crawlMokaPortal,
-  zhiyeJobUrl,
-  mokaJobUrl,
   normalizeMokaDirectLink,
   isZhiyeJobLinkOpen,
   isMokaJobLinkOpen,
 } from "./lib/portal-crawl.mjs";
-import { crawlHtmlPortal, mergeJobCandidates } from "./lib/portal-html-crawl.mjs";
+import { resolvePortalJobs, formatCrawlMeta } from "./lib/portal-resolver.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -132,45 +127,32 @@ function pickBest(positions, profile, minScore = 55) {
   return best;
 }
 
-async function collectApiJobs(portalLink, portalType) {
-  const jobs = [];
-  if (portalType === "zhiye") {
-    const { jobs: list } = await crawlZhiyePortal(portalLink, { titleFilter: null });
-    for (const j of list) {
-      jobs.push({ ...j, directLink: zhiyeJobUrl(portalLink, j) });
-    }
-  } else if (portalType === "moka") {
-    const crawled = await crawlMokaPortal(portalLink, { titleFilter: null });
-    for (const j of crawled?.jobs ?? []) {
-      jobs.push({
-        ...j,
-        directLink: mokaJobUrl(crawled.orgId, crawled.siteId, j.id),
-      });
-    }
-  }
-  return jobs;
-}
-
 async function resolvePortal(portalLink, profile) {
-  const portalType = detectPortalType(portalLink);
-  const apiJobs = await collectApiJobs(portalLink, portalType);
-  const { jobs: htmlJobs, pagesVisited } = await crawlHtmlPortal(portalLink);
-  const merged = mergeJobCandidates(apiJobs, htmlJobs);
-  const best = pickBest(merged, profile);
-  if (!best) return null;
+  const crawl = await resolvePortalJobs(portalLink);
+  const best = pickBest(crawl.merged, profile);
+  const metaText = formatCrawlMeta(crawl);
+
+  if (!best) {
+    return { matched: null, crawl, metaText };
+  }
 
   return {
-    title: best.title,
-    directLink: best.directLink ?? portalLink,
-    matchScore: best.score,
-    matchAnalysis: `${buildAnalysis(best, profile, best.score)}（源码爬取 ${pagesVisited} 页，候选 ${merged.length} 条）`,
-    crawlMeta: {
-      portalType,
-      pagesVisited,
-      candidates: merged.length,
-      apiJobs: apiJobs.length,
-      htmlJobs: htmlJobs.length,
+    matched: {
+      title: best.title,
+      directLink: best.directLink ?? crawl.resolvedLink,
+      matchScore: best.score,
+      matchAnalysis: `${buildAnalysis(best, profile, best.score)}（${metaText}，候选 ${crawl.merged.length} 条）`,
+      crawlMeta: {
+        resolvedLink: crawl.resolvedLink,
+        portalType: crawl.portalType,
+        primaryLayer: crawl.primaryLayer,
+        layers: crawl.layers,
+        candidates: crawl.merged.length,
+        aliasUsed: crawl.aliasUsed,
+      },
     },
+    crawl,
+    metaText,
   };
 }
 
@@ -196,24 +178,24 @@ async function resolveJob(job, profile) {
     job = { ...job, directLink: job.portalLink };
   }
 
-  const result = await resolvePortal(portalLink, profile);
+  const { matched, metaText } = await resolvePortal(portalLink, profile);
 
-  if (!result) {
+  if (!matched) {
     const baseAnalysis = job.matchAnalysis.replace(/\s*【二次解析】.*$/, "");
     return {
       ...job,
       portalLink,
-      matchAnalysis: `${baseAnalysis} 【二次解析】已爬取官网源码跟链，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「${job.title.replace(/（.*?）|\(.*?\)|2027.*|校招.*/g, "").trim()}」。`,
+      matchAnalysis: `${baseAnalysis} 【二次解析】${metaText}，暂未匹配到符合学历与方向的具体岗位，请进校招入口搜索「${job.title.replace(/（.*?）|\(.*?\)|2027.*|校招.*/g, "").trim()}」。`,
     };
   }
 
   return {
     ...job,
     portalLink,
-    title: result.title,
-    directLink: result.directLink,
-    matchScore: result.matchScore,
-    matchAnalysis: result.matchAnalysis,
+    title: matched.title,
+    directLink: matched.directLink,
+    matchScore: matched.matchScore,
+    matchAnalysis: matched.matchAnalysis,
   };
 }
 
