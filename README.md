@@ -49,12 +49,22 @@ Agent 会：
 node scripts/update-inbox-status.mjs running
 node scripts/update-site-status.mjs <siteId> processing
 node scripts/scan-sources.mjs          # 按 inbox 动态匹配汇总表
-node scripts/resolve-position-links.mjs # 二次解析：进网申系统匹配具体岗位 JD
+node scripts/resolve-position-links.mjs # 二次解析：分层爬取（API→Playwright→HTML）
 node scripts/update-site-status.mjs <siteId> done
 node scripts/update-inbox-status.mjs completed
 ```
 
 详细流程见 [.cursor/skills/job-hunt-workflow/SKILL.md](.cursor/skills/job-hunt-workflow/SKILL.md)。
+
+### 二次解析分层策略
+
+站点配置：`scripts/lib/site-config.json`（门户别名、是否启用浏览器层）
+
+| 层级 | 实现 | 说明 |
+|------|------|------|
+| 1 API | `portal-crawl.mjs` | 北森 JobAd/Position、Moka 详情 API |
+| 2 浏览器 | `portal-browser-crawl.mjs` | Playwright 拦截 XHR + DOM 提取（SPA） |
+| 3 HTML | `portal-html-crawl.mjs` | 源码 BFS 跟链兜底 |
 
 ## 技术栈
 
