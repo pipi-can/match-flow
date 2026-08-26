@@ -13,8 +13,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/dNo9Doxbp22-nhdVtSvDTg",
       "location": "上海、重庆、深圳、海外",
       "department": "科技/制造",
-      "id": "538bd380-1764-4c3b-b4ce-dbe5b06beedf",
-      "createdAt": "2026-08-26T08:22:54.183Z",
+      "id": "7aa83220-8f4a-4cc5-a7ff-2b3a8116acc3",
+      "createdAt": "2026-08-26T08:27:34.859Z",
       "status": "new"
     },
     {
@@ -30,8 +30,42 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/Ku2F3j9dDIN442SvduQyPQ",
       "location": "上海市、成都市、深圳市、苏州市、北京市、广州市、杭州市",
       "department": "科技/制造",
-      "id": "7b0f9d21-4638-4d36-adfb-04da180d8143",
-      "createdAt": "2026-08-26T08:23:17.390Z",
+      "id": "6c815d6c-758d-489d-94d7-4d412de91074",
+      "createdAt": "2026-08-26T08:27:59.529Z",
+      "status": "new"
+    },
+    {
+      "company": "英伟达",
+      "title": "【2027校园招聘】芯片架构工程师 （GPU/视频编解码/安全计算/图像处理/深度学习等多方向）",
+      "directLink": "https://app.mokahr.com/campus-recruitment/nvidia/47111?jobId=2de57013-b2a9-40ab-b24c-3abab6c6622d#/job/2de57013-b2a9-40ab-b24c-3abab6c6622d",
+      "portalLink": "https://app.mokahr.com/campus-recruitment/nvidia/47111?locale=zh-CN#/",
+      "publishDate": "2026-07-20",
+      "matchScore": 76,
+      "matchAnalysis": "二次解析（76%·高匹配）：【2027校园招聘】芯片架构工程师 （GPU/视频编解码/安全计算/图像处理/深度学习等多方向）。已读完整 JD。硬性技能 2/2（100%）。职责摘要：招聘方向： 方向一： 视频编解码 / AI 视频处理架构师（Video codec/ AI Video processing Architect） 方向二： 加解密 / CPU 安全架构师（Encry…（缓存 31 条，候选 31 条）",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/OJ5caR40_WDWbyDHPuQtPg",
+      "location": "北京/上海/深圳",
+      "department": "科技/制造",
+      "id": "034b8cac-1fe5-41e6-ae35-7da5b6040053",
+      "createdAt": "2026-08-26T08:28:15.413Z",
+      "status": "new"
+    },
+    {
+      "company": "影石",
+      "title": "影像软件工程师-2027校招",
+      "directLink": "https://arashivision.jobs.feishu.cn/campus/position/7664446037495925035/detail",
+      "portalLink": "https://arashivision.jobs.feishu.cn/campus",
+      "publishDate": "2026-07-22",
+      "matchScore": 76,
+      "matchAnalysis": "二次解析（76%·高匹配）：影像软件工程师-2027校招。硬性技能 1/1（100%）。（别名→arashivision.jobs.feishu.cn，浏览器 23 条，候选 13 条）",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/GZmXkrq_P2aB35s6nPOmiA",
+      "location": "深圳/上海/珠海",
+      "department": "互联网/IT",
+      "id": "b1e102b5-79df-426b-9c09-ac21cac2cc64",
+      "createdAt": "2026-08-26T08:28:23.318Z",
       "status": "new"
     },
     {
@@ -47,8 +81,8 @@
       "sourceUrl": "https://hr.vivo.com/wt/vivo/web/index/CompvivoPagerecruit_School",
       "location": "东莞、深圳、南京、上海、杭州、北京、西安、重庆、海外",
       "department": "科技/制造",
-      "id": "841ed46e-bd88-407b-8e95-6ec61bf4490e",
-      "createdAt": "2026-08-26T08:23:09.296Z",
+      "id": "f0378932-702f-4347-a2d1-5cb1c971a6fa",
+      "createdAt": "2026-08-26T08:27:51.658Z",
       "status": "new"
     },
     {
@@ -64,8 +98,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/zf_IvDtU96nuU2odetseig",
       "location": "宁波、佛山、广州、深圳、无锡、大连、合肥、东亚区、南亚区、东南亚区、美洲区、欧洲区、中东非区",
       "department": "科技/制造",
-      "id": "46c7134f-b777-4bce-8815-e5fe25d482ff",
-      "createdAt": "2026-08-26T08:22:54.188Z",
+      "id": "080e91bf-e711-4c62-866f-acb59c1cc26f",
+      "createdAt": "2026-08-26T08:27:34.864Z",
       "status": "new"
     },
     {
@@ -81,10 +115,27 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/E7CauToXzoge-ZTssUQP_w",
       "location": "未明确",
       "department": "科技/制造",
-      "id": "10b7b916-beb6-4aec-8fea-941e2273eb22",
-      "createdAt": "2026-08-26T08:23:12.433Z",
+      "id": "1b9e1dee-069a-4e62-9a4c-7a26791655e1",
+      "createdAt": "2026-08-26T08:27:53.506Z",
+      "status": "new"
+    },
+    {
+      "company": "沐曦股份",
+      "title": "软件测试工程师-上海",
+      "directLink": "https://app.mokahr.com/campus-recruitment/metax-tech/58131?jobId=c876b59c-5a37-4e3c-8313-e14246ee050c#/job/c876b59c-5a37-4e3c-8313-e14246ee050c",
+      "portalLink": "https://app.mokahr.com/campus-recruitment/metax-tech/58131?locale=zh-CN#/",
+      "publishDate": "2026-07-31",
+      "matchScore": 68,
+      "matchAnalysis": "二次解析（68%·中等匹配）：软件测试工程师-上海。已读完整 JD。硬性技能 4/4（100%）；加分项 0/1。职责摘要：岗位职责： 1.通用GPU相关的软件测试，包括驱动，SDK，AI应用等。 2.搭建测试环境以满足功能，性能和集成测试的需求。 3.制定测试计划，撰写和执行测试用例，生成测试报告 4.在不同型号的服务器…（缓存 100 条，候选 97 条）",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/A8SsSL2N-jODfts_JedyCw",
+      "location": "上海|南京|北京|成都|深圳|杭州|长沙",
+      "department": "科技/制造",
+      "id": "4f68b66c-0bcf-48f9-af2b-b055dd67de98",
+      "createdAt": "2026-08-26T08:28:04.987Z",
       "status": "new"
     }
   ],
-  "updatedAt": "2026-08-26T08:24:05.793Z"
+  "updatedAt": "2026-08-26T08:28:43.948Z"
 }
