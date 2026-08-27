@@ -18,6 +18,7 @@ import {
 import { resolvePortalJobs, formatCrawlMeta } from "./lib/portal-resolver.mjs";
 import { purgeExpiredPortalCaches, cacheStats } from "./lib/portal-cache.mjs";
 import { shouldCrawlPortal, isWeChatArticle } from "./lib/crawlable.mjs";
+import { resolveWeChatPortal } from "./lib/wechat-resolver.mjs";
 import { isCampusJob } from "./lib/campus-filter.mjs";
 import {
   buildProfileFromInbox,
@@ -104,10 +105,19 @@ function jobBelongsToPortal(job, portalLink, resolvedLink) {
 }
 
 async function resolveCandidate(candidate, profile, existingJob) {
-  const portalLink = normalizeUrl(candidate.portalLink ?? candidate.directLink);
+  let portalLink = normalizeUrl(candidate.portalLink ?? candidate.directLink);
+  let wechatResolved = false;
+
+  if (isWeChatArticle(portalLink)) {
+    const extracted = await resolveWeChatPortal(portalLink);
+    if (extracted) {
+      portalLink = normalizeUrl(extracted);
+      wechatResolved = true;
+    }
+  }
 
   if (!(await shouldCrawlPortal(portalLink))) {
-    return { skip: "no-portal" };
+    return { skip: "no-portal", wechatResolved };
   }
 
   if (existingJob && (existingJob.matchScore ?? 0) >= MIN_MATCH_SCORE) {
@@ -117,14 +127,14 @@ async function resolveCandidate(candidate, profile, existingJob) {
     }
     if (classifyLink(job.directLink) === "position") {
       const valid = await isPositionLinkValid(job);
-      if (valid) return { job, fromCache: true };
+      if (valid) return { job, fromCache: true, wechatResolved };
     }
   }
 
   const crawl = await resolvePortalJobs(portalLink);
   const best = pickBest(crawl.merged, profile);
   if (!best || !jobBelongsToPortal(best, portalLink, crawl.resolvedLink)) {
-    return { skip: "no-match", fromCache: crawl.fromCache };
+    return { skip: "no-match", fromCache: crawl.fromCache, wechatResolved };
   }
 
   const metaText = formatCrawlMeta(crawl);
@@ -147,6 +157,7 @@ async function resolveCandidate(candidate, profile, existingJob) {
       status: "new",
     },
     fromCache: crawl.fromCache,
+    wechatResolved,
   };
 }
 
@@ -224,14 +235,16 @@ async function main() {
     deduped.push(c);
   }
 
-  let crawlableN = 0;
+  let directPortalN = 0;
   let wechatN = 0;
   for (const c of deduped) {
     const link = c.portalLink ?? c.directLink ?? "";
     if (isWeChatArticle(link)) wechatN++;
-    if (await shouldCrawlPortal(link)) crawlableN++;
+    else if (await shouldCrawlPortal(link)) directPortalN++;
   }
-  console.log(`队列构成：可爬官网 ${crawlableN} 家，仅微信链接 ${wechatN} 家，其余 ${deduped.length - crawlableN - wechatN} 家`);
+  console.log(
+    `队列构成：直接官网 ${directPortalN} 家，微信文章 ${wechatN} 家（解析时会尝试提取官网），其余 ${deduped.length - directPortalN - wechatN} 家`,
+  );
 
   const matched = [];
   const matchedKeys = new Set();
@@ -239,6 +252,7 @@ async function main() {
   let skipped = 0;
   let noPortal = 0;
   let noMatch = 0;
+  let wechatExtracted = 0;
   let cacheHits = 0;
   let done = 0;
   const withLock = createLock();
@@ -269,6 +283,7 @@ async function main() {
 
       if (result?.skip === "no-portal") {
         await withLock(() => {
+          if (result.wechatResolved) wechatExtracted++;
           noPortal++;
           done++;
         });
@@ -297,6 +312,7 @@ async function main() {
       await withLock(async () => {
         done++;
         if (result?.fromCache) cacheHits++;
+        if (result?.wechatResolved) wechatExtracted++;
         if (!matchedKeys.has(key)) {
           matchedKeys.add(key);
           matched.push(job);
@@ -327,7 +343,7 @@ async function main() {
   console.log(
     `\n完成：Outbox ${matched.length} 条（≥${MIN_MATCH_SCORE} 分），耗时 ${elapsed}s；` +
       `处理 ${deduped.length} 家；缓存命中 ${cacheHits}；新匹配 ${resolvedCount}；跳过 ${skipped}；` +
-      `无门户 ${noPortal}；官网无匹配 ${noMatch}`,
+      `无门户 ${noPortal}；微信提取官网 ${wechatExtracted} 家；官网无匹配 ${noMatch}`,
   );
 }
 

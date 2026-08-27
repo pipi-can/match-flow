@@ -7,6 +7,7 @@ import { readFile, writeFile } from "fs/promises";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { isSocialRecruitmentAnnouncement } from "./lib/campus-filter.mjs";
+import { scoreLink } from "./lib/crawlable.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -93,6 +94,25 @@ function companyKey(name) {
   return (name || "").replace(/\s+/g, "").slice(0, 8);
 }
 
+/** 同一公司保留链接质量更高的一条（官网 > 微信） */
+function upsertCandidate(map, candidate) {
+  const key = companyKey(candidate.company);
+  const prev = map.get(key);
+  if (!prev) {
+    map.set(key, candidate);
+    return;
+  }
+  const prevScore = scoreLink(prev.portalLink ?? prev.directLink);
+  const nextScore = scoreLink(candidate.portalLink ?? candidate.directLink);
+  if (nextScore > prevScore) {
+    map.set(key, candidate);
+    return;
+  }
+  if (nextScore === prevScore && candidate.publishDate > prev.publishDate) {
+    map.set(key, candidate);
+  }
+}
+
 async function main() {
   const inbox = JSON.parse(await readFile(join(root, "data", "inbox.json"), "utf-8"));
   const earliest = inbox.earliestPublishDate || "2026-08-01";
@@ -103,8 +123,7 @@ async function main() {
   console.log(`Round 1：仅日期过滤，不做 textMatch`);
   console.log(`Earliest: ${earliest}`);
 
-  const candidates = [];
-  const seen = new Set();
+  const byCompany = new Map();
 
   for (let p = 1; p <= 80; p++) {
     const list = await fetchOffer(p);
@@ -116,10 +135,7 @@ async function main() {
       pageInRange++;
       const m = mapOffer(item, offerSiteId, earliest);
       if (!m?.company) continue;
-      const key = companyKey(m.company);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      candidates.push(m);
+      upsertCandidate(byCompany, m);
     }
     if (!pageInRange) break;
   }
@@ -134,14 +150,12 @@ async function main() {
       pageInRange++;
       const m = mapHaha(item, hahaSiteId, earliest);
       if (!m?.company) continue;
-      const key = companyKey(m.company);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      candidates.push(m);
+      upsertCandidate(byCompany, m);
     }
     if (!pageInRange) break;
   }
 
+  const candidates = [...byCompany.values()];
   candidates.sort((a, b) => b.publishDate.localeCompare(a.publishDate));
   await writeFile(join(root, "data", "scan-candidates.json"), JSON.stringify(candidates, null, 2));
 

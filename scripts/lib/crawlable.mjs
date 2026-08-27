@@ -11,6 +11,16 @@ export function isWeChatArticle(url) {
   return WECHAT.test(url ?? "");
 }
 
+/** 链接质量分：去重时优先保留官网/ATS，而不是微信公众号 */
+export function scoreLink(url) {
+  const u = (url ?? "").trim();
+  if (!/^https?:\/\//i.test(u)) return -1;
+  if (isWeChatArticle(u)) return 0;
+  if (ATS.test(u)) return 100;
+  if (CAREER_PATH.test(u)) return 80;
+  return 20;
+}
+
 export function looksLikeCareerPortal(url) {
   const u = (url ?? "").toLowerCase();
   if (!u.startsWith("http")) return false;
