@@ -12,7 +12,7 @@
       "url": "https://offer.gfjianli.com/",
       "notes": "",
       "status": "done",
-      "lastProcessedAt": "2026-08-27T07:19:10.570Z"
+      "lastProcessedAt": "2026-08-27T09:56:50.235Z"
     },
     {
       "id": "1787640066358-2tgsd4i",
@@ -20,7 +20,7 @@
       "url": "https://www.hahazhao.com/",
       "notes": "",
       "status": "done",
-      "lastProcessedAt": "2026-08-26T09:36:25.207Z"
+      "lastProcessedAt": "2026-08-27T09:56:50.256Z"
     },
     {
       "id": "1787640103409-mbpmtx1",
@@ -28,7 +28,7 @@
       "url": "https://campus.niuqizp.com/schedulenew-1/",
       "notes": "",
       "status": "done",
-      "lastProcessedAt": "2026-08-26T09:36:25.227Z"
+      "lastProcessedAt": "2026-08-27T07:19:10.619Z"
     },
     {
       "id": "1787727758423-nf3iwxm",
@@ -36,13 +36,13 @@
       "url": "https://www.offerstar.cn/recruitment",
       "notes": "",
       "status": "pending",
-      "lastProcessedAt": "2026-08-26T09:36:25.248Z",
+      "lastProcessedAt": "2026-08-27T07:19:10.642Z",
       "errorMessage": "API需登录，暂无法自动拉取"
     }
   ],
-  "workflowStatus": "running",
-  "updatedAt": "2026-08-27T07:19:10.571Z",
-  "requestedAt": "2026-08-27T07:16:05.840Z",
-  "startedAt": "2026-08-27T07:16:26.454Z",
-  "completedAt": "2026-08-26T09:36:25.269Z"
+  "workflowStatus": "completed",
+  "updatedAt": "2026-08-27T09:56:50.276Z",
+  "requestedAt": "2026-08-27T09:52:32.906Z",
+  "startedAt": "2026-08-27T09:52:58.330Z",
+  "completedAt": "2026-08-27T09:56:50.276Z"
 }
