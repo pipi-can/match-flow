@@ -92,7 +92,7 @@ function buildTargetUrl(portalLink, entry) {
  * Playwright 打开门户，拦截 XHR/Fetch JSON，并尝试 DOM 提取岗位列表。
  */
 export async function crawlBrowserPortal(portalLink, entry = null, opts = {}) {
-  const delayMs = opts.requestDelayMs ?? 2000;
+  const delayMs = opts.requestDelayMs ?? 800;
   const timeoutMs = opts.browserTimeoutMs ?? 25000;
   const targetUrl = buildTargetUrl(portalLink, entry);
 

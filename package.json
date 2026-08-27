@@ -6,7 +6,10 @@
     "dev": "next dev -H 0.0.0.0 -p 43123",
     "build": "next build",
     "start": "next start -H 0.0.0.0 -p 43123",
-    "lint": "eslint"
+    "lint": "eslint",
+    "scan": "node scripts/scan-sources.mjs",
+    "resolve": "node scripts/resolve-position-links.mjs",
+    "resolve:fast": "node scripts/resolve-position-links.mjs --workers 4 --concurrency 20"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

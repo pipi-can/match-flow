@@ -8,6 +8,9 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { isSocialRecruitmentAnnouncement } from "./lib/campus-filter.mjs";
 import { scoreLink } from "./lib/crawlable.mjs";
+import { runPool } from "./lib/run-pool.mjs";
+
+const PAGE_BATCH = 6;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -113,6 +116,39 @@ function upsertCandidate(map, candidate) {
   }
 }
 
+async function crawlSource(label, fetchFn, mapFn, siteId, earliest, byCompany) {
+  let page = 1;
+  while (page <= 80) {
+    const pages = [];
+    for (let i = 0; i < PAGE_BATCH && page + i <= 80; i++) pages.push(page + i);
+    const batches = await runPool(pages, PAGE_BATCH, (p) => fetchFn(p));
+    let stop = false;
+    for (let i = 0; i < batches.length; i++) {
+      const list = batches[i];
+      if (!list?.length) {
+        stop = true;
+        break;
+      }
+      let pageInRange = 0;
+      for (const item of list) {
+        const d = normDate(item.recordTime || item.createTime || item.publish_date);
+        if (d && d < earliest) continue;
+        pageInRange++;
+        const m = mapFn(item, siteId, earliest);
+        if (!m?.company) continue;
+        upsertCandidate(byCompany, m);
+      }
+      if (!pageInRange) {
+        stop = true;
+        break;
+      }
+    }
+    if (stop) break;
+    page += pages.length;
+  }
+  console.log(`${label} 完成，当前 ${byCompany.size} 家`);
+}
+
 async function main() {
   const inbox = JSON.parse(await readFile(join(root, "data", "inbox.json"), "utf-8"));
   const earliest = inbox.earliestPublishDate || "2026-08-01";
@@ -125,35 +161,10 @@ async function main() {
 
   const byCompany = new Map();
 
-  for (let p = 1; p <= 80; p++) {
-    const list = await fetchOffer(p);
-    if (!list.length) break;
-    let pageInRange = 0;
-    for (const item of list) {
-      const d = normDate(item.recordTime || item.createTime);
-      if (d && d < earliest) continue;
-      pageInRange++;
-      const m = mapOffer(item, offerSiteId, earliest);
-      if (!m?.company) continue;
-      upsertCandidate(byCompany, m);
-    }
-    if (!pageInRange) break;
-  }
-
-  for (let p = 1; p <= 80; p++) {
-    const list = await fetchHaha(p);
-    if (!list.length) break;
-    let pageInRange = 0;
-    for (const item of list) {
-      const d = normDate(item.publish_date);
-      if (d && d < earliest) continue;
-      pageInRange++;
-      const m = mapHaha(item, hahaSiteId, earliest);
-      if (!m?.company) continue;
-      upsertCandidate(byCompany, m);
-    }
-    if (!pageInRange) break;
-  }
+  await Promise.all([
+    crawlSource("offer星球", fetchOffer, mapOffer, offerSiteId, earliest, byCompany),
+    crawlSource("今日校招", fetchHaha, mapHaha, hahaSiteId, earliest, byCompany),
+  ]);
 
   const candidates = [...byCompany.values()];
   candidates.sort((a, b) => b.publishDate.localeCompare(a.publishDate));

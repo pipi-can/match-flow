@@ -79,7 +79,7 @@ export async function resolvePortalJobs(portalLink, opts = {}) {
   }
 
   const layers = [];
-  const delayMs = defaults.requestDelayMs ?? 2000;
+  const delayMs = defaults.requestDelayMs ?? 500;
 
   const apiJobs = await collectApiJobs(resolvedLink, portalType, entry);
   if (apiJobs.length) layers.push({ name: "api", jobs: apiJobs });

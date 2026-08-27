@@ -7,12 +7,14 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { isWeChatArticle, looksLikeCareerPortal } from "./crawlable.mjs";
 import { decodeQrFromImageUrl } from "./qr-decode.mjs";
+import { runPool } from "./run-pool.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CACHE_DIR = join(root, "data", "wechat-cache");
 const TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const RESOLVER_VERSION = 2;
 const MAX_QR_IMAGES = 8;
+const QR_CONCURRENCY = 8;
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
@@ -95,18 +97,18 @@ async function followToPortal(url) {
 }
 
 async function resolveFromQrImages(html, articleUrl) {
-  for (const img of extractArticleImages(html)) {
-    let text;
+  const images = extractArticleImages(html);
+  const hits = await runPool(images, QR_CONCURRENCY, async (img) => {
     try {
-      text = await decodeQrFromImageUrl(img, articleUrl);
+      const text = await decodeQrFromImageUrl(img, articleUrl);
+      if (!text || !/^https?:\/\//i.test(text) || SKIP_QR.test(text)) return null;
+      const portal = await followToPortal(text);
+      return portal ? { portal, via: `qr:${text.slice(0, 80)}` } : null;
     } catch {
-      continue;
+      return null;
     }
-    if (!text || !/^https?:\/\//i.test(text) || SKIP_QR.test(text)) continue;
-    const portal = await followToPortal(text);
-    if (portal) return { portal, via: `qr:${text.slice(0, 80)}` };
-  }
-  return null;
+  });
+  return hits.find(Boolean) ?? null;
 }
 
 /**
