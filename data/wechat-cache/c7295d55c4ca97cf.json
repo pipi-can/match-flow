@@ -1,6 +1,7 @@
 {
   "articleUrl": "https://mp.weixin.qq.com/s/KZi9ZYK2JQhxGVt30UAPEw",
-  "portalLink": null,
-  "via": null,
-  "fetchedAt": 1787815621816
+  "portalLink": "https://medcaptain.zhiye.com/campus/jobs",
+  "via": "qr:https://medcaptain.zhiye.com/campus/jobs",
+  "resolverVersion": 2,
+  "fetchedAt": 1787818170268
 }

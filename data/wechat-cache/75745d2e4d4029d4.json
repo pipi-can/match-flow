@@ -1,6 +1,7 @@
 {
   "articleUrl": "https://mp.weixin.qq.com/s/1GgzlTsz7T9kMgqPLaUwOg",
-  "portalLink": null,
-  "via": null,
-  "fetchedAt": 1787815649276
+  "portalLink": "https://wcms.wind.com.cn:9006/wcmsweb/recruitH5/#/main/home",
+  "via": "qr:https://wcms.wind.com.cn:9006/wcmsweb/recruitH5/#/main/home",
+  "resolverVersion": 2,
+  "fetchedAt": 1787818355591
 }

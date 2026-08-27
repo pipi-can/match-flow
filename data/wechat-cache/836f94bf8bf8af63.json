@@ -1,6 +1,7 @@
 {
   "articleUrl": "https://mp.weixin.qq.com/s/yJfCaHlrmrPpRCmnkgGYSQ",
-  "portalLink": null,
-  "via": null,
-  "fetchedAt": 1787815600277
+  "portalLink": "https://auxgroup.zhiye.com/campus/jobs",
+  "via": "qr:https://auxgroup.zhiye.com/campus/jobs",
+  "resolverVersion": 2,
+  "fetchedAt": 1787817951743
 }

@@ -1,6 +1,7 @@
 {
   "articleUrl": "https://mp.weixin.qq.com/s/yk8Cy9PPKuMJj-COKpcCow",
-  "portalLink": null,
-  "via": null,
-  "fetchedAt": 1787815671954
+  "portalLink": "https://leapmotor1.zhiye.com/campus",
+  "via": "qr:https://leapmotor1.zhiye.com/campus",
+  "resolverVersion": 2,
+  "fetchedAt": 1787818453033
 }

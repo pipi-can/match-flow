@@ -1,6 +1,7 @@
 {
   "articleUrl": "https://mp.weixin.qq.com/s/9O80wlVyuh7yzqFNkxCjwQ",
-  "portalLink": null,
-  "via": null,
-  "fetchedAt": 1787815611599
+  "portalLink": "https://liteon.zhiye.com/",
+  "via": "qr:https://liteon.zhiye.com/",
+  "resolverVersion": 2,
+  "fetchedAt": 1787818051986
 }

@@ -1,6 +1,7 @@
 {
   "articleUrl": "https://mp.weixin.qq.com/s/tIKrlH4jQ_CkM-4OfuBj_w",
-  "portalLink": null,
-  "via": null,
-  "fetchedAt": 1787815716344
+  "portalLink": "https://hr.xiaomi.com/campus",
+  "via": "qr:https://hr.xiaomi.com/campus",
+  "resolverVersion": 2,
+  "fetchedAt": 1787818725897
 }

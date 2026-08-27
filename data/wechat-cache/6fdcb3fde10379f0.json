@@ -1,6 +1,7 @@
 {
   "articleUrl": "https://mp.weixin.qq.com/s/-1pnIAcWHs4n6eGzidSJ8Q",
-  "portalLink": null,
-  "via": null,
-  "fetchedAt": 1787815602217
+  "portalLink": "https://open.weixin.qq.com/connect/oauth2/authorize?appid=wx24daff72c06f7410&redirect_uri=https://wejob.chinatelecom.com.cn/wt/TELE/mobweb/v8/login&response_type=code&scope=snsapi_base&state=campus;;;581602#wechat_redirect",
+  "via": "qr:https://open.weixin.qq.com/connect/oauth2/authorize?appid=wx24daff72c06f7410&red",
+  "resolverVersion": 2,
+  "fetchedAt": 1787817968229
 }

@@ -1,6 +1,7 @@
 {
   "articleUrl": "https://mp.weixin.qq.com/s/B9daJ8BqSIYXvhl7SDGMDg",
-  "portalLink": null,
-  "via": null,
-  "fetchedAt": 1787815707582
+  "portalLink": "https://smec.zhiye.com/campus/jobs",
+  "via": "qr:https://smec.zhiye.com/campus/jobs",
+  "resolverVersion": 2,
+  "fetchedAt": 1787818565798
 }

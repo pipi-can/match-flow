@@ -1,6 +1,7 @@
 {
   "articleUrl": "https://mp.weixin.qq.com/s/oeQ-u9zgnhog4ipz5bkblg",
-  "portalLink": null,
-  "via": null,
-  "fetchedAt": 1787815653330
+  "portalLink": "https://app.mokahr.com/m/campus-recruitment/novasky/146544?locale=zh-CN",
+  "via": "qr:https://app.mokahr.com/m/campus-recruitment/novasky/146544?locale=zh-CN",
+  "resolverVersion": 2,
+  "fetchedAt": 1787818397104
 }

@@ -1,6 +1,7 @@
 {
   "articleUrl": "https://mp.weixin.qq.com/s/cptpM4-8CfAuGCL9ZOSI3Q",
-  "portalLink": null,
-  "via": null,
-  "fetchedAt": 1787815616871
+  "portalLink": "https://www.feishu.cn/share/base/form/shrcnLIbSLVLJFb1axvBiUzNMxb?share_link_type=qrcode&ccm_open_type=form_qrcode",
+  "via": "qr:https://www.feishu.cn/share/base/form/shrcnLIbSLVLJFb1axvBiUzNMxb?share_link_typ",
+  "resolverVersion": 2,
+  "fetchedAt": 1787818097802
 }

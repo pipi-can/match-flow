@@ -1,6 +1,7 @@
 {
   "articleUrl": "https://mp.weixin.qq.com/s/a4Tp_qQa4aJouqTzBYafvw",
-  "portalLink": null,
-  "via": null,
-  "fetchedAt": 1787815598957
+  "portalLink": "https://wetalent.pingan.com/b69618aabe9e33c3aa2a57186bdabab8/campus/home",
+  "via": "qr:https://wetalent.pingan.com/b69618aabe9e33c3aa2a57186bdabab8/campus/home",
+  "resolverVersion": 2,
+  "fetchedAt": 1787817938744
 }

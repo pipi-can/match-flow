@@ -1,6 +1,7 @@
 {
   "articleUrl": "https://mp.weixin.qq.com/s/-CcWF3q3XNRKwURYFyOG5A",
-  "portalLink": null,
-  "via": null,
-  "fetchedAt": 1787815603976
+  "portalLink": "https://www.kylinsec.com.cn/recruit",
+  "via": "qr:https://www.kylinsec.com.cn/recruit",
+  "resolverVersion": 2,
+  "fetchedAt": 1787817976971
 }

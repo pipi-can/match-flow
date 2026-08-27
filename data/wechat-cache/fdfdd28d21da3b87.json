@@ -1,6 +1,7 @@
 {
   "articleUrl": "https://mp.weixin.qq.com/s/__LTSI9C7vsYkhBQj25ODQ",
-  "portalLink": null,
-  "via": null,
-  "fetchedAt": 1787815620320
+  "portalLink": "https://zhr.crec.cn/zhaopin/#/deliver-page?pkQrCode=805&pkCompany=10800000&companyName=中铁八局集团有限公司&pkOrg=10800000",
+  "via": "qr:https://zhr.crec.cn/zhaopin/#/deliver-page?pkQrCode=805&pkCompany=10800000&compa",
+  "resolverVersion": 2,
+  "fetchedAt": 1787818140159
 }
