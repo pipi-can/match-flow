@@ -40,9 +40,9 @@
       "errorMessage": "API需登录，暂无法自动拉取"
     }
   ],
-  "workflowStatus": "completed",
+  "workflowStatus": "requested",
   "updatedAt": "2026-08-26T09:36:25.269Z",
-  "requestedAt": "2026-08-26T09:33:10.467Z",
+  "requestedAt": "2026-08-27T06:43:07.396Z",
   "startedAt": "2026-08-26T09:33:29.990Z",
   "completedAt": "2026-08-26T09:36:25.269Z"
 }
