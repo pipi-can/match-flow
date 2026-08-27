@@ -12,7 +12,7 @@
       "url": "https://offer.gfjianli.com/",
       "notes": "",
       "status": "done",
-      "lastProcessedAt": "2026-08-26T09:36:25.187Z"
+      "lastProcessedAt": "2026-08-27T07:19:10.570Z"
     },
     {
       "id": "1787640066358-2tgsd4i",
@@ -35,14 +35,14 @@
       "name": "offerstar",
       "url": "https://www.offerstar.cn/recruitment",
       "notes": "",
-      "status": "error",
+      "status": "pending",
       "lastProcessedAt": "2026-08-26T09:36:25.248Z",
       "errorMessage": "API需登录，暂无法自动拉取"
     }
   ],
-  "workflowStatus": "requested",
-  "updatedAt": "2026-08-26T09:36:25.269Z",
-  "requestedAt": "2026-08-27T06:43:07.396Z",
-  "startedAt": "2026-08-26T09:33:29.990Z",
+  "workflowStatus": "running",
+  "updatedAt": "2026-08-27T07:19:10.571Z",
+  "requestedAt": "2026-08-27T07:16:05.840Z",
+  "startedAt": "2026-08-27T07:16:26.454Z",
   "completedAt": "2026-08-26T09:36:25.269Z"
 }

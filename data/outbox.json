@@ -13,8 +13,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/dNo9Doxbp22-nhdVtSvDTg",
       "location": "上海、重庆、深圳、海外",
       "department": "科技/制造",
-      "id": "c5dbd1aa-d6c2-411b-8277-a2ab97c8d9d4",
-      "createdAt": "2026-08-26T09:35:32.881Z",
+      "id": "f6d5df08-7cee-40b2-882c-5c0d6140d538",
+      "createdAt": "2026-08-27T07:17:13.794Z",
       "status": "new"
     },
     {
@@ -30,8 +30,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/zf_IvDtU96nuU2odetseig",
       "location": "宁波、佛山、广州、深圳、无锡、大连、合肥、东亚区、南亚区、东南亚区、美洲区、欧洲区、中东非区",
       "department": "科技/制造",
-      "id": "961de9da-9f7e-4c98-b0f7-8823d10a315e",
-      "createdAt": "2026-08-26T09:35:32.884Z",
+      "id": "a3fa134d-3311-4279-acfb-c744bc2807d8",
+      "createdAt": "2026-08-27T07:17:15.193Z",
       "status": "new"
     },
     {
@@ -47,25 +47,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/E7CauToXzoge-ZTssUQP_w",
       "location": "未明确",
       "department": "科技/制造",
-      "id": "373ec0a3-75f9-4326-9c9b-b3c8a8874acc",
-      "createdAt": "2026-08-26T09:35:49.372Z",
-      "status": "new"
-    },
-    {
-      "company": "华测导航",
-      "title": "嵌入式软件工程师(J12115)",
-      "directLink": "https://huace.zhiye.com/campus/detail?jobAdId=c10f58b9-642c-4d1d-a564-0661fd401813",
-      "portalLink": "https://huace.zhiye.com/",
-      "publishDate": "2026-08-25",
-      "matchScore": 81,
-      "matchAnalysis": "二次解析（81%·高匹配）：嵌入式软件工程师(J12115)。已读完整 JD。主方向一致：标题命中主方向。职责摘要：1、参与嵌入式平台驱动和模组的开发调试；\n2、参与嵌入式项目的需求分析和方案设计；\n3、参与嵌入式软件产品功能的开发和调试；…（缓存 42 条，候选 42 条）",
-      "sourceSiteId": "1787640066358-2tgsd4i",
-      "sourceSiteName": "今日校招",
-      "sourceUrl": "https://mp.weixin.qq.com/s/x2JazaC4G5dDPDt2uKI1WA?scene=1&click_id=315980635",
-      "location": "全国省会级城市、上海、武汉",
-      "department": "科技/制造",
-      "id": "6e9c81f3-53ff-4985-8ac4-0196ed2fb5d0",
-      "createdAt": "2026-08-26T09:35:32.855Z",
+      "id": "02d99b49-a8b2-45d2-a190-fc0721ef67d5",
+      "createdAt": "2026-08-27T07:17:46.360Z",
       "status": "new"
     },
     {
@@ -81,8 +64,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/JUEeoTmTRBpNF_qxkJjv9w?scene=1&click_id=1184747150",
       "location": "温州、无锡、上海、深圳、杭州、东莞、武汉",
       "department": "能源/电力",
-      "id": "b752674c-c382-45e0-9f38-af0fde636b41",
-      "createdAt": "2026-08-26T09:35:32.856Z",
+      "id": "d9c8718f-191a-4403-8ff3-8f7fd57e8ecf",
+      "createdAt": "2026-08-27T07:17:13.626Z",
       "status": "new"
     },
     {
@@ -98,8 +81,25 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/CRxy0i6jkq7iFZk0FHLXLA",
       "location": "未明确",
       "department": "科技/制造",
-      "id": "69c0f088-1834-406a-afc1-f662aeed3557",
-      "createdAt": "2026-08-26T09:35:34.284Z",
+      "id": "3a690db2-b526-41a8-8ba3-172b8beb7a0f",
+      "createdAt": "2026-08-27T07:17:19.517Z",
+      "status": "new"
+    },
+    {
+      "company": "奥克斯集团",
+      "title": "【2027秋】电能-嵌入式软件开发工程师(J16405)",
+      "directLink": "http://auxgroup.zhiye.com/campus/detail?jobAdId=8f889aab-c715-4cfb-af07-0a20a5106b93",
+      "portalLink": "http://auxgroup.zhiye.com",
+      "publishDate": "2026-08-26",
+      "matchScore": 81,
+      "matchAnalysis": "二次解析（81%·高匹配）：【2027秋】电能-嵌入式软件开发工程师(J16405)。已读完整 JD。主方向一致：标题命中主方向。职责摘要：1、负责产品需求解读、软件方案设计，代码实现，白盒测试，代码审核；\n2、负责测试跟踪并及时解决软件问题；\n3、负责车间、现场反馈问题分析，提供解决方案；\n4、对产品软件的质量与可靠性负责；…（API 62 条，候选 61 条）",
+      "sourceSiteId": "1787640066358-2tgsd4i",
+      "sourceSiteName": "今日校招",
+      "sourceUrl": "https://mp.weixin.qq.com/s/yJfCaHlrmrPpRCmnkgGYSQ",
+      "location": "宁波、杭州、南京、上海等",
+      "department": "科技/制造",
+      "id": "5246b7ba-723f-4812-8144-789dbe3382c4",
+      "createdAt": "2026-08-27T07:17:20.523Z",
       "status": "new"
     },
     {
@@ -115,25 +115,25 @@
       "sourceUrl": "https://hr.vivo.com/wt/vivo/web/index/CompvivoPagerecruit_School",
       "location": "东莞、深圳、南京、上海、杭州、北京、西安、重庆、海外",
       "department": "科技/制造",
-      "id": "f4002bbf-877b-4a19-b507-debd29d5ec26",
-      "createdAt": "2026-08-26T09:35:46.134Z",
+      "id": "ea15f4a6-aff6-40b5-8229-ac871eade2ff",
+      "createdAt": "2026-08-27T07:17:41.866Z",
       "status": "new"
     },
     {
-      "company": "科华集团",
-      "title": "嵌入式控制软件工程师",
-      "directLink": "https://app.mokahr.com/campus-recruitment/kehua/92510?jobId=03d173de-5c43-4b8f-b659-a22899971d57#/job/03d173de-5c43-4b8f-b659-a22899971d57",
-      "portalLink": "https://app.mokahr.com/m/campus-recruitment/kehua/92510",
-      "publishDate": "2026-08-25",
-      "matchScore": 78,
-      "matchAnalysis": "二次解析（78%·高匹配）：嵌入式控制软件工程师。已读完整 JD。主方向一致：标题命中主方向。职责摘要：岗位职责： 1、负责电力电子产品的软件需求分析、规格拟定及方案设计； 2、负责嵌入式控制（ARM、DSP等)软件设计及技术文档编写； 3、负责电力电子产品的软件编码（ARM、DSP等)、调试和测试工作…（缓存 65 条，候选 64 条）",
+      "company": "千里科技",
+      "title": "整车测试开发工程师",
+      "directLink": "https://app.mokahr.com/campus-recruitment/qianli1/147197?jobId=afcc5b3e-ab90-4ed5-8dbf-fe99afe0f9ea#/job/afcc5b3e-ab90-4ed5-8dbf-fe99afe0f9ea",
+      "portalLink": "https://app.mokahr.com/campus-recruitment/qianli1/147197#/",
+      "publishDate": "2026-08-26",
+      "matchScore": 81,
+      "matchAnalysis": "二次解析（81%·高匹配）：整车测试开发工程师。已读完整 JD。主方向一致：标题含测试关键词。职责摘要：职位描述： 1.为确保传感器、车端、数据等相关测试工作合规达标，对接传感器标定校准、车端刷写、数据采集与上传、整车状态跳转以及稳定性压测等相关需求，同时负责新项目的记忆泊车、无人召唤泊车、车位到车位功…（API 163 条，候选 162 条）",
       "sourceSiteId": "1787640066358-2tgsd4i",
       "sourceSiteName": "今日校招",
-      "sourceUrl": "https://mp.weixin.qq.com/s/yFHIkPSnW_6bzM-V3iZ0gw?scene=1&click_id=863532912",
-      "location": "厦门、漳州、深圳、全国各省会城市、海外各区域",
-      "department": "能源/电力",
-      "id": "2dcf23fc-61cb-4495-9c0f-9851c66b64e2",
-      "createdAt": "2026-08-26T09:35:32.853Z",
+      "sourceUrl": "https://mp.weixin.qq.com/s/4ZF3d-6YtU9f6odSvI_nLw",
+      "location": "未明确",
+      "department": "汽车",
+      "id": "c8cfd89e-9207-4b50-8519-b210057cf126",
+      "createdAt": "2026-08-27T07:19:05.426Z",
       "status": "new"
     },
     {
@@ -149,8 +149,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/ldobKcbGq5M3sKGWcLTpUQ",
       "location": "深圳、成都、全国（仅限营销类岗位）",
       "department": "科技/制造",
-      "id": "e08828da-b994-4928-986e-1ea87fb2d109",
-      "createdAt": "2026-08-26T09:35:32.919Z",
+      "id": "5a27edc3-7327-48be-a30b-779beea7e82c",
+      "createdAt": "2026-08-27T07:17:16.643Z",
       "status": "new"
     },
     {
@@ -166,8 +166,8 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/EbMW5kMSDOIOFgXdKzjx0A",
       "location": "无锡、上海、珠海、海外",
       "department": "科技/制造",
-      "id": "12bfb53b-2acb-4046-aeae-27b732fe2f25",
-      "createdAt": "2026-08-26T09:35:34.837Z",
+      "id": "9139db33-5545-4be4-a836-f250d36d3daa",
+      "createdAt": "2026-08-27T07:17:22.746Z",
       "status": "new"
     },
     {
@@ -183,10 +183,10 @@
       "sourceUrl": "https://mp.weixin.qq.com/s/zBcjwsYvVE13W9iiTvL9Iw",
       "location": "上海、成都、深圳、天津、苏州、北京",
       "department": "科技/制造",
-      "id": "633f0e6e-f22f-47f5-9de5-23ab6fbbbfd0",
-      "createdAt": "2026-08-26T09:36:07.608Z",
+      "id": "08227183-b981-4ead-9386-967056e4d579",
+      "createdAt": "2026-08-27T07:17:55.965Z",
       "status": "new"
     }
   ],
-  "updatedAt": "2026-08-26T09:36:21.258Z"
+  "updatedAt": "2026-08-27T07:19:05.428Z"
 }
