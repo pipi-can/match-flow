@@ -73,6 +73,22 @@ async function writeJson<T>(filePath: string, data: T): Promise<void> {
   await fs.writeFile(filePath, JSON.stringify(data, null, 2), "utf-8");
 }
 
+/** 串行化 inbox 写入，避免自动保存覆盖 workflowStatus */
+let inboxWriteChain: Promise<unknown> = Promise.resolve();
+
+export async function mutateInbox(
+  mutator: (inbox: InboxData) => void,
+): Promise<InboxData> {
+  const run = inboxWriteChain.then(async () => {
+    const inbox = await readInbox();
+    mutator(inbox);
+    await writeInbox(inbox);
+    return inbox;
+  });
+  inboxWriteChain = run.catch(() => {});
+  return run;
+}
+
 export async function readInbox(): Promise<InboxData> {
   const data = await readJson(INBOX_PATH, defaultInbox);
   data.resume = normalizeResume(data.resume);

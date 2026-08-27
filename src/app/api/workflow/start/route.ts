@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readInbox, writeInbox } from "@/lib/storage";
+import { readInbox, mutateInbox } from "@/lib/storage";
 
 export async function POST() {
   const inbox = await readInbox();
@@ -18,13 +18,14 @@ export async function POST() {
     );
   }
 
-  inbox.workflowStatus = "requested";
-  inbox.requestedAt = new Date().toISOString();
-  inbox.sites = inbox.sites.map((s) => ({
-    ...s,
-    status: s.status === "done" ? "done" : "pending",
-  }));
+  const updated = await mutateInbox((inbox) => {
+    inbox.workflowStatus = "requested";
+    inbox.requestedAt = new Date().toISOString();
+    inbox.sites = inbox.sites.map((s) => ({
+      ...s,
+      status: s.status === "done" ? "done" : "pending",
+    }));
+  });
 
-  await writeInbox(inbox);
-  return NextResponse.json({ ok: true, inbox });
+  return NextResponse.json({ ok: true, inbox: updated });
 }

@@ -191,12 +191,25 @@ export function InboxForm({
     });
   }
 
-  function handleStart() {
+  function flushAllSaveTimers() {
     flushResumeSaveTimer();
+    if (sitesSaveTimer.current) {
+      clearTimeout(sitesSaveTimer.current);
+      sitesSaveTimer.current = null;
+    }
+  }
+
+  function handleStart() {
+    flushAllSaveTimers();
     setMessage({});
     startTransition(async () => {
       try {
         await postInbox({ action: "startWorkflow", ...formPayload() });
+        setInbox((prev) => ({
+          ...prev,
+          workflowStatus: "requested",
+          requestedAt: new Date().toISOString(),
+        }));
         setMessage({ started: true });
       } catch (e) {
         const code = e instanceof Error ? e.message : "unknown";
@@ -230,8 +243,13 @@ export function InboxForm({
             {pending ? "保存中…" : "同步网站列表…"}
           </span>
         )}
-        {autoSavedAt && !pending && (
+        {autoSavedAt && !pending && !sitePending && (
           <span className="text-muted-foreground text-xs">简历已自动保存</span>
+        )}
+        {inbox.workflowStatus === "completed" && (
+          <span className="text-muted-foreground text-xs">
+            上一轮已完成，修改后点「标记开始扫描」可再跑一轮
+          </span>
         )}
       </div>
 
