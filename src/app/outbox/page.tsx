@@ -1,29 +1,13 @@
-import { AppShell } from "@/components/app-shell";
-import { OutboxList } from "@/components/outbox-list";
-import { readOutbox } from "@/lib/storage";
-import type { MatchedJob } from "@/lib/types";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
+/** 兼容旧链接：合并到首页客户端 Tab，避免整页跳转 */
 export default async function OutboxPage({
   searchParams,
 }: {
   searchParams: Promise<{ filter?: string }>;
 }) {
   const params = await searchParams;
-  const filterParam = params.filter ?? "all";
-  const filter: "all" | MatchedJob["status"] =
-    filterParam === "new" ||
-    filterParam === "reviewed" ||
-    filterParam === "skipped"
-      ? filterParam
-      : "all";
-
-  const outbox = await readOutbox();
-
-  return (
-    <AppShell active="outbox">
-      <OutboxList outbox={outbox} initialFilter={filter} />
-    </AppShell>
-  );
+  const qs = new URLSearchParams({ tab: "outbox" });
+  if (params.filter) qs.set("filter", params.filter);
+  redirect(`/?${qs.toString()}`);
 }

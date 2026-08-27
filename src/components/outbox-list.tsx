@@ -36,9 +36,11 @@ interface OutboxListProps {
 
 export function OutboxList({ outbox, initialFilter = "all" }: OutboxListProps) {
   const [jobs, setJobs] = useState(outbox.jobs);
+  const [updatedAt, setUpdatedAt] = useState(outbox.updatedAt);
   const [filter, setFilter] = useState(initialFilter);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  const [, startTransition] = useTransition();
+  const [refreshing, startRefresh] = useTransition();
+  const [, startStatusTransition] = useTransition();
 
   const visibleJobs = useMemo(
     () => (filter === "all" ? jobs : jobs.filter((j) => j.status === filter)),
@@ -67,19 +69,42 @@ export function OutboxList({ outbox, initialFilter = "all" }: OutboxListProps) {
     }
   }
 
+  function refreshOutbox() {
+    startRefresh(async () => {
+      try {
+        const res = await fetch("/api/outbox", { cache: "no-store" });
+        if (!res.ok) throw new Error("refresh failed");
+        const data = (await res.json()) as OutboxData;
+        setJobs(data.jobs);
+        setUpdatedAt(data.updatedAt ?? null);
+      } catch (e) {
+        console.error(e);
+      }
+    });
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted-foreground text-sm">
           共 {jobs.length} 条匹配岗位
-          {outbox.updatedAt && (
+          {updatedAt && (
             <>
               {" · 更新于 "}
-              <ClientDateTime iso={outbox.updatedAt} className="inline" />
+              <ClientDateTime iso={updatedAt} className="inline" />
             </>
           )}
         </p>
         <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={refreshing}
+            onClick={refreshOutbox}
+          >
+            {refreshing ? "刷新中…" : "刷新"}
+          </Button>
           <OutboxExportButton jobs={jobs} />
           {filters.map((f) => (
             <button
@@ -179,7 +204,7 @@ export function OutboxList({ outbox, initialFilter = "all" }: OutboxListProps) {
                     variant="ghost"
                     size="sm"
                     disabled={busy}
-                    onClick={() => startTransition(() => updateStatus(job.id, "reviewed"))}
+                    onClick={() => startStatusTransition(() => void updateStatus(job.id, "reviewed"))}
                   >
                     {busy ? "…" : "标记已阅"}
                   </Button>
@@ -190,7 +215,7 @@ export function OutboxList({ outbox, initialFilter = "all" }: OutboxListProps) {
                     variant="ghost"
                     size="sm"
                     disabled={busy}
-                    onClick={() => startTransition(() => updateStatus(job.id, "skipped"))}
+                    onClick={() => startStatusTransition(() => void updateStatus(job.id, "skipped"))}
                   >
                     {busy ? "…" : "跳过"}
                   </Button>
