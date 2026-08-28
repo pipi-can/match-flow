@@ -2,7 +2,7 @@
  * 岗位垂直度校验：以 JD 正文为准，剔除方向漂移岗位
  */
 const GARBAGE_TITLE =
-  /^(登录|首页|招聘系统|校园招聘|智联|人才富滇|企业简介|加入我们|基恩士有着|校园招聘$|human\s*reso|校招流程|华勤招聘|价格咨询|小马智行$|27届校招$|^\d+届校招$|^\d+届秋招$|^\d+届$|技术支持工程师$|研发项目与科创)|^[\s·\-—]*$|招聘系统--首页|满意度调研/i;
+  /^(登录|首页|招聘系统|校园招聘|智联|人才富滇|企业简介|加入我们|基恩士有着|校园招聘$|human\s*reso|校招流程|华勤招聘|价格咨询|小马智行$|27届校招$|^\d+届校招$|^\d+届秋招$|^\d+届$|技术支持工程师$|研发项目与科创|founder|words|领英专访|公司介绍|集团简介)|^[\s·\-—]*$|招聘系统--首页|满意度调研|研究所$|研究院$/i;
 
 const VERTICAL_CONFIG = {
   图像测试: {
@@ -95,7 +95,7 @@ export function normalizeJd(text) {
 
 /** 门户页/无效 JD */
 function isGarbageJd(jd, title) {
-  const minLen = 35;
+  const minLen = 25;
   if (!jd || jd.length < minLen) return "JD 过短或为空";
   const compact = jd.replace(/\s/g, "");
   if (compact.length < 30) return "JD 有效内容不足";
@@ -106,6 +106,12 @@ function isGarbageJd(jd, title) {
   if (/算法的——如端到端|感知算法|行为预测/i.test(jd) && jd.length < 200) return "公司介绍页，非具体 JD";
   if (/无忧工作网|版权所有|-->|\t\t\t/.test(jd) && jd.length < 300) return "门户 HTML 噪声，非岗位 JD";
   if (/有限公司|科技$/.test(title.trim()) && title.length > 10) return "公司名标题，非具体岗位";
+  if (/founder|words|专访|领英|关于我们|集团简介|企业文化|领导发言/i.test(`${title} ${jd}`)) {
+    return "宣传/新闻页，非具体招聘岗位";
+  }
+  if (/研究所|研究院/.test(title) && !/工程师|开发|软件|算法|设计/i.test(title)) {
+    return "机构名标题，非具体岗位";
+  }
   return null;
 }
 
@@ -113,9 +119,147 @@ function isGarbageTitle(title) {
   if (!title || title.length < 4) return true;
   if (GARBAGE_TITLE.test(title)) return true;
   if (/^[\d届校招秋招正式批\s\-—【】]+$/i.test(title)) return true;
-  if (/有限公司$|科技有限公司$/.test(title.trim())) return true;
+  if (/有限公司$|科技有限公司$|研究所$/.test(title.trim())) return true;
+  if (/founder|words|专访|领英|新闻|关于我们|公司介绍/i.test(title)) return true;
+  if (/^中国电子科技|^\S+研究所$/.test(title.trim()) && !/工程师|开发/i.test(title)) return true;
   if (title.length <= 8 && /校招|秋招|招聘/.test(title) && !/工程师|测试|开发|算法|设计/i.test(title)) return true;
   return false;
+}
+
+/** 嵌入式 Linux 应用：职责句列表（过滤噪声） */
+function dutySentences(jd) {
+  return jd
+    .split(/[。；\n]/)
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 8 && !/^[\d、\.]+\s*$/.test(s));
+}
+
+/** 嵌入式开发严格垂直度（宋灿画像：Linux 应用/C++/工业协议/Qt） */
+function scoreEmbeddedDev(_job, title, jd) {
+  const dutyLines = dutySentences(jd);
+  const head = dutyLines.slice(0, 5).join("\n");
+  const blob = `${title}\n${jd}`;
+
+  const titleBlockRe =
+    /硬件工程师|硬件开发|单板硬件|layout|射频工程师|游戏引擎|游戏服务器|游戏c\+\+|服务端开发工程师|算法工程师|ai算法|图像工程师|具身.*算法|大模型|数字验证|tap\s*out|tape\s*out|\buvm\b|产品管理|管培|营销|公关|数据分析|质量储干|流媒体工程师|运维工程师|信息安全工程师|founder|words|专访|领英|研究所$|研究院$/i;
+  const titleGoodRe =
+    /嵌入式软件|嵌入式开发|嵌入式工程师|linux.*c\+\+|c\+\+.*嵌入式|嵌入式方向|bms软件|arm软件|固件|bsp|驱动开发|存储驱动|上位机|soc.*驱动|linux.*开发|嵌入式控制|物联网.*软件/i;
+
+  const titleGood = titleGoodRe.test(title);
+
+  if (titleBlockRe.test(title) && !titleGood) {
+    return {
+      filtered: true,
+      vertical_score: 15,
+      vertical_level: "不垂直",
+      discard_reason: `大类否决：岗位「${title}」属硬件/游戏/算法/IC验证/产品运营类，非嵌入式 Linux 应用`,
+      evidence: title,
+      direction_tag: null,
+    };
+  }
+
+  const reverseRe =
+    /游戏服务端|游戏服务器|游戏引擎|游戏逻辑|\bmmo\b|帧同步|unity|unreal|模型训练|深度学习|\bcnn\b|transformer|论文发表|顶会|pytorch|tensorflow|3a算法|图像算法|目标检测|语义分割|\bpcb\b|layout|射频|硬件电路|示波器|\bemc\b|器件选型|单板硬件|硬件开发(?!.*嵌入式软件)|数字验证|tape\s*out|tap\s*out|\buvm\b|fpga原型|芯片前端|渗透测试|安全攻防|漏洞挖掘|等保|合规审计|金融产品|财富管理|\bprd\b|需求调研|用户运营|营销策划|产品管理|管培生|服务营销|公关|数据分析|供应链方向|流媒体|cdn|高并发.*后端|微服务架构|kubernetes|\bk8s\b/i;
+
+  const reverseHead = countRe(head, reverseRe);
+  const reverseAll = countRe(jd, reverseRe);
+  if (reverseHead >= 1 || reverseAll >= 2) {
+    return {
+      filtered: true,
+      vertical_score: 20,
+      vertical_level: "不垂直",
+      discard_reason: `反向信号：JD 核心为游戏/算法/硬件/IC验证/金融运营（职责前段命中${reverseHead}，全文${reverseAll}）`,
+      evidence: findEvidence(head || jd, reverseRe),
+      direction_tag: null,
+    };
+  }
+
+  const anchorHighRe =
+    /嵌入式\s*(?:linux|android|rtos|系统|平台|软件|应用|开发)|linux\s*(?:系统|应用|平台|环境).*(?:开发|编程|软件)|(?:ethercat|can总线|canopen|modbus|rs485|spi|i2c|uart).*(?:开发|调试|协议|通信|栈)|(?:arm|mcu|dsp|imx|soc|bsp|rtos|freertos|zephyr).*(?:软件|开发|应用|驱动|移植)|(?:物联网|iot|智能硬件|工业控制|运动控制|机器人控制|伺服|plc|scada|mes).*(?:软件|开发|系统|终端)|(?:qt|qml).*(?:工业|上位机|调试|人机|界面|客户端|软件)|上位机|边缘计算|终端软件|设备端|ffmpeg|gstreamer|嵌入式.*编解码|bms.*软件|存储驱动|固件开发|bootloader|linux\s*驱动|内核模块|系统编程|socket|epoll|进程线程/i;
+
+  const anchorLowRe = /c\+\+|c\/c\+\+|linux|嵌入式|驱动|固件|通信协议|软件工程师|模块开发/i;
+
+  const anchorHigh = countRe(jd, anchorHighRe);
+  const anchorLow = countRe(jd, anchorLowRe);
+  const anchorHead = countRe(head, anchorHighRe);
+
+  if (anchorHigh === 0 && anchorHead === 0) {
+    if (!titleGood) {
+      return {
+        filtered: true,
+        vertical_score: 45,
+        vertical_level: "不垂直",
+        discard_reason: "正向锚定不足：JD 无嵌入式 Linux/工业协议/ARM 设备软件/Qt 上位机等核心场景",
+        evidence: findEvidence(jd, anchorLowRe) || jd.slice(0, 100),
+        direction_tag: null,
+      };
+    }
+    if (anchorLow < 2) {
+      return {
+        filtered: true,
+        vertical_score: 50,
+        vertical_level: "不垂直",
+        discard_reason: "仅有 C++/Linux 泛词，缺少嵌入式/工业/设备软件场景描述",
+        evidence: title,
+        direction_tag: null,
+      };
+    }
+  }
+
+  // 标题迷惑：泛称软件工程师但 JD 无嵌入式锚定
+  if (/^软件工程师|软件开发岗|系统开发/i.test(title) && !titleGood && anchorHigh === 0) {
+    return {
+      filtered: true,
+      vertical_score: 48,
+      vertical_level: "不垂直",
+      discard_reason: "岗位名称泛化：软件工程师但 JD 未体现嵌入式/工业软件场景",
+      evidence: findEvidence(jd, anchorLowRe) || title,
+      direction_tag: null,
+    };
+  }
+
+  let score = 60;
+  if (anchorHigh >= 3 || (titleGood && anchorHigh >= 2)) score = 96;
+  else if (anchorHigh >= 2 || (titleGood && anchorHigh >= 1)) score = 93;
+  else if (anchorHigh >= 1 || (titleGood && anchorLow >= 2)) score = 88;
+  else if (titleGood) score = 78;
+  else if (anchorLow >= 3) score = 65;
+
+  score = Math.min(98, Math.max(0, Math.round(score)));
+
+  if (score < 60) {
+    return {
+      filtered: true,
+      vertical_score: score,
+      vertical_level: "不垂直",
+      discard_reason: `垂直度 ${score} 分：与嵌入式 Linux 工业软件方向重合不足`,
+      evidence: findEvidence(jd, anchorHighRe) || title,
+      direction_tag: null,
+    };
+  }
+
+  let direction_tag = "嵌入式应用";
+  if (/驱动|bsp|固件|bootloader|内核|storage|存储/i.test(blob)) direction_tag = "嵌入式驱动";
+  else if (/qt|上位机|scada|mes|cam|工业软件/i.test(blob)) direction_tag = "工业软件";
+  else if (/物联网|iot|终端|边缘/i.test(blob)) direction_tag = "物联网";
+
+  const level = score >= 90 ? "强垂直" : "弱垂直";
+  const evidence = findEvidence(jd, anchorHighRe) || findEvidence(jd, anchorLowRe) || title;
+  const match_reason =
+    score >= 90
+      ? `JD 命中嵌入式/工业软件核心场景（高权重锚定${anchorHigh}处）·${direction_tag}`
+      : `与嵌入式 Linux 应用部分重合（锚定${anchorHigh}，辅助${anchorLow}）·${direction_tag}`;
+
+  return {
+    filtered: false,
+    vertical_score: score,
+    vertical_level: level,
+    match_reason,
+    evidence,
+    direction_tag,
+    highHits: anchorHigh,
+    reverseHits: reverseAll,
+  };
 }
 
 const CO_TEST_RE = /测试|评测|验证|测开|检验|qa/i;
@@ -389,6 +533,9 @@ export function scoreVerticalAlignment(job, profile) {
 
   if (profile.verticalDirection === "图像测试") {
     return scoreImageTest(job, title, jd);
+  }
+  if (profile.verticalDirection === "嵌入式开发") {
+    return scoreEmbeddedDev(job, title, jd);
   }
   return scoreGeneric(job, profile, title, jd);
 }
