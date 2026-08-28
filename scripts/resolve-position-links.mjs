@@ -30,7 +30,7 @@ import {
 } from "./lib/job-matcher.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const MIN_MATCH_SCORE = 60;
+const MIN_MATCH_SCORE = 85;
 const scriptPath = fileURLToPath(import.meta.url);
 
 function parseArgs() {
@@ -271,11 +271,11 @@ async function runResolve(opts) {
 
   console.log(`二次解析：${candidates.length} 家公司（队列），目标：${profile.targetTokens.join(" / ")}`);
   console.log(
-    `宏观画像：${profile.mainDirection}（${profile.confidence}）— ${profile.reason.slice(0, 80)}`,
+    `垂直方向：${profile.verticalDirection}（画像 ${profile.mainDirection}·${profile.confidence}）— ${profile.reason.slice(0, 60)}`,
   );
   console.log(`推荐方向：${profile.recommendations.primary.slice(0, 4).join("、")}`);
   console.log(`简历：${educationLabel(profile.resumeEducation)} · ${profile.school.name || "院校未识别"}（${profile.school.tier}）`);
-  console.log(`${prefix}匹配策略：方向一致即推荐，不卡具体技能；Outbox ≥${MIN_MATCH_SCORE} 分`);
+  console.log(`${prefix}匹配策略：JD 垂直度校验 ≥${MIN_MATCH_SCORE} 分，以 JD 工作内容为准`);
   const workerLabel =
     shardIndex == null ? `单进程并发 ${concurrency}` : `分片 ${shardIndex + 1}/${shardTotal}，并发 ${concurrency}`;
   console.log(`${prefix}过期缓存已清理 ${purged} 个；本地缓存 ${cacheFileCount} 个门户；${workerLabel}`);
