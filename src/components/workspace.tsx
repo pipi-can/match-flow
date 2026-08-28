@@ -74,7 +74,7 @@ function WorkspaceInner({
         <InboxForm inbox={inbox} saved={saved} started={started} error={error} />
       </div>
       <div className={tab === "outbox" ? "block" : "hidden"}>
-        <OutboxList outbox={outbox} initialFilter={initialFilter} />
+        <OutboxList outbox={outbox} initialFilter={initialFilter} active={tab === "outbox"} />
       </div>
     </>
   );

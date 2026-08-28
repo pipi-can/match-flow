@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition, useEffect, useRef } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -32,9 +32,11 @@ const filters: { value: "all" | MatchedJob["status"]; label: string }[] = [
 interface OutboxListProps {
   outbox: OutboxData;
   initialFilter?: "all" | MatchedJob["status"];
+  /** 切换到 Outbox Tab 时为 true，触发自动拉取最新数据 */
+  active?: boolean;
 }
 
-export function OutboxList({ outbox, initialFilter = "all" }: OutboxListProps) {
+export function OutboxList({ outbox, initialFilter = "all", active = true }: OutboxListProps) {
   const [jobs, setJobs] = useState(outbox.jobs);
   const [updatedAt, setUpdatedAt] = useState(outbox.updatedAt);
   const [filter, setFilter] = useState(initialFilter);
@@ -82,6 +84,18 @@ export function OutboxList({ outbox, initialFilter = "all" }: OutboxListProps) {
       }
     });
   }
+
+  const wasActive = useRef(active);
+  useEffect(() => {
+    if (active && !wasActive.current) refreshOutbox();
+    wasActive.current = active;
+  }, [active]);
+
+  useEffect(() => {
+    if (active) refreshOutbox();
+    // 挂载时若已在 Outbox Tab，拉最新数据（Agent 可能刚写完 outbox.json）
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="space-y-4">
