@@ -10,16 +10,17 @@ const VERTICAL_CONFIG = {
     categoryRe: /测试|qa|质量|评测|验证|测开|检验|效果测试|系统验证|功能验证/i,
     /** 高权重：影像测试核心词（须出现在 JD 职责句） */
     imageDomainRe:
-      /图像质量|画质评测|画质测试|影像效果|影像.*测试|图像.*测试|效果测试|相机.*测试|isp.*测试|拍照.*测试|imatest|\biq\b|图卡|dxo|主观测试|客观测试|画质标准|影像评测|camera.*test|pipeline.*测试|模组.*测试|sensor.*验证|白平衡.*标定|色彩还原.*测试|解析力|信噪比|噪点|眩光|紫边|shading|固件iq|影像调试.*测试|协助.*测试环境/i,
+      /图像质量|画质评测|画质测试|影像效果|影像.*测试|图像.*测试|效果测试|相机.*测试|isp.*测试|拍照.*测试|imatest|\biq\b|图卡|dxo|主观测试|客观测试|画质标准|影像评测|camera.*test|pipeline.*测试|模组.*测试|sensor.*验证|白平衡.*标定|色彩还原.*测试|解析力|信噪比|噪点|眩光|紫边|shading|固件iq|影像调试.*测试|协助.*测试环境|cv.*测试|计算机视觉.*测试|视觉算法.*测试|算法.*测试/i,
     /** 中权重：影像领域词（须搭配测试职责） */
     weakImageRe: /图像|影像|相机|isp|画质|拍照|camera|模组|cmos|sensor|光学|色彩/i,
     testDutyRe: /测试|qa|质量|评测|验证|测开|检验|bug|测试用例|测试报告|测试环境|功能测试|系统验证|效果测试/i,
     /** 反向/漂移：设计、算法研发、编解码、门户噪声等 */
     contextTrapRe:
-      /视觉设计|视觉产出|视觉风格|视觉传达|视觉内容|视觉包装|视觉渲染|视频编解码|短视频运营|短视频内容|视频制作|视频广告|买量创意|3d渲染|效果图渲染|美术设计|图像资产|comfyui|创意策划|雇主品牌|法规标准|激光设备|光路调试|振镜|编解码|h\.264|h\.265|rtos|嵌入式.*开发|算法开发|算法研发|模型训练|深度学习|三维重建|halcon|opencv.*开发|缺陷检测算法|机器视觉.*开发|方案设计.*集成|3a算法|ae算法|af算法|awb算法|图像工程师(?!.*测试)|视觉算法|ai算法工程师|多模态|llm|agent|rag|视频面试|skip to content|投递须知|招聘系统/i,
+      /视觉设计|视觉产出|视觉风格|视觉传达|视觉内容|视觉包装|视觉渲染|视频编解码|短视频运营|短视频内容|视频制作|视频广告|买量创意|3d渲染|效果图渲染|美术设计|图像资产|comfyui|创意策划|雇主品牌|法规标准|激光设备|光路调试|振镜|编解码|h\.264|h\.265|rtos|嵌入式.*开发|算法开发|算法研发|模型训练|深度学习|三维重建|halcon|opencv.*开发|缺陷检测算法|机器视觉.*开发|方案设计.*集成|3a算法|ae算法|af算法|awb算法|图像工程师(?!.*测试)|视觉算法(?!.*测试)|ai算法工程师|多模态|llm|agent|rag|视频面试|skip to content|投递须知|招聘系统|电机测试|储能|变流器|传感器芯片|sensor.*工艺|sensor.*可靠性|led显示|实训讲师|cicd|售前技术支持|无人装载|pack线|视觉焊接|视觉方案评估|操作视频|无忧工作网|版权所有|教学大纲|广告投放|投放增长|增长专员|meta.*google|tiktok|素材脚本|测试方案生成|智能空间|语音助手|蓝牙\/wifi/i,
     devTitleRe:
-      /算法工程师|图像工程师|视觉算法|ai算法|光学系统|光学工程师|嵌入式|设备软件|硬件工程师|渲染|设计师|美术|运营|法规|自动化工程师(?!.*测试)|软件开发岗|技术支持(?!.*测试)|数采|标定方案|工业设计|党群|营销|电竞|直转播|储能|pack线|买量|广告创意|短视频岗|视频设计|美学色彩|雇主品牌|英雄联盟/i,
-    titleGoodRe: /(?:影像|图像|画质|iq|camera|isp|效果).*(?:测试|评测|验证)|(?:测试|评测|验证|测开).*(?:影像|图像|画质|iq|camera|isp|效果)|影像效果测试|图像测试|imatest/i,
+      /算法工程师(?!.*测试)|图像工程师(?!.*测试)|视觉算法(?!.*测试)|ai工程师|光学系统|光学工程师|嵌入式|设备软件|硬件工程师|渲染|设计师|美术|运营|法规|自动化工程师(?!.*测试)|软件开发岗|技术支持(?!.*测试)|数采|标定方案|工业设计|党群|营销|电竞|直转播|储能|pack线|买量|广告创意|短视频岗|视频设计|美学色彩|雇主品牌|英雄联盟|cicd|实训讲师|研发技术工程师|视觉实习生|传感器测试|投放增长|增长专员|^[\d届校招\-—]*测试工程师(?!.*(?:影像|图像|画质|iq|cv|camera|isp|效果))|测试实习生(?!.*(?:影像|图像|画质|iq|cv))|评测系统开发|有限公司$|科技有限公司$|智能空间/i,
+    titleGoodRe:
+      /(?:影像|图像|画质|iq|camera|isp|效果).*(?:测试|评测|验证)|(?:测试|评测|验证|测开).*(?:影像|图像|画质|iq|camera|isp|效果)|影像效果测试|图像测试|imatest|影像调试|图像调试|cv.*测试|算法测试工程师/i,
     reverseRe:
       /硬件电路|射频|\bpcb\b|机械结构|产线良率|固件开发|驱动开发|嵌入式底层|wifi\/蓝牙|蓝牙模块|传感器驱动|硬件兼容|电路测试|射频性能|可靠性测试(?!.*影像)|中试测试|车联网安全|结构测试|机电测试|fpga测试(?!.*图像)|芯片测试(?!.*图像)/i,
     jdMinLen: 50,
@@ -103,6 +104,8 @@ function isGarbageJd(jd, title) {
   }
   if (/价格咨询|基恩士中国官方|t0492655/i.test(`${title} ${jd}`)) return "产品页/价格页，非招聘 JD";
   if (/算法的——如端到端|感知算法|行为预测/i.test(jd) && jd.length < 200) return "公司介绍页，非具体 JD";
+  if (/无忧工作网|版权所有|-->|\t\t\t/.test(jd) && jd.length < 300) return "门户 HTML 噪声，非岗位 JD";
+  if (/有限公司|科技$/.test(title.trim()) && title.length > 10) return "公司名标题，非具体岗位";
   return null;
 }
 
@@ -110,8 +113,25 @@ function isGarbageTitle(title) {
   if (!title || title.length < 4) return true;
   if (GARBAGE_TITLE.test(title)) return true;
   if (/^[\d届校招秋招正式批\s\-—【】]+$/i.test(title)) return true;
+  if (/有限公司$|科技有限公司$/.test(title.trim())) return true;
   if (title.length <= 8 && /校招|秋招|招聘/.test(title) && !/工程师|测试|开发|算法|设计/i.test(title)) return true;
   return false;
+}
+
+const CO_TEST_RE = /测试|评测|验证|测开|检验|qa/i;
+const CO_IMAGE_RE =
+  /图像|影像|相机|isp|画质|拍照|imatest|\biq\b|camera|cmos|影像效果|图像质量|成像|摄像头.*(?:测试|验证|评测|画质|iq|isp)|模组.*(?:测试|验证)|cv|计算机视觉/i;
+
+/** 同句共现：测试职责 + 影像领域词 */
+function countCooccurrenceHits(jd, cfg) {
+  let count = 0;
+  for (const s of jd.split(/[。；\n]/)) {
+    if (s.length < 8) continue;
+    if (cfg.contextTrapRe.test(s)) continue;
+    if (CO_TEST_RE.test(s) && CO_IMAGE_RE.test(s)) count++;
+    if (/测试.*(?:cv|计算机视觉|视觉算法|图像分类|目标检测|消图|扩图)/i.test(s)) count++;
+  }
+  return count;
 }
 
 /** 图像测试：「视频」仅在相机/画质/IQ 语境下计分 */
@@ -149,6 +169,7 @@ export function deriveVerticalDirection(profile, inbox) {
 function scoreImageTest(job, title, jd) {
   const cfg = VERTICAL_CONFIG.图像测试;
 
+  const coHits = countCooccurrenceHits(jd, cfg);
   const imageHits = countImageDomainHits(jd);
   const weakImageHits = countRe(jd, cfg.weakImageRe);
   const testHits = countRe(jd, cfg.testDutyRe);
@@ -157,12 +178,12 @@ function scoreImageTest(job, title, jd) {
   const titleGood = cfg.titleGoodRe.test(title);
   const titleDev = cfg.devTitleRe.test(title);
 
-  if (titleDev && !titleGood && testHits === 0 && imageHits === 0) {
+  if (titleDev && !titleGood) {
     return {
       filtered: true,
       vertical_score: 20,
       vertical_level: "不垂直",
-      discard_reason: `岗位名称偏离：「${title}」为研发/设计/职能岗，JD 无图像测试职责`,
+      discard_reason: `岗位名称偏离：「${title}」非图像/影像测试方向`,
       evidence: title,
     };
   }
@@ -199,11 +220,11 @@ function scoreImageTest(job, title, jd) {
   }
 
   if (imageHits === 0 && !titleGood) {
-    const titleHasImage = /影像|图像|画质|iq|camera|isp|效果测试/i.test(title);
+    const titleHasImage = /影像|图像|画质|iq|camera|isp|效果测试|影像调试|图像调试/i.test(title);
     if (!titleHasImage) {
       return {
         filtered: true,
-        vertical_score: imageHits === 0 && testHits >= 1 ? 55 : 50,
+        vertical_score: testHits >= 1 ? 55 : 50,
         vertical_level: "不垂直",
         discard_reason:
           testHits >= 1
@@ -212,6 +233,17 @@ function scoreImageTest(job, title, jd) {
         evidence: findEvidence(jd, cfg.testDutyRe) || jd.slice(0, 100),
       };
     }
+  }
+
+  // 关键：测试词与影像词须在同句共现，或标题已明确影像测试方向
+  if (coHits === 0 && !titleGood) {
+    return {
+      filtered: true,
+      vertical_score: 52,
+      vertical_level: "不垂直",
+      discard_reason: "职责共现不足：JD 中测试与影像/相机/IQ 词未在同一职责句出现",
+      evidence: findEvidence(jd, cfg.testDutyRe) || findEvidence(jd, cfg.weakImageRe) || jd.slice(0, 100),
+    };
   }
 
   // 纯研发岗：标题含算法/图像工程师且无测试向职责
@@ -230,13 +262,12 @@ function scoreImageTest(job, title, jd) {
   }
 
   let score = 50;
-  if (imageHits >= 2 && testHits >= 2) score = 96;
-  else if (imageHits >= 1 && testHits >= 2) score = 94;
-  else if (imageHits >= 1 && testHits >= 1) score = 90;
-  else if (titleGood && (imageHits >= 1 || weakImageHits >= 2) && testHits >= 1) score = 88;
-  else if (titleGood && testHits >= 1) score = 78;
-  else if (testHits >= 2 && weakImageHits >= 2 && imageHits === 0) score = 58;
-  else if (testHits >= 1 && weakImageHits >= 1 && imageHits === 0) score = 55;
+  if (coHits >= 2 && imageHits >= 1) score = 96;
+  else if (coHits >= 1 && imageHits >= 1 && testHits >= 2) score = 94;
+  else if (coHits >= 1 && (imageHits >= 1 || titleGood)) score = 90;
+  else if (titleGood && imageHits >= 1) score = 88;
+  else if (titleGood && weakImageHits >= 2) score = 78;
+  else if (titleGood && /画质|相机|isp|摄像头|影像|图像/i.test(jd)) score = 72;
 
   if (titleDev && score >= 90) score = 72;
   if (trapHits >= 1 && imageHits === 0) score -= 15;
