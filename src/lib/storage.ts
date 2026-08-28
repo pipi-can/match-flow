@@ -73,20 +73,43 @@ async function writeJson<T>(filePath: string, data: T): Promise<void> {
   await fs.writeFile(filePath, JSON.stringify(data, null, 2), "utf-8");
 }
 
-/** 串行化 inbox 写入，避免自动保存覆盖 workflowStatus */
+/** 串行化 inbox 写入；同一事件循环内合并多次 mutator，避免自动保存排队卡住手动保存 */
 let inboxWriteChain: Promise<unknown> = Promise.resolve();
+let pendingMutators: Array<(inbox: InboxData) => void> = [];
+let flushScheduled = false;
+
+function scheduleInboxFlush(): Promise<InboxData> {
+  if (flushScheduled) {
+    return inboxWriteChain as Promise<InboxData>;
+  }
+  flushScheduled = true;
+
+  inboxWriteChain = inboxWriteChain
+    .then(async () => {
+      await new Promise<void>((r) => setTimeout(r, 0));
+      flushScheduled = false;
+      const mutators = pendingMutators.splice(0);
+      if (!mutators.length) return readInbox();
+
+      const inbox = await readInbox();
+      for (const m of mutators) m(inbox);
+      await writeInbox(inbox);
+      return inbox;
+    })
+    .catch((e) => {
+      flushScheduled = false;
+      pendingMutators = [];
+      throw e;
+    });
+
+  return inboxWriteChain as Promise<InboxData>;
+}
 
 export async function mutateInbox(
   mutator: (inbox: InboxData) => void,
 ): Promise<InboxData> {
-  const run = inboxWriteChain.then(async () => {
-    const inbox = await readInbox();
-    mutator(inbox);
-    await writeInbox(inbox);
-    return inbox;
-  });
-  inboxWriteChain = run.catch(() => {});
-  return run;
+  pendingMutators.push(mutator);
+  return scheduleInboxFlush();
 }
 
 export async function readInbox(): Promise<InboxData> {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -29,6 +29,8 @@ const errorMessages: Record<string, string> = {
   sites: "请至少添加一个求职收集网站",
 };
 
+const AUTO_SAVE_MS = 1200;
+
 function newSiteId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
@@ -56,8 +58,9 @@ export function InboxForm({
     started: initialStarted,
     error: initialError,
   });
-  const [pending, startTransition] = useTransition();
-  const [sitePending, startSiteTransition] = useTransition();
+  const [manualSaving, setManualSaving] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [autoSaving, setAutoSaving] = useState(false);
   const [autoSavedAt, setAutoSavedAt] = useState<number | null>(null);
 
   const [earliestPublishDate, setEarliestPublishDate] = useState(
@@ -67,19 +70,31 @@ export function InboxForm({
   const [targetRoles, setTargetRoles] = useState(initialInbox.resume.targetRoles);
   const [notes, setNotes] = useState(initialInbox.resume.notes);
 
-  function formPayload() {
-    return {
+  const autoSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const saveGenRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const lastSavedHashRef = useRef("");
+
+  const formPayload = useCallback(
+    (sites = inbox.sites) => ({
       earliestPublishDate,
       resume: { rawText, targetRoles, notes },
-      sites: inbox.sites,
-    };
-  }
+      sites,
+    }),
+    [earliestPublishDate, rawText, targetRoles, notes, inbox.sites],
+  );
 
-  async function postInbox(body: object) {
+  const payloadHash = useCallback(
+    (payload: ReturnType<typeof formPayload>) => JSON.stringify(payload),
+    [],
+  );
+
+  async function postInbox(body: object, signal?: AbortSignal) {
     const res = await fetch("/api/inbox", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      signal,
     });
     if (!res.ok) {
       const data = (await res.json()) as { error?: string };
@@ -89,68 +104,91 @@ export function InboxForm({
     if (data.inbox) setInbox(data.inbox);
   }
 
-  function patchSites(sites: JobSite[], persist = true) {
-    setInbox((prev) => ({ ...prev, sites }));
-    if (!persist) return;
-    startSiteTransition(async () => {
-      try {
-        await postInbox({ action: "updateSites", sites });
-      } catch (e) {
-        console.error(e);
-      }
-    });
+  function cancelInFlight() {
+    abortRef.current?.abort();
+    abortRef.current = null;
   }
 
-  const sitesSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const resumeSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const latestFormRef = useRef(formPayload());
+  function clearAutoSaveTimer() {
+    if (autoSaveTimer.current) {
+      clearTimeout(autoSaveTimer.current);
+      autoSaveTimer.current = null;
+    }
+  }
 
-  latestFormRef.current = formPayload();
+  async function persistSave(
+    payload: ReturnType<typeof formPayload>,
+    opts: { manual?: boolean; action?: "save" | "startWorkflow" } = {},
+  ) {
+    const hash = payloadHash(payload);
+    if (!opts.manual && hash === lastSavedHashRef.current) return;
+
+    saveGenRef.current += 1;
+    const gen = saveGenRef.current;
+    cancelInFlight();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    if (opts.manual) setManualSaving(true);
+    else setAutoSaving(true);
+
+    try {
+      const action = opts.action ?? "save";
+      await postInbox({ action, ...payload }, controller.signal);
+      if (gen !== saveGenRef.current) return;
+      lastSavedHashRef.current = hash;
+      if (opts.manual) {
+        setMessage({ saved: true });
+      }
+      setAutoSavedAt(Date.now());
+    } catch (e) {
+      if (e instanceof Error && e.name === "AbortError") return;
+      if (gen !== saveGenRef.current) return;
+      if (opts.manual) setMessage({ error: String(e) });
+      else console.error(e);
+    } finally {
+      if (gen === saveGenRef.current) {
+        abortRef.current = null;
+        if (opts.manual) setManualSaving(false);
+        else setAutoSaving(false);
+      }
+    }
+  }
+
+  function scheduleAutoSave(sites?: JobSite[]) {
+    clearAutoSaveTimer();
+    autoSaveTimer.current = setTimeout(() => {
+      autoSaveTimer.current = null;
+      if (manualSaving || starting) return;
+      void persistSave(formPayload(sites));
+    }, AUTO_SAVE_MS);
+  }
 
   useEffect(() => {
+    lastSavedHashRef.current = payloadHash(formPayload());
     return () => {
-      if (sitesSaveTimer.current) clearTimeout(sitesSaveTimer.current);
-      if (resumeSaveTimer.current) clearTimeout(resumeSaveTimer.current);
+      clearAutoSaveTimer();
+      cancelInFlight();
     };
+    // 仅挂载时记录初始 hash
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  function scheduleResumeSave() {
-    if (resumeSaveTimer.current) clearTimeout(resumeSaveTimer.current);
-    resumeSaveTimer.current = setTimeout(() => {
-      startSiteTransition(async () => {
-        try {
-          await postInbox({ action: "save", ...latestFormRef.current });
-          setAutoSavedAt(Date.now());
-        } catch (e) {
-          console.error(e);
-        }
-      });
-    }, 800);
-  }
 
   function patchResume(field: "rawText" | "targetRoles" | "notes", value: string) {
     if (field === "rawText") setRawText(value);
     else if (field === "targetRoles") setTargetRoles(value);
     else setNotes(value);
-    scheduleResumeSave();
+    scheduleAutoSave();
   }
 
   function patchEarliestDate(value: string) {
     setEarliestPublishDate(value);
-    scheduleResumeSave();
+    scheduleAutoSave();
   }
 
-  function scheduleSitesSave(sites: JobSite[]) {
-    if (sitesSaveTimer.current) clearTimeout(sitesSaveTimer.current);
-    sitesSaveTimer.current = setTimeout(() => {
-      startSiteTransition(async () => {
-        try {
-          await postInbox({ action: "updateSites", sites });
-        } catch (e) {
-          console.error(e);
-        }
-      });
-    }, 600);
+  function patchSites(sites: JobSite[]) {
+    setInbox((prev) => ({ ...prev, sites }));
+    scheduleAutoSave(sites);
   }
 
   function handleAddSite() {
@@ -166,57 +204,45 @@ export function InboxForm({
 
   function updateSite(siteId: string, patch: Partial<JobSite>) {
     const sites = inbox.sites.map((s) => (s.id === siteId ? { ...s, ...patch } : s));
-    setInbox((prev) => ({ ...prev, sites }));
-    scheduleSitesSave(sites);
-  }
-
-  function flushResumeSaveTimer() {
-    if (resumeSaveTimer.current) {
-      clearTimeout(resumeSaveTimer.current);
-      resumeSaveTimer.current = null;
-    }
+    patchSites(sites);
   }
 
   function handleSave() {
-    flushResumeSaveTimer();
+    clearAutoSaveTimer();
     setMessage({});
-    startTransition(async () => {
-      try {
-        await postInbox({ action: "save", ...formPayload() });
-        setMessage({ saved: true });
-        setAutoSavedAt(Date.now());
-      } catch (e) {
-        setMessage({ error: String(e) });
-      }
-    });
+    void persistSave(formPayload(), { manual: true });
   }
 
-  function flushAllSaveTimers() {
-    flushResumeSaveTimer();
-    if (sitesSaveTimer.current) {
-      clearTimeout(sitesSaveTimer.current);
-      sitesSaveTimer.current = null;
+  async function handleStart() {
+    clearAutoSaveTimer();
+    setMessage({});
+    setStarting(true);
+    saveGenRef.current += 1;
+    cancelInFlight();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const payload = formPayload();
+    try {
+      await postInbox({ action: "startWorkflow", ...payload }, controller.signal);
+      lastSavedHashRef.current = payloadHash(payload);
+      setInbox((prev) => ({
+        ...prev,
+        workflowStatus: "requested",
+        requestedAt: new Date().toISOString(),
+      }));
+      setMessage({ started: true });
+    } catch (e) {
+      if (e instanceof Error && e.name === "AbortError") return;
+      const code = e instanceof Error ? e.message : "unknown";
+      setMessage({ error: errorMessages[code] ?? code });
+    } finally {
+      abortRef.current = null;
+      setStarting(false);
     }
   }
 
-  function handleStart() {
-    flushAllSaveTimers();
-    setMessage({});
-    startTransition(async () => {
-      try {
-        await postInbox({ action: "startWorkflow", ...formPayload() });
-        setInbox((prev) => ({
-          ...prev,
-          workflowStatus: "requested",
-          requestedAt: new Date().toISOString(),
-        }));
-        setMessage({ started: true });
-      } catch (e) {
-        const code = e instanceof Error ? e.message : "unknown";
-        setMessage({ error: errorMessages[code] ?? code });
-      }
-    });
-  }
+  const busy = manualSaving || starting;
 
   return (
     <div className="space-y-6">
@@ -238,13 +264,14 @@ export function InboxForm({
             className="text-muted-foreground text-xs"
           />
         )}
-        {(pending || sitePending) && (
-          <span className="text-muted-foreground text-xs">
-            {pending ? "保存中…" : "同步网站列表…"}
-          </span>
+        {manualSaving && (
+          <span className="text-muted-foreground text-xs">正在保存…</span>
         )}
-        {autoSavedAt && !pending && !sitePending && (
-          <span className="text-muted-foreground text-xs">简历已自动保存</span>
+        {autoSaving && !manualSaving && (
+          <span className="text-muted-foreground text-xs">后台自动保存中…</span>
+        )}
+        {autoSavedAt && !manualSaving && !autoSaving && (
+          <span className="text-muted-foreground text-xs">已自动保存</span>
         )}
         {inbox.workflowStatus === "completed" && (
           <span className="text-muted-foreground text-xs">
@@ -329,7 +356,7 @@ export function InboxForm({
               type="button"
               variant="outline"
               size="sm"
-              disabled={pending || sitePending}
+              disabled={busy}
               onClick={handleAddSite}
             >
               添加网站
@@ -355,7 +382,7 @@ export function InboxForm({
                     variant="ghost"
                     size="sm"
                     className="text-destructive"
-                    disabled={pending || sitePending}
+                    disabled={busy}
                     onClick={() => handleRemoveSite(site.id)}
                   >
                     删除
@@ -420,11 +447,11 @@ export function InboxForm({
         )}
 
         <div className="flex flex-wrap gap-3">
-          <Button type="button" disabled={pending} onClick={handleSave}>
-            {pending ? "处理中…" : "保存 Inbox"}
+          <Button type="button" disabled={busy} onClick={handleSave}>
+            {manualSaving ? "保存中…" : "保存 Inbox"}
           </Button>
-          <Button type="button" disabled={pending} onClick={handleStart}>
-            标记开始扫描
+          <Button type="button" disabled={busy} onClick={handleStart}>
+            {starting ? "处理中…" : "标记开始扫描"}
           </Button>
         </div>
       </div>
