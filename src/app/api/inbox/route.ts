@@ -42,7 +42,10 @@ export async function POST(request: Request) {
       const inbox = await mutateInbox((inbox) => {
         inbox.earliestPublishDate = body.earliestPublishDate;
         inbox.resume = body.resume;
-        inbox.sites = body.sites;
+        // 防止误传空 sites 覆盖已有收集网站
+        if (body.sites.length > 0 || inbox.sites.length === 0) {
+          inbox.sites = body.sites;
+        }
       });
       return NextResponse.json({ ok: true, inbox });
     }
