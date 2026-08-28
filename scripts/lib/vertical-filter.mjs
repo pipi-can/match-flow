@@ -1,0 +1,365 @@
+/**
+ * 岗位垂直度校验：以 JD 正文为准，剔除方向漂移岗位
+ */
+const GARBAGE_TITLE =
+  /^(登录|首页|招聘系统|校园招聘|智联|人才富滇|企业简介|加入我们|基恩士有着|校园招聘$|human\s*reso|校招流程|华勤招聘|价格咨询|小马智行$|27届校招$|^\d+届校招$|^\d+届秋招$|^\d+届$|技术支持工程师$|研发项目与科创)|^[\s·\-—]*$|招聘系统--首页|满意度调研/i;
+
+const VERTICAL_CONFIG = {
+  图像测试: {
+    category: "测试",
+    categoryRe: /测试|qa|质量|评测|验证|测开|检验|效果测试|系统验证|功能验证/i,
+    /** 高权重：影像测试核心词（须出现在 JD 职责句） */
+    imageDomainRe:
+      /图像质量|画质评测|画质测试|影像效果|影像.*测试|图像.*测试|效果测试|相机.*测试|isp.*测试|拍照.*测试|imatest|\biq\b|图卡|dxo|主观测试|客观测试|画质标准|影像评测|camera.*test|pipeline.*测试|模组.*测试|sensor.*验证|白平衡.*标定|色彩还原.*测试|解析力|信噪比|噪点|眩光|紫边|shading|固件iq|影像调试.*测试|协助.*测试环境/i,
+    /** 中权重：影像领域词（须搭配测试职责） */
+    weakImageRe: /图像|影像|相机|isp|画质|拍照|camera|模组|cmos|sensor|光学|色彩/i,
+    testDutyRe: /测试|qa|质量|评测|验证|测开|检验|bug|测试用例|测试报告|测试环境|功能测试|系统验证|效果测试/i,
+    /** 反向/漂移：设计、算法研发、编解码、门户噪声等 */
+    contextTrapRe:
+      /视觉设计|视觉产出|视觉风格|视觉传达|视觉内容|视觉包装|视觉渲染|视频编解码|短视频运营|短视频内容|视频制作|视频广告|买量创意|3d渲染|效果图渲染|美术设计|图像资产|comfyui|创意策划|雇主品牌|法规标准|激光设备|光路调试|振镜|编解码|h\.264|h\.265|rtos|嵌入式.*开发|算法开发|算法研发|模型训练|深度学习|三维重建|halcon|opencv.*开发|缺陷检测算法|机器视觉.*开发|方案设计.*集成|3a算法|ae算法|af算法|awb算法|图像工程师(?!.*测试)|视觉算法|ai算法工程师|多模态|llm|agent|rag|视频面试|skip to content|投递须知|招聘系统/i,
+    devTitleRe:
+      /算法工程师|图像工程师|视觉算法|ai算法|光学系统|光学工程师|嵌入式|设备软件|硬件工程师|渲染|设计师|美术|运营|法规|自动化工程师(?!.*测试)|软件开发岗|技术支持(?!.*测试)|数采|标定方案|工业设计|党群|营销|电竞|直转播|储能|pack线|买量|广告创意|短视频岗|视频设计|美学色彩|雇主品牌|英雄联盟/i,
+    titleGoodRe: /(?:影像|图像|画质|iq|camera|isp|效果).*(?:测试|评测|验证)|(?:测试|评测|验证|测开).*(?:影像|图像|画质|iq|camera|isp|效果)|影像效果测试|图像测试|imatest/i,
+    reverseRe:
+      /硬件电路|射频|\bpcb\b|机械结构|产线良率|固件开发|驱动开发|嵌入式底层|wifi\/蓝牙|蓝牙模块|传感器驱动|硬件兼容|电路测试|射频性能|可靠性测试(?!.*影像)|中试测试|车联网安全|结构测试|机电测试|fpga测试(?!.*图像)|芯片测试(?!.*图像)/i,
+    jdMinLen: 50,
+  },
+  嵌入式开发: {
+    category: "开发",
+    categoryRe: /嵌入式|linux|c\+\+|c\/c\+\+|固件|驱动|bsp|rtos|mcu|arm|fpga|上位机|软件工程师|开发工程师/i,
+    imageDomainRe: /嵌入式|linux|固件|驱动|bsp|rtos|mcu|arm|c\+\+|ethercat|can总线|spi|i2c|uart|qt|内核|soc/i,
+    weakImageRe: /软件设计|模块开发|系统编程|通信协议/i,
+    testDutyRe: /开发|设计|编程/i,
+    contextTrapRe: /纯测试|qa工程师|软件测试(?!.*嵌入式)|销售|产品经理|java后端|前端开发|数据分析/i,
+    devTitleRe: /测试工程师(?!.*嵌入式)|软件测试|qa工程师|产品经理|销售/i,
+    titleGoodRe: /嵌入式|linux|固件|驱动|bsp|rtos|mcu|arm|c\+\+|fpga/i,
+    reverseRe: /纯测试|qa工程师|软件测试(?!.*嵌入式)|销售|产品经理/i,
+  },
+  推荐算法: {
+    category: "算法",
+    categoryRe: /算法|机器学习|深度学习|人工智能|ai|推荐|nlp|cv/i,
+    imageDomainRe: /推荐系统|ctr|召回|排序|用户画像|搜广推|机器学习|深度学习|模型训练|pytorch|tensorflow/i,
+    weakImageRe: /数据分析|特征工程|ab test/i,
+    testDutyRe: /算法|模型|训练|研发/i,
+    contextTrapRe: /纯测试|硬件|嵌入式|前端开发|产品经理/i,
+    devTitleRe: /测试工程师|硬件工程师|嵌入式/i,
+    titleGoodRe: /算法|机器学习|深度学习|推荐|ai/i,
+    reverseRe: /纯测试|硬件|嵌入式|前端开发|产品经理/i,
+  },
+  后端开发: {
+    category: "开发",
+    categoryRe: /后端|服务端|后台|server|java|go开发|c\+\+开发|rust|微服务|开发工程师/i,
+    imageDomainRe: /后端|服务端|微服务|api|分布式|mysql|redis|kafka|spring|go语言|高并发/i,
+    weakImageRe: /数据库|中间件|架构/i,
+    testDutyRe: /开发|设计|编程/i,
+    contextTrapRe: /纯测试|qa|前端|嵌入式|硬件|产品经理|销售/i,
+    devTitleRe: /测试工程师|嵌入式|前端工程师|产品经理/i,
+    titleGoodRe: /后端|服务端|java|go开发|微服务/i,
+    reverseRe: /纯测试|qa|前端|嵌入式|硬件|产品经理|销售/i,
+  },
+  软件测试: {
+    category: "测试",
+    categoryRe: /测试|qa|质量|评测|验证|测开/i,
+    imageDomainRe: /测试工程师|测试开发|自动化测试|功能测试|性能测试|软件测试|qa/i,
+    weakImageRe: /测试用例|测试报告|bug|质量保障/i,
+    testDutyRe: /测试|qa|质量|验证/i,
+    contextTrapRe: /纯销售|产品经理|java开发工程师|后端开发(?!.*测试)|算法工程师(?!.*测试)/i,
+    devTitleRe: /java开发|后端开发(?!.*测试)|算法工程师(?!.*测试)|产品经理|销售/i,
+    titleGoodRe: /测试|qa|测开|验证/i,
+    reverseRe: /纯销售|产品经理|java开发工程师|后端开发(?!.*测试)|算法工程师(?!.*测试)/i,
+  },
+};
+
+function countRe(text, re) {
+  if (!re || !text) return 0;
+  return (text.match(new RegExp(re.source, re.flags.includes("g") ? re.flags : re.flags + "g")) ?? []).length;
+}
+
+function findEvidence(jd, re) {
+  const parts = jd.split(/[。；\n]/).map((s) => s.trim()).filter((s) => s.length > 8);
+  for (const p of parts) {
+    if (re.test(p)) return p.slice(0, 120);
+  }
+  return "";
+}
+
+/** 清洗 JD：去 HTML 标签与实体 */
+export function normalizeJd(text) {
+  return (text ?? "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;|&#8211;|&amp;|&lt;|&gt;|&quot;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** 门户页/无效 JD */
+function isGarbageJd(jd, title) {
+  const minLen = 35;
+  if (!jd || jd.length < minLen) return "JD 过短或为空";
+  const compact = jd.replace(/\s/g, "");
+  if (compact.length < 30) return "JD 有效内容不足";
+  if (/skip to content|满意度调研|投递须知|招聘系统--首页|welcome.*campus|点击进入/i.test(jd)) {
+    return "门户/流程页 HTML，非岗位 JD";
+  }
+  if (/价格咨询|基恩士中国官方|t0492655/i.test(`${title} ${jd}`)) return "产品页/价格页，非招聘 JD";
+  if (/算法的——如端到端|感知算法|行为预测/i.test(jd) && jd.length < 200) return "公司介绍页，非具体 JD";
+  return null;
+}
+
+function isGarbageTitle(title) {
+  if (!title || title.length < 4) return true;
+  if (GARBAGE_TITLE.test(title)) return true;
+  if (/^[\d届校招秋招正式批\s\-—【】]+$/i.test(title)) return true;
+  if (title.length <= 8 && /校招|秋招|招聘/.test(title) && !/工程师|测试|开发|算法|设计/i.test(title)) return true;
+  return false;
+}
+
+/** 图像测试：「视频」仅在相机/画质/IQ 语境下计分 */
+function countImageDomainHits(jd) {
+  let hits = countRe(jd, VERTICAL_CONFIG.图像测试.imageDomainRe);
+  const sentences = jd.split(/[。；\n]/);
+  for (const s of sentences) {
+    if (/视频/.test(s) && /画质|相机|影像|拍照|isp|iq|测试|评测|验证/.test(s) && !/编解码|运营|剪辑|广告|短视频|面试|音视频|音视频/.test(s)) {
+      hits += 1;
+    }
+    if (/视觉/.test(s) && /测试|评测|验证|相机|影像|画质|isp|iq|camera/.test(s) && !/设计|产出|风格|传达|包装|渲染|内容制作/.test(s)) {
+      hits += 1;
+    }
+    if (/光学/.test(s) && /相机|影像|画质|isp|cmos|sensor|镜头|模组|测试|评测/.test(s) && !/激光|法规|光路|振镜|制程/.test(s)) {
+      hits += 1;
+    }
+  }
+  return hits;
+}
+
+/** 从画像推断垂直方向（大类+细分） */
+export function deriveVerticalDirection(profile, inbox) {
+  const target = `${inbox?.resume?.targetRoles ?? ""} ${profile.targetTokens?.join(" ") ?? ""}`.toLowerCase();
+  if (/图像|影像|iq|相机|画质|isp|视觉|imatest|camera/.test(target)) return "图像测试";
+  if (/嵌入式|linux|c\+\+|固件|驱动|上位机|ethercat/.test(target)) return "嵌入式开发";
+  if (/推荐|搜广推|机器学习|深度学习|算法/.test(target)) return "推荐算法";
+  if (/后端|服务端|java|go开发|微服务/.test(target)) return "后端开发";
+  if (profile.mainDirection === "测试工程师") return "软件测试";
+  if (profile.mainDirection === "嵌入式开发") return "嵌入式开发";
+  if (profile.mainDirection === "算法工程师") return "推荐算法";
+  if (profile.mainDirection === "后端开发") return "后端开发";
+  return profile.mainDirection ?? "软件测试";
+}
+
+function scoreImageTest(job, title, jd) {
+  const cfg = VERTICAL_CONFIG.图像测试;
+
+  const imageHits = countImageDomainHits(jd);
+  const weakImageHits = countRe(jd, cfg.weakImageRe);
+  const testHits = countRe(jd, cfg.testDutyRe);
+  const trapHits = countRe(jd, cfg.contextTrapRe);
+  const reverseHits = countRe(jd, cfg.reverseRe);
+  const titleGood = cfg.titleGoodRe.test(title);
+  const titleDev = cfg.devTitleRe.test(title);
+
+  if (titleDev && !titleGood && testHits === 0 && imageHits === 0) {
+    return {
+      filtered: true,
+      vertical_score: 20,
+      vertical_level: "不垂直",
+      discard_reason: `岗位名称偏离：「${title}」为研发/设计/职能岗，JD 无图像测试职责`,
+      evidence: title,
+    };
+  }
+
+  if (trapHits >= 2 && imageHits === 0 && testHits <= 1) {
+    return {
+      filtered: true,
+      vertical_score: 25,
+      vertical_level: "不垂直",
+      discard_reason: `上下文漂移：JD 命中设计/算法/编解码/门户噪声（${trapHits}处），非图像测试`,
+      evidence: findEvidence(jd, cfg.contextTrapRe),
+    };
+  }
+
+  if (reverseHits >= 2 && imageHits === 0) {
+    return {
+      filtered: true,
+      vertical_score: 20,
+      vertical_level: "不垂直",
+      discard_reason: `反向信号：JD 核心为硬件/射频/嵌入式测试（${reverseHits}处）`,
+      evidence: findEvidence(jd, cfg.reverseRe),
+    };
+  }
+
+  // 图像测试：JD 必须同时有测试职责 + 影像领域
+  if (testHits === 0 && !titleGood) {
+    return {
+      filtered: true,
+      vertical_score: 30,
+      vertical_level: "不垂直",
+      discard_reason: "大类不符：JD 无测试/评测/验证职责（纯研发或设计岗）",
+      evidence: findEvidence(jd, cfg.weakImageRe) || jd.slice(0, 100),
+    };
+  }
+
+  if (imageHits === 0 && !titleGood) {
+    const titleHasImage = /影像|图像|画质|iq|camera|isp|效果测试/i.test(title);
+    if (!titleHasImage) {
+      return {
+        filtered: true,
+        vertical_score: imageHits === 0 && testHits >= 1 ? 55 : 50,
+        vertical_level: "不垂直",
+        discard_reason:
+          testHits >= 1
+            ? "细分漂移：属通用软件/平台测试，JD 无图像/相机/ISP/画质/IQ 垂直词"
+            : "核心对象缺失：JD 无图像/相机/ISP/画质/IQ 等垂直词",
+        evidence: findEvidence(jd, cfg.testDutyRe) || jd.slice(0, 100),
+      };
+    }
+  }
+
+  // 纯研发岗：标题含算法/图像工程师且无测试向职责
+  if (/算法工程师|图像工程师|视觉算法|ai工程师/i.test(title) && !/测试|评测|验证|测开/i.test(title)) {
+    const devHeavy = countRe(jd, /算法开发|算法研发|3a算法|模型训练|设计.*开发|优化.*调试/i);
+    const testLight = countRe(jd, /测试|评测|验证/i);
+    if (devHeavy >= 1 && testLight <= 1) {
+      return {
+        filtered: true,
+        vertical_score: 40,
+        vertical_level: "不垂直",
+        discard_reason: "偏研发：岗位为图像/算法工程师，JD 核心为开发调试而非测试评测",
+        evidence: findEvidence(jd, /算法|开发|调试/i),
+      };
+    }
+  }
+
+  let score = 50;
+  if (imageHits >= 2 && testHits >= 2) score = 96;
+  else if (imageHits >= 1 && testHits >= 2) score = 94;
+  else if (imageHits >= 1 && testHits >= 1) score = 90;
+  else if (titleGood && (imageHits >= 1 || weakImageHits >= 2) && testHits >= 1) score = 88;
+  else if (titleGood && testHits >= 1) score = 78;
+  else if (testHits >= 2 && weakImageHits >= 2 && imageHits === 0) score = 58;
+  else if (testHits >= 1 && weakImageHits >= 1 && imageHits === 0) score = 55;
+
+  if (titleDev && score >= 90) score = 72;
+  if (trapHits >= 1 && imageHits === 0) score -= 15;
+  if (reverseHits >= 1) score -= 10;
+
+  score = Math.min(100, Math.max(0, Math.round(score)));
+
+  if (score < 60) {
+    return {
+      filtered: true,
+      vertical_score: score,
+      vertical_level: "不垂直",
+      discard_reason: `垂直度 ${score} 分：测试大类一致但影像细分重合不足`,
+      evidence: findEvidence(jd, cfg.imageDomainRe) || findEvidence(jd, cfg.testDutyRe),
+    };
+  }
+
+  const level = score >= 90 ? "强垂直" : "弱垂直";
+  const evidence = findEvidence(jd, cfg.imageDomainRe) || findEvidence(jd, cfg.testDutyRe) || title;
+  const match_reason =
+    score >= 90
+      ? `JD 含影像测试核心职责（影像词${imageHits}，测试词${testHits}）`
+      : `测试大类一致，与影像测试部分重合（影像词${imageHits}，测试词${testHits}）`;
+
+  return { filtered: false, vertical_score: score, vertical_level: level, match_reason, evidence, highHits: imageHits, reverseHits };
+}
+
+function scoreGeneric(job, profile, title, jd) {
+  const cfg = VERTICAL_CONFIG[profile.verticalDirection] ?? VERTICAL_CONFIG["软件测试"];
+  const blob = `${title}\n${jd}`;
+
+  const domainHits = countRe(jd, cfg.imageDomainRe);
+  const weakHits = countRe(jd, cfg.weakImageRe);
+  const testHits = countRe(jd, cfg.testDutyRe);
+  const trapHits = countRe(jd, cfg.contextTrapRe);
+  const reverseHits = countRe(jd, cfg.reverseRe);
+  const categoryOk = cfg.categoryRe.test(jd) || (cfg.categoryRe.test(title) && domainHits + weakHits > 0);
+
+  if (!categoryOk) {
+    return {
+      filtered: true,
+      vertical_score: 20,
+      vertical_level: "不垂直",
+      discard_reason: `大类不符：用户方向「${profile.verticalDirection}」要求${cfg.category}类职责`,
+      evidence: title,
+    };
+  }
+
+  if (cfg.devTitleRe?.test(title) && !cfg.titleGoodRe?.test(title) && domainHits === 0) {
+    return {
+      filtered: true,
+      vertical_score: 25,
+      vertical_level: "不垂直",
+      discard_reason: `岗位名称迷惑：「${title}」与「${profile.verticalDirection}」细分不符`,
+      evidence: title,
+    };
+  }
+
+  let score = 50;
+  if (domainHits >= 3) score = 96;
+  else if (domainHits === 2) score = 93;
+  else if (domainHits === 1) score = 88;
+  else if (weakHits >= 2) score = 72;
+  else if (weakHits >= 1) score = 62;
+
+  if (reverseHits >= 2 && domainHits === 0) score = Math.max(15, score - 30);
+  if (trapHits >= 2) score -= 15;
+  score = Math.min(100, Math.max(0, Math.round(score)));
+
+  if (score < 60) {
+    return {
+      filtered: true,
+      vertical_score: score,
+      vertical_level: "不垂直",
+      discard_reason: `垂直度 ${score} 分：细分与「${profile.verticalDirection}」重合不足`,
+      evidence: findEvidence(jd, cfg.imageDomainRe) || jd.slice(0, 100),
+    };
+  }
+
+  const level = score >= 90 ? "强垂直" : "弱垂直";
+  return {
+    filtered: false,
+    vertical_score: score,
+    vertical_level: level,
+    match_reason: `JD 与「${profile.verticalDirection}」方向重合（领域词${domainHits}）`,
+    evidence: findEvidence(jd, cfg.imageDomainRe) || title,
+    highHits: domainHits,
+    reverseHits,
+  };
+}
+
+/**
+ * @returns {{ vertical_score: number, vertical_level: string, match_reason: string, discard_reason?: string, evidence?: string, filtered: boolean }}
+ */
+export function scoreVerticalAlignment(job, profile) {
+  const title = (job.title ?? "").replace(/\s*\n?\s*置顶\s*$/i, "").trim();
+  const jd = normalizeJd(`${job.duty ?? ""}\n${job.require ?? ""}`);
+
+  if (isGarbageTitle(title)) {
+    return {
+      filtered: true,
+      vertical_score: 10,
+      vertical_level: "不垂直",
+      discard_reason: "无效或门户级岗位标题，非具体 JD",
+      evidence: title.slice(0, 80),
+    };
+  }
+
+  const garbageReason = isGarbageJd(jd, title);
+  if (garbageReason) {
+    return {
+      filtered: true,
+      vertical_score: 15,
+      vertical_level: "不垂直",
+      discard_reason: garbageReason,
+      evidence: jd.slice(0, 80),
+    };
+  }
+
+  if (profile.verticalDirection === "图像测试") {
+    return scoreImageTest(job, title, jd);
+  }
+  return scoreGeneric(job, profile, title, jd);
+}
+
+export { VERTICAL_CONFIG };
