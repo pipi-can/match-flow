@@ -1,11 +1,17 @@
 {
-  "install": "npm install && npm run build",
-  "start": "npm run start",
+  "name": "match-flow",
+  "install": "npm install",
   "terminals": [
     {
-      "name": "job-hunt-web",
-      "command": "npm run start"
+      "name": "job-hunt-dev",
+      "command": "npm run dev",
+      "description": "Next.js dev server for Inbox/Outbox UI"
     }
   ],
-  "ports": [43123]
+  "ports": [
+    {
+      "port": 43123,
+      "name": "web"
+    }
+  ]
 }
