@@ -28,6 +28,8 @@ const errorMessages: Record<string, string> = {
   earliest: "请先设置最早发布时间",
   sites: "请至少添加一个求职收集网站",
   already_running: "已有扫描任务在运行，请等待完成",
+  need_update: "代码版本过旧，请在项目目录执行 git pull 后重启 npm run dev",
+  start_failed: "启动失败，请看终端 npm run dev 窗口里的报错",
 };
 
 const AUTO_SAVE_MS = 1200;
@@ -289,6 +291,9 @@ export function InboxForm({
       });
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
+        if (res.status === 404) {
+          throw new Error("need_update");
+        }
         throw new Error(data.error ?? "start_failed");
       }
       lastSavedHashRef.current = payloadHash(payload);
@@ -321,6 +326,33 @@ export function InboxForm({
           <code className="mx-1">npx playwright install chromium</code>。不会替你投递简历。
         </AlertDescription>
       </Alert>
+
+      <Card className="border-primary/30 bg-primary/5">
+        <CardContent className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <p className="font-medium">一键扫描</p>
+            <p className="text-muted-foreground text-sm">
+              在 <strong>Inbox</strong> 标签页，填好简历和网站后点右侧按钮。扫描日志会出现在下方。
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button type="button" variant="outline" disabled={busy} onClick={handleSave}>
+              {manualSaving ? "保存中…" : "保存 Inbox"}
+            </Button>
+            <Button
+              type="button"
+              size="lg"
+              disabled={busy}
+              onClick={handleStart}
+              className="min-w-32"
+            >
+              {starting || inbox.workflowStatus === "running"
+                ? "扫描中…"
+                : "开始扫描"}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
 
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline">工作流：{statusLabels[inbox.workflowStatus]}</Badge>
@@ -501,13 +533,21 @@ export function InboxForm({
             <AlertDescription>已保存</AlertDescription>
           </Alert>
         )}
-        {(starting || inbox.workflowStatus === "running") && runLog.length > 0 && (
+        {(starting || inbox.workflowStatus === "running") && (
           <Alert>
-            <AlertTitle>扫描日志</AlertTitle>
+            <AlertTitle>扫描进行中</AlertTitle>
             <AlertDescription>
-              <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-xs leading-relaxed">
-                {runLog.slice(-30).join("\n")}
-              </pre>
+              {runPhase ? `当前阶段：${runPhase}` : "正在启动…"}
+              {runLog.length > 0 && (
+                <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-xs leading-relaxed">
+                  {runLog.slice(-30).join("\n")}
+                </pre>
+              )}
+              {!runLog.length && (
+                <p className="text-muted-foreground mt-2 text-xs">
+                  若长时间无日志，请看运行 npm run dev 的那个终端窗口有没有报错。
+                </p>
+              )}
             </AlertDescription>
           </Alert>
         )}
@@ -530,17 +570,6 @@ export function InboxForm({
             </AlertDescription>
           </Alert>
         )}
-
-        <div className="flex flex-wrap gap-3">
-          <Button type="button" disabled={busy} onClick={handleSave}>
-            {manualSaving ? "保存中…" : "保存 Inbox"}
-          </Button>
-          <Button type="button" disabled={busy} onClick={handleStart}>
-            {starting || inbox.workflowStatus === "running"
-              ? "扫描中…"
-              : "开始扫描"}
-          </Button>
-        </div>
       </div>
     </div>
   );
