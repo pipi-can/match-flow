@@ -4,14 +4,64 @@
 
 **Agent 只收集与分析，不会替你投递简历。**
 
-## 快速开始
+## 本地运行（推荐）
+
+Cloud Agent 的 **Preview 经常连不上**（`ERR_CONNECTION_REFUSED`），因为 Preview 依赖远程隧道，而 Agent 的 Environment 未 Save 时隧道不稳定。**在你自己电脑上跑最省事。**
+
+### 环境要求
+
+- **Node.js 20+**（[nodejs.org](https://nodejs.org) 下载 LTS）
+- **Git**
+
+### 步骤
+
+```bash
+# 1. 克隆仓库（在 Cursor Agent 页点 Create repo 创建仓库后，用你自己的 clone 地址）
+git clone <你的仓库地址>
+cd <项目目录>
+
+# 2. 安装依赖
+npm install
+
+# 3. 启动开发服务器
+npm run dev
+```
+
+浏览器打开：**http://localhost:43123**
+
+- 首页 Inbox：简历、收集网站
+- Outbox 标签 / **http://localhost:43123/?tab=outbox**：匹配岗位列表（数据在 `data/outbox.json`，clone 后自带）
+
+### 端口被占用时
+
+```bash
+# Windows PowerShell
+$env:PORT=3000; npx next dev -H 127.0.0.1 -p 3000
+
+# macOS / Linux
+PORT=3000 npx next dev -H 127.0.0.1 -p 3000
+```
+
+然后打开 http://localhost:3000
+
+### 为什么 Cloud Preview 老失败？
+
+| 现象 | 原因 |
+|------|------|
+| 点 Preview → `ERR_CONNECTION_REFUSED` | Agent 的 `environment: null`，Preview 隧道未建立 |
+| 显示 Start 而不是 Preview | 需先 Save Environment 或点 Start 跑完 `npm run dev` |
+| VM 里服务正常但你看不到 | Preview 连的是隧道，不是你自己电脑的 localhost |
+
+**结论：要看 Outbox，请本地 `npm run dev`；Agent 负责扫岗写 `data/outbox.json`，你在本地 UI 里看结果。**
+
+## 快速开始（Cloud Agent 内）
 
 ```bash
 npm install
 npm run dev
 ```
 
-浏览器打开 [http://127.0.0.1:43123](http://127.0.0.1:43123)（开发服务器端口见下方）。
+浏览器打开 [http://127.0.0.1:43123](http://127.0.0.1:43123)（仅 VM / Preview 可用，见上表）。
 
 ### 1. 填写 Inbox
 
