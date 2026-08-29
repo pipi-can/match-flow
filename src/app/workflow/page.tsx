@@ -16,13 +16,15 @@ export default function WorkflowPage() {
             <li>设置<strong>最早发布时间</strong>：只收集该日期及之后的新开校招</li>
             <li>粘贴<strong>简历原文</strong>，并填写目标岗位关键词（上位机 / 软件开发 / 嵌入式 Linux 等）</li>
             <li>添加一个或多个秋招汇总网站（公众号文章、飞书、Notion 等链接）</li>
-            <li>保存后点击「标记开始扫描」</li>
+            <li>保存后点击「开始扫描」（本地自动跑完全流程）</li>
           </ul>
         </section>
         <section>
-          <h2 className="text-lg font-medium">2. 在对话中发送「开始」</h2>
+          <h2 className="text-lg font-medium">2. 等待扫描完成</h2>
           <p className="text-muted-foreground">
-            Cursor Agent 会读取 <code>data/inbox.json</code>，逐个访问收集网站，跟进招聘公告链接或二维码后的校招官网，筛选计算机相关岗位，将匹配结果写入 <code>data/outbox.json</code> 并在 Outbox 页面展示。
+            点击「开始扫描」后，本地会依次执行：拉取校招公告 → 进入官网读取 JD →
+            按简历匹配并写入 <code>data/outbox.json</code>。Round 2 可能需数十分钟，Inbox
+            页会显示进度日志。请保持 <code>npm run dev</code> 窗口不要关闭。
           </p>
         </section>
         <section>

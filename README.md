@@ -29,8 +29,14 @@ npm run dev
 
 浏览器打开：**http://localhost:43123**
 
-- 首页 Inbox：简历、收集网站
-- Outbox 标签 / **http://localhost:43123/?tab=outbox**：匹配岗位列表（数据在 `data/outbox.json`，clone 后自带）
+- 首页 Inbox：填写简历与收集网站，点 **「开始扫描」** 即可本地跑完全流程
+- Outbox 标签 / **http://localhost:43123/?tab=outbox**：匹配岗位列表
+
+首次扫描若报 Playwright 浏览器缺失，在项目目录执行：
+
+```powershell
+npx playwright install chromium
+```
 
 ### 端口被占用时
 

@@ -141,7 +141,7 @@ export function OutboxList({ outbox, initialFilter = "all", active = true }: Out
       {visibleJobs.length === 0 && (
         <Card>
           <CardContent className="text-muted-foreground py-10 text-center text-sm">
-            暂无匹配岗位。填写 Inbox 并发送「开始」后，Agent 会将结果写入此处。
+            暂无匹配岗位。填写 Inbox 后点击「开始扫描」，匹配结果会写入此处。
           </CardContent>
         </Card>
       )}

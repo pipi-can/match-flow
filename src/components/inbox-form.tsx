@@ -19,7 +19,7 @@ import { ClientDateTime } from "@/components/client-datetime";
 
 const statusLabels: Record<InboxData["workflowStatus"], string> = {
   idle: "待启动",
-  requested: "已请求，等待 Agent 开始",
+  requested: "已排队",
   running: "扫描进行中",
   completed: "本轮扫描已完成",
 };
@@ -27,6 +27,7 @@ const statusLabels: Record<InboxData["workflowStatus"], string> = {
 const errorMessages: Record<string, string> = {
   earliest: "请先设置最早发布时间",
   sites: "请至少添加一个求职收集网站",
+  already_running: "已有扫描任务在运行，请等待完成",
 };
 
 const AUTO_SAVE_MS = 1200;
@@ -62,6 +63,9 @@ export function InboxForm({
   const [starting, setStarting] = useState(false);
   const [autoSaving, setAutoSaving] = useState(false);
   const [autoSavedAt, setAutoSavedAt] = useState<number | null>(null);
+  const [runPhase, setRunPhase] = useState<string | null>(null);
+  const [runLog, setRunLog] = useState<string[]>([]);
+  const [runError, setRunError] = useState<string | null>(null);
 
   const [earliestPublishDate, setEarliestPublishDate] = useState(
     initialInbox.earliestPublishDate,
@@ -174,6 +178,59 @@ export function InboxForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    async function poll() {
+      try {
+        const res = await fetch("/api/workflow/status", { cache: "no-store" });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as {
+          run?: {
+            status?: string;
+            phase?: string;
+            log?: string[];
+            error?: string | null;
+          };
+          workflowStatus?: InboxData["workflowStatus"];
+        };
+        if (cancelled) return;
+        if (data.run?.phase) setRunPhase(data.run.phase);
+        if (data.run?.log) setRunLog(data.run.log);
+        if (data.run?.error) setRunError(data.run.error);
+        if (data.workflowStatus) {
+          setInbox((prev) => ({ ...prev, workflowStatus: data.workflowStatus! }));
+        }
+        const active =
+          data.run?.status === "running" || data.workflowStatus === "running";
+        if (active) {
+          timer = setTimeout(poll, 2000);
+        } else if (data.run?.status === "failed") {
+          setStarting(false);
+        } else if (data.run?.status === "completed") {
+          setStarting(false);
+          setMessage({ started: true });
+        }
+      } catch {
+        if (!cancelled) timer = setTimeout(poll, 3000);
+      }
+    }
+
+    if (
+      inbox.workflowStatus === "running" ||
+      inbox.workflowStatus === "requested" ||
+      starting
+    ) {
+      void poll();
+    }
+
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [inbox.workflowStatus, starting]);
+
   function patchResume(field: "rawText" | "targetRoles" | "notes", value: string) {
     if (field === "rawText") setRawText(value);
     else if (field === "targetRoles") setTargetRoles(value);
@@ -216,42 +273,52 @@ export function InboxForm({
   async function handleStart() {
     clearAutoSaveTimer();
     setMessage({});
+    setRunError(null);
+    setRunLog([]);
     setStarting(true);
     saveGenRef.current += 1;
     cancelInFlight();
-    const controller = new AbortController();
-    abortRef.current = controller;
+    abortRef.current = null;
 
     const payload = formPayload();
     try {
-      await postInbox({ action: "startWorkflow", ...payload }, controller.signal);
+      const res = await fetch("/api/workflow/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error ?? "start_failed");
+      }
       lastSavedHashRef.current = payloadHash(payload);
       setInbox((prev) => ({
         ...prev,
-        workflowStatus: "requested",
+        workflowStatus: "running",
         requestedAt: new Date().toISOString(),
+        startedAt: new Date().toISOString(),
       }));
+      setRunPhase("启动中");
       setMessage({ started: true });
     } catch (e) {
-      if (e instanceof Error && e.name === "AbortError") return;
       const code = e instanceof Error ? e.message : "unknown";
       setMessage({ error: errorMessages[code] ?? code });
-    } finally {
-      abortRef.current = null;
       setStarting(false);
     }
   }
 
-  const busy = manualSaving || starting;
+  const busy = manualSaving || starting || inbox.workflowStatus === "running";
 
   return (
     <div className="space-y-6">
       <Alert>
         <AlertTitle>使用方式</AlertTitle>
         <AlertDescription>
-          填写简历信息与收集网站后保存，点击「标记开始扫描」，然后在 Cursor
-          对话中发送「开始」。Agent 会逐个网站浏览，筛选计算机相关校招岗位，将匹配结果写入
-          Outbox。Agent 不会替你投递简历。
+          填写简历与收集网站后，点击「开始扫描」即可在本地自动跑完全流程（拉取公告 →
+          进官网读 JD → 匹配写入 Outbox）。Round 2 可能需数十分钟，请保持终端
+          <code className="mx-1">npm run dev</code> 不要关。首次运行若报 Playwright
+          错误，在项目目录执行{" "}
+          <code className="mx-1">npx playwright install chromium</code>。不会替你投递简历。
         </AlertDescription>
       </Alert>
 
@@ -273,9 +340,12 @@ export function InboxForm({
         {autoSavedAt && !manualSaving && !autoSaving && (
           <span className="text-muted-foreground text-xs">已自动保存</span>
         )}
+        {runPhase && (starting || inbox.workflowStatus === "running") && (
+          <span className="text-muted-foreground text-xs">当前：{runPhase}</span>
+        )}
         {inbox.workflowStatus === "completed" && (
           <span className="text-muted-foreground text-xs">
-            上一轮已完成，修改后点「标记开始扫描」可再跑一轮
+            上一轮已完成，修改后点「开始扫描」可再跑一轮
           </span>
         )}
       </div>
@@ -431,11 +501,26 @@ export function InboxForm({
             <AlertDescription>已保存</AlertDescription>
           </Alert>
         )}
-        {message.started && (
+        {(starting || inbox.workflowStatus === "running") && runLog.length > 0 && (
+          <Alert>
+            <AlertTitle>扫描日志</AlertTitle>
+            <AlertDescription>
+              <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap font-mono text-xs leading-relaxed">
+                {runLog.slice(-30).join("\n")}
+              </pre>
+            </AlertDescription>
+          </Alert>
+        )}
+        {message.started && inbox.workflowStatus === "completed" && (
           <Alert>
             <AlertDescription>
-              已标记为待扫描。请在对话中发送「开始」让 Agent 执行岗位收集。
+              扫描完成。请切换到 Outbox 标签页查看匹配岗位。
             </AlertDescription>
+          </Alert>
+        )}
+        {runError && (
+          <Alert variant="destructive">
+            <AlertDescription>{runError}</AlertDescription>
           </Alert>
         )}
         {message.error && (
@@ -451,7 +536,9 @@ export function InboxForm({
             {manualSaving ? "保存中…" : "保存 Inbox"}
           </Button>
           <Button type="button" disabled={busy} onClick={handleStart}>
-            {starting ? "处理中…" : "标记开始扫描"}
+            {starting || inbox.workflowStatus === "running"
+              ? "扫描中…"
+              : "开始扫描"}
           </Button>
         </div>
       </div>
