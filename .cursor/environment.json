@@ -1,10 +1,10 @@
 {
-  "install": "npm install",
-  "start": "npm run dev",
+  "install": "npm install && npm run build",
+  "start": "npm run start",
   "terminals": [
     {
-      "name": "job-hunt-dev",
-      "command": "npm run dev"
+      "name": "job-hunt-web",
+      "command": "npm run start"
     }
   ],
   "ports": [43123]

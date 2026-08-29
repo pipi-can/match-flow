@@ -29,6 +29,8 @@ npm run dev
 
 浏览器打开：**http://localhost:43123**
 
+Cloud Preview 使用生产模式（`next start`）以加快页面加载；本地开发改代码时用 `npm run dev`。
+
 - 首页 Inbox：填写简历与收集网站，点 **「开始扫描」** 即可本地跑完全流程
 - Outbox 标签 / **http://localhost:43123/?tab=outbox**：匹配岗位列表
 
