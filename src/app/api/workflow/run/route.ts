@@ -2,6 +2,7 @@ import { spawn } from "child_process";
 import path from "path";
 import { NextResponse } from "next/server";
 import { mutateInbox, readInbox } from "@/lib/storage";
+import { validatePublishDateRange } from "@/lib/validate-publish-dates";
 import type { InboxData } from "@/lib/types";
 import {
   isWorkflowRunning,
@@ -11,6 +12,7 @@ import {
 
 type RunBody = {
   earliestPublishDate?: string;
+  latestPublishDate?: string;
   resume?: InboxData["resume"];
   sites?: InboxData["sites"];
 };
@@ -30,15 +32,20 @@ export async function POST(request: Request) {
 
   const inbox = await readInbox();
 
-  if (body.earliestPublishDate !== undefined) {
-    if (!body.earliestPublishDate) {
-      return NextResponse.json({ error: "earliest" }, { status: 400 });
+  if (body.earliestPublishDate !== undefined || body.latestPublishDate !== undefined) {
+    const dates = validatePublishDateRange(
+      body.earliestPublishDate ?? inbox.earliestPublishDate,
+      body.latestPublishDate ?? inbox.latestPublishDate,
+    );
+    if (!dates.ok) {
+      return NextResponse.json({ error: dates.error }, { status: 400 });
     }
     if (!body.sites?.length && !inbox.sites.length) {
       return NextResponse.json({ error: "sites" }, { status: 400 });
     }
     await mutateInbox((draft) => {
-      draft.earliestPublishDate = body.earliestPublishDate!;
+      if (body.earliestPublishDate) draft.earliestPublishDate = body.earliestPublishDate;
+      if (body.latestPublishDate) draft.latestPublishDate = body.latestPublishDate;
       if (body.resume) draft.resume = body.resume;
       if (body.sites?.length) draft.sites = body.sites;
       draft.workflowStatus = "requested";
@@ -49,8 +56,12 @@ export async function POST(request: Request) {
       }));
     });
   } else {
-    if (!inbox.earliestPublishDate) {
-      return NextResponse.json({ error: "earliest" }, { status: 400 });
+    const dates = validatePublishDateRange(
+      inbox.earliestPublishDate,
+      inbox.latestPublishDate,
+    );
+    if (!dates.ok) {
+      return NextResponse.json({ error: dates.error }, { status: 400 });
     }
     if (inbox.sites.length === 0) {
       return NextResponse.json({ error: "sites" }, { status: 400 });

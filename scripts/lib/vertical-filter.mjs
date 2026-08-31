@@ -223,7 +223,22 @@ function scoreEmbeddedDev(_job, title, jd) {
     };
   }
 
-  // 纯测试岗：无嵌入式测试对象则拦截
+  // 开发画像：排除以测试/QA 为主职责的岗位（含「嵌入式软件测试」）
+  const isPrimaryTestRole =
+    /测试工程师|软件测试|硬件测试|测试岗|质量工程师|qa工程师|验证工程师|测开工程师|测试开发/i.test(title) &&
+    !/(?:嵌入式|linux|c\+\+).*开发工程师|开发工程师.*(?:嵌入式|linux)/i.test(title);
+  if (isPrimaryTestRole) {
+    return {
+      filtered: true,
+      vertical_score: 35,
+      vertical_level: "不垂直",
+      discard_reason: `职责漂移：岗位「${title}」以测试/QA 为主，非嵌入式 Linux 应用开发`,
+      evidence: findEvidence(jd, /测试|验证|qa/i) || title,
+      direction_tag: null,
+    };
+  }
+
+  // 纯测试岗：无嵌入式测试对象则拦截（遗留兜底）
   if (/^测试工程师|软件测试/i.test(title) && !/嵌入式|bms|设备|硬件(?!电路)/i.test(title)) {
     const embedTest = /嵌入式.*测试|设备.*测试|bms.*测试|固件.*测试|驱动.*测试/i.test(jd);
     if (!embedTest) {

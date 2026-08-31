@@ -28,6 +28,7 @@ import {
   scoreJob,
   buildMatchAnalysis,
 } from "./lib/job-matcher.mjs";
+import { inPublishDateRange, readPublishDateRange } from "./lib/date-range.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const MIN_MATCH_SCORE = 85;
@@ -242,12 +243,22 @@ async function runResolve(opts) {
   const destPath = outboxPath(shardIndex);
 
   const inbox = JSON.parse(await readFile(join(root, "data", "inbox.json"), "utf-8"));
+  const { earliest, latest } = readPublishDateRange(inbox);
   let candidates = [];
   try {
     candidates = JSON.parse(await readFile(join(root, "data", "scan-candidates.json"), "utf-8"));
   } catch {
     console.error("缺少 scan-candidates.json，请先运行 scan-sources.mjs");
     process.exit(1);
+  }
+  if (latest) {
+    const before = candidates.length;
+    candidates = candidates.filter((c) =>
+      inPublishDateRange(c.publishDate, earliest, latest),
+    );
+    if (before !== candidates.length) {
+      console.log(`${prefix}日期区间 ${earliest} ~ ${latest}：队列 ${before} → ${candidates.length}`);
+    }
   }
 
   let existingOutbox = { jobs: [] };

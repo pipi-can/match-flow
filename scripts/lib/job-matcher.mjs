@@ -12,7 +12,7 @@ import {
 } from "./school-tier.mjs";
 import { isCampusJob } from "./campus-filter.mjs";
 import { analyzeProfile } from "./profile-analyzer.mjs";
-import { scoreVerticalAlignment } from "./vertical-filter.mjs";
+import { scoreVerticalAlignment, deriveVerticalDirection } from "./vertical-filter.mjs";
 
 const EXCLUDE_TITLE = /纯销售|销售管培|服务营销|行政|财务|会计|主播|艺人|编导|直播运营|商务拓展|售前支持|IT售前|人力资源|HR专员|招聘专员|管培生|公关岗|产品管理岗|founder|words|领英专访|质量储干|数据分析-/;
 
@@ -26,7 +26,9 @@ function matchLevel(score) {
 
 /** 从 Inbox 构建宏观画像（兼容旧调用名） */
 export function buildProfileFromInbox(inbox) {
-  return analyzeProfile(inbox);
+  const profile = analyzeProfile(inbox);
+  profile.verticalDirection = deriveVerticalDirection(profile, inbox);
+  return profile;
 }
 
 /** Step 1：硬性过滤（校招/学历/院校/职能排除） */

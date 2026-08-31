@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Round 1：从收集网站 API 拉取 ≥ earliestPublishDate 的全部校招公告。
+ * Round 1：从收集网站 API 拉取发布时间在 [earliest, latest] 内的全部校招公告。
  * 不做关键词/textMatch 筛选——匹配留给二次解析读完整 JD 之后。
  */
 import { readFile, writeFile } from "fs/promises";
@@ -9,15 +9,15 @@ import { fileURLToPath } from "url";
 import { isSocialRecruitmentAnnouncement } from "./lib/campus-filter.mjs";
 import { scoreLink } from "./lib/crawlable.mjs";
 import { runPool } from "./lib/run-pool.mjs";
+import {
+  inPublishDateRange,
+  normDate,
+  readPublishDateRange,
+} from "./lib/date-range.mjs";
 
 const PAGE_BATCH = 6;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-
-function normDate(s) {
-  if (!s) return "";
-  return s.slice(0, 10);
-}
 
 /** 任可跟进 http(s) 链接即可（含微信文章，二次解析再跟到官网） */
 function pickLink(...urls) {
@@ -42,9 +42,9 @@ async function fetchHaha(page) {
   return json.results || [];
 }
 
-function mapOffer(item, siteId, earliest) {
+function mapOffer(item, siteId, earliest, latest) {
   const publishDate = normDate(item.recordTime || item.createTime);
-  if (!publishDate || publishDate < earliest) return null;
+  if (!inPublishDateRange(publishDate, earliest, latest)) return null;
 
   const directLink = pickLink(item.referralMethod, item.link, item.url);
   if (!directLink) return null;
@@ -69,9 +69,9 @@ function mapOffer(item, siteId, earliest) {
   };
 }
 
-function mapHaha(item, siteId, earliest) {
+function mapHaha(item, siteId, earliest, latest) {
   const publishDate = normDate(item.publish_date);
-  if (!publishDate || publishDate < earliest) return null;
+  if (!inPublishDateRange(publishDate, earliest, latest)) return null;
 
   const directLink = pickLink(item.apply_link, item.original_link);
   if (!directLink) return null;
@@ -116,7 +116,11 @@ function upsertCandidate(map, candidate) {
   }
 }
 
-async function crawlSource(label, fetchFn, mapFn, siteId, earliest, byCompany) {
+function itemDate(item) {
+  return normDate(item.recordTime || item.createTime || item.publish_date);
+}
+
+async function crawlSource(label, fetchFn, mapFn, siteId, earliest, latest, byCompany) {
   let page = 1;
   while (page <= 80) {
     const pages = [];
@@ -130,15 +134,17 @@ async function crawlSource(label, fetchFn, mapFn, siteId, earliest, byCompany) {
         break;
       }
       let pageInRange = 0;
+      let hasNewEnough = false;
       for (const item of list) {
-        const d = normDate(item.recordTime || item.createTime || item.publish_date);
-        if (d && d < earliest) continue;
+        const d = itemDate(item);
+        if (d && d >= earliest) hasNewEnough = true;
+        if (!inPublishDateRange(d, earliest, latest)) continue;
         pageInRange++;
-        const m = mapFn(item, siteId, earliest);
+        const m = mapFn(item, siteId, earliest, latest);
         if (!m?.company) continue;
         upsertCandidate(byCompany, m);
       }
-      if (!pageInRange) {
+      if (!hasNewEnough) {
         stop = true;
         break;
       }
@@ -151,26 +157,31 @@ async function crawlSource(label, fetchFn, mapFn, siteId, earliest, byCompany) {
 
 async function main() {
   const inbox = JSON.parse(await readFile(join(root, "data", "inbox.json"), "utf-8"));
-  const earliest = inbox.earliestPublishDate || "2026-08-01";
+  const { earliest, latest } = readPublishDateRange(inbox);
+
+  if (!latest) {
+    console.error("缺少 latestPublishDate，请在 Inbox 设置最晚发布时间");
+    process.exit(1);
+  }
 
   const offerSiteId = inbox.sites.find((s) => s.name === "offer星球")?.id ?? "";
   const hahaSiteId = inbox.sites.find((s) => s.name === "今日校招")?.id ?? "";
 
-  console.log(`Round 1：仅日期过滤，不做 textMatch`);
-  console.log(`Earliest: ${earliest}`);
+  console.log(`Round 1：仅日期区间过滤，不做 textMatch`);
+  console.log(`日期区间：${earliest} ~ ${latest}`);
 
   const byCompany = new Map();
 
   await Promise.all([
-    crawlSource("offer星球", fetchOffer, mapOffer, offerSiteId, earliest, byCompany),
-    crawlSource("今日校招", fetchHaha, mapHaha, hahaSiteId, earliest, byCompany),
+    crawlSource("offer星球", fetchOffer, mapOffer, offerSiteId, earliest, latest, byCompany),
+    crawlSource("今日校招", fetchHaha, mapHaha, hahaSiteId, earliest, latest, byCompany),
   ]);
 
   const candidates = [...byCompany.values()];
   candidates.sort((a, b) => b.publishDate.localeCompare(a.publishDate));
   await writeFile(join(root, "data", "scan-candidates.json"), JSON.stringify(candidates, null, 2));
 
-  console.log(`Candidates: ${candidates.length}（全部 ≥ ${earliest}，待进官网读 JD）`);
+  console.log(`Candidates: ${candidates.length}（${earliest} ~ ${latest}，待进官网读 JD）`);
   for (const c of candidates.slice(0, 15)) {
     console.log(`${c.publishDate}\t${c.company}\t${c.title.slice(0, 36)}`);
   }
