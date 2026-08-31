@@ -116,6 +116,8 @@ export async function mutateInbox(
 export async function readInbox(): Promise<InboxData> {
   const data = await readJson(INBOX_PATH, defaultInbox);
   data.resume = normalizeResume(data.resume);
+  data.earliestPublishDate = data.earliestPublishDate ?? "";
+  data.latestPublishDate = data.latestPublishDate ?? "";
   return data;
 }
 

@@ -72,14 +72,14 @@ export function InboxForm({
   const [runError, setRunError] = useState<string | null>(null);
 
   const [earliestPublishDate, setEarliestPublishDate] = useState(
-    initialInbox.earliestPublishDate,
+    initialInbox.earliestPublishDate ?? "",
   );
   const [latestPublishDate, setLatestPublishDate] = useState(
-    initialInbox.latestPublishDate,
+    initialInbox.latestPublishDate ?? "",
   );
-  const [rawText, setRawText] = useState(initialInbox.resume.rawText);
-  const [targetRoles, setTargetRoles] = useState(initialInbox.resume.targetRoles);
-  const [notes, setNotes] = useState(initialInbox.resume.notes);
+  const [rawText, setRawText] = useState(initialInbox.resume.rawText ?? "");
+  const [targetRoles, setTargetRoles] = useState(initialInbox.resume.targetRoles ?? "");
+  const [notes, setNotes] = useState(initialInbox.resume.notes ?? "");
 
   const autoSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const saveGenRef = useRef(0);
@@ -113,7 +113,11 @@ export function InboxForm({
       throw new Error(data.error ?? "request_failed");
     }
     const data = (await res.json()) as { inbox?: InboxData };
-    if (data.inbox) setInbox(data.inbox);
+    if (data.inbox) {
+      setInbox(data.inbox);
+      setEarliestPublishDate(data.inbox.earliestPublishDate ?? "");
+      setLatestPublishDate(data.inbox.latestPublishDate ?? "");
+    }
   }
 
   function cancelInFlight() {
@@ -408,7 +412,7 @@ export function InboxForm({
                 <Input
                   id="earliestDate"
                   type="date"
-                  value={earliestPublishDate}
+                  value={earliestPublishDate ?? ""}
                   onChange={(e) => patchEarliestDate(e.target.value)}
                 />
               </div>
@@ -417,7 +421,7 @@ export function InboxForm({
                 <Input
                   id="latestDate"
                   type="date"
-                  value={latestPublishDate}
+                  value={latestPublishDate ?? ""}
                   onChange={(e) => patchLatestDate(e.target.value)}
                 />
               </div>
