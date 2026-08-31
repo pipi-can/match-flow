@@ -1,12 +1,22 @@
 import { NextResponse } from "next/server";
 import { readInbox, mutateInbox } from "@/lib/storage";
+import { validatePublishDateRange } from "@/lib/validate-publish-dates";
 
 export async function POST() {
   const inbox = await readInbox();
 
-  if (!inbox.earliestPublishDate) {
+  const dates = validatePublishDateRange(
+    inbox.earliestPublishDate,
+    inbox.latestPublishDate,
+  );
+  if (!dates.ok) {
+    const messages: Record<string, string> = {
+      earliest: "请先设置最早发布时间",
+      latest: "请先设置最晚发布时间",
+      date_range: "最晚发布时间不能早于最早发布时间",
+    };
     return NextResponse.json(
-      { error: "请先设置最早发布时间" },
+      { error: messages[dates.error] ?? dates.error },
       { status: 400 },
     );
   }

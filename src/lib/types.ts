@@ -18,6 +18,7 @@ export type WorkflowStatus = "idle" | "requested" | "running" | "completed";
 
 export interface InboxData {
   earliestPublishDate: string;
+  latestPublishDate: string;
   resume: ResumeProfile;
   sites: JobSite[];
   workflowStatus: WorkflowStatus;

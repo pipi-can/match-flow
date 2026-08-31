@@ -41,6 +41,7 @@ function normalizeResume(raw: unknown): ResumeProfile {
 
 const defaultInbox = (): InboxData => ({
   earliestPublishDate: "",
+  latestPublishDate: "",
   resume: defaultResume(),
   sites: [],
   workflowStatus: "idle",

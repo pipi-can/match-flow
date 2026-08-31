@@ -26,6 +26,8 @@ const statusLabels: Record<InboxData["workflowStatus"], string> = {
 
 const errorMessages: Record<string, string> = {
   earliest: "请先设置最早发布时间",
+  latest: "请先设置最晚发布时间",
+  date_range: "最晚发布时间不能早于最早发布时间",
   sites: "请至少添加一个求职收集网站",
   already_running: "已有扫描任务在运行，请等待完成",
   need_update: "代码版本过旧，请在项目目录执行 git pull 后重启 npm run dev",
@@ -72,6 +74,9 @@ export function InboxForm({
   const [earliestPublishDate, setEarliestPublishDate] = useState(
     initialInbox.earliestPublishDate,
   );
+  const [latestPublishDate, setLatestPublishDate] = useState(
+    initialInbox.latestPublishDate,
+  );
   const [rawText, setRawText] = useState(initialInbox.resume.rawText);
   const [targetRoles, setTargetRoles] = useState(initialInbox.resume.targetRoles);
   const [notes, setNotes] = useState(initialInbox.resume.notes);
@@ -84,10 +89,11 @@ export function InboxForm({
   const formPayload = useCallback(
     (sites = inbox.sites) => ({
       earliestPublishDate,
+      latestPublishDate,
       resume: { rawText, targetRoles, notes },
       sites,
     }),
-    [earliestPublishDate, rawText, targetRoles, notes, inbox.sites],
+    [earliestPublishDate, latestPublishDate, rawText, targetRoles, notes, inbox.sites],
   );
 
   const payloadHash = useCallback(
@@ -245,6 +251,11 @@ export function InboxForm({
     scheduleAutoSave();
   }
 
+  function patchLatestDate(value: string) {
+    setLatestPublishDate(value);
+    scheduleAutoSave();
+  }
+
   function patchSites(sites: JobSite[]) {
     setInbox((prev) => ({ ...prev, sites }));
     scheduleAutoSave(sites);
@@ -387,18 +398,29 @@ export function InboxForm({
           <CardHeader>
             <CardTitle>筛选条件</CardTitle>
             <CardDescription>
-              只收集该日期及之后发布的校招岗位（含当天）
+              只收集发布时间在最早与最晚日期之间（含当天）的校招岗位
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="max-w-xs space-y-2">
-              <Label htmlFor="earliestDate">最早发布时间</Label>
-              <Input
-                id="earliestDate"
-                type="date"
-                value={earliestPublishDate}
-                onChange={(e) => patchEarliestDate(e.target.value)}
-              />
+            <div className="grid max-w-md gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="earliestDate">最早发布时间</Label>
+                <Input
+                  id="earliestDate"
+                  type="date"
+                  value={earliestPublishDate}
+                  onChange={(e) => patchEarliestDate(e.target.value)}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="latestDate">最晚发布时间</Label>
+                <Input
+                  id="latestDate"
+                  type="date"
+                  value={latestPublishDate}
+                  onChange={(e) => patchLatestDate(e.target.value)}
+                />
+              </div>
             </div>
           </CardContent>
         </Card>

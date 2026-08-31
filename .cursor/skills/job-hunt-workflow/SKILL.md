@@ -14,6 +14,7 @@ description: 秋招岗位收集工作流。汇总表仅按日期拉全量 URL，
 读取 `data/inbox.json`，确认：
 
 - `earliestPublishDate`：只处理 **≥ 该日期** 发布的校招/岗位
+- `latestPublishDate`：只处理 **≤ 该日期** 发布的校招/岗位（与最早日期构成闭区间）
 - `resume.rawText`：用户粘贴的完整简历原文 — 用于匹配度分析
 - `resume.targetRoles`：目标岗位关键词
 - `resume.notes`：其他筛选说明（可选）
@@ -43,7 +44,7 @@ node scripts/scan-sources.mjs   # 仅日期过滤，拉取全部公告 URL
 对每个 `status !== 'done'` 的 site：
 
 1. `node scripts/update-site-status.mjs <siteId> processing`
-2. 调用汇总 API，**仅按 `earliestPublishDate` 过滤**，不做 textMatch / 关键词筛选
+2. 调用汇总 API，**仅按 `earliestPublishDate` ~ `latestPublishDate` 日期区间过滤**，不做 textMatch / 关键词筛选
 3. 将 ≥ 日期的**全部**公告 URL 写入 `scan-candidates.json`（含微信文章链接）
 4. `node scripts/import-candidates.mjs` — 仅提示队列数量，**不写入 Outbox**
 
